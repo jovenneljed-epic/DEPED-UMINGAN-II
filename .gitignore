@@ -32,3 +32,6 @@ $RECYCLE.BIN/
 # Temporary files
 *.tmp
 *.log
+*.db-shm
+*.db-wal
+.vercel/
