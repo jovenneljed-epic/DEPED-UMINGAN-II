@@ -59,10 +59,12 @@ import {
   deleteServiceRecordEntry,
   getSchoolLeaveBalances,
   getSchoolLeaveApplications,
+  getDistrictEventsList,
   getDataSourceStatus,
   syncSeedToSupabase
 } from './services/api';
 import LeaveManagementSection from './components/LeaveManagementSection';
+import ProgramsEventsSection from './components/ProgramsEventsSection';
 
 function App() {
   const [isVerified, setIsVerified] = useState(() => {
@@ -89,6 +91,7 @@ function App() {
 
   // District-Wide News & Announcements Feed
   const [districtFeed, setDistrictFeed] = useState([]);
+  const [districtEventsList, setDistrictEventsList] = useState([]);
 
   // PSDS Profile State
   const [psdsInfo, setPsdsInfo] = useState({
@@ -447,6 +450,7 @@ function App() {
   useEffect(() => {
     fetchDistrictSchoolsFromDatabase();
     fetchAllDistrictPosts();
+    fetchDistrictEvents();
     fetchPsdsProfileFromDatabase();
     fetchPsdsAchievements();
     fetchPsdsDocuments();
@@ -575,6 +579,15 @@ function App() {
       if (data) setDistrictFeed(data);
     } catch (err) {
       console.warn('Could not fetch district feed:', err.message);
+    }
+  }
+
+  async function fetchDistrictEvents() {
+    try {
+      const data = await getDistrictEventsList();
+      if (data) setDistrictEventsList(data);
+    } catch (err) {
+      console.warn('Could not fetch district events:', err.message);
     }
   }
 
@@ -4345,7 +4358,14 @@ function App() {
             <button onClick={() => { setCurrentTab('documents'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'documents' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Documents Hub</button>
             <button onClick={() => { setHomeFeedFilter('news'); setSchoolTab('news'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'news' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>News</button>
             <button onClick={() => { setHomeFeedFilter('announcements'); setSchoolTab('announcements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'announcements' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Announcements</button>
-            <button onClick={() => { setHomeFeedFilter('events'); setSchoolTab('events'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'events' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Programs & Events</button>
+            <button onClick={() => { setCurrentTab('events'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap flex items-center gap-1.5 ${currentTab === 'events' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>
+              <span>📅 Programs &amp; Events</span>
+              {districtEventsList.length > 0 && (
+                <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-full ${currentTab === 'events' ? 'bg-slate-950 text-amber-300' : 'bg-rose-600 text-white'}`}>
+                  {districtEventsList.length}
+                </span>
+              )}
+            </button>
             <button onClick={() => { setHomeFeedFilter('ALL'); setSchoolTab('achievements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${schoolTab === 'achievements' && currentTab === 'home' && !selectedSchool ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Achievements</button>
             <button onClick={() => { setHomeFeedFilter('publications'); setSchoolTab('publications'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'publications' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Publications</button>
             <button onClick={() => { setGalleryFilter('ALL'); setCurrentTab('gallery'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'gallery' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>🖼️ Gallery</button>
@@ -4378,6 +4398,38 @@ function App() {
           </div>
         </div>
       </div>
+
+      {/* 3.5 GLOBAL EARLY-WARNING ADVISORY TICKER (Visible across portal for earliest updates) */}
+      {(() => {
+        const urgentLead = districtEventsList.find((e) => e.priority === 'Urgent' || e.isPinned) || districtEventsList[0];
+        if (!urgentLead) return null;
+        return (
+          <div className="bg-gradient-to-r from-rose-950 via-amber-950/90 to-rose-950 border-b border-rose-500/40 px-4 py-2 print:hidden">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase whitespace-nowrap animate-pulse">
+                  📢 {urgentLead.priority === 'Urgent' ? 'URGENT ADVISORY' : 'EARLY NOTICE'}
+                </span>
+                <span className="font-bold text-amber-100 truncate">
+                  {urgentLead.title}
+                </span>
+                {urgentLead.deadlineDate && (
+                  <span className="hidden md:inline-block text-[10px] font-mono text-rose-200 bg-rose-900/60 px-2 py-0.5 rounded border border-rose-500/30 whitespace-nowrap">
+                    Due: {urgentLead.deadlineDate}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => { setCurrentTab('events'); setSelectedSchool(null); }}
+                className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 py-1 rounded-lg text-[10px] uppercase tracking-wider whitespace-nowrap self-start sm:self-auto"
+              >
+                Open Dispatch &amp; Acknowledge →
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* 4. MAIN CONTENT AREA */}
       <main className="flex-grow max-w-7xl w-full mx-auto p-4 md:p-8">
@@ -4494,6 +4546,22 @@ function App() {
 
         {/* PUBLIC DISTRICT ACTIVITIES, EVENTS & PHOTO GALLERY VIEW */}
         {currentTab === 'gallery' && !selectedSchool && renderGallerySection(null)}
+
+        {/* EARLY-WARNING PROGRAMS, EVENTS & ADVISORIES DISPATCH SYSTEM */}
+        {currentTab === 'events' && !selectedSchool && (
+          <ProgramsEventsSection
+            districtEvents={districtEventsList}
+            districtFeed={districtFeed}
+            schoolsDirectory={schoolsDirectory}
+            currentUser={currentUser}
+            isSystemAdmin={isSystemAdmin}
+            loggedInSchoolId={loggedInSchoolId}
+            onReloadEvents={fetchDistrictEvents}
+            onOpenLogin={() => { setCurrentTab('admin'); setSelectedSchool(null); }}
+            onVisitSchool={(school) => setSelectedSchool(school)}
+            showToast={showToast}
+          />
+        )}
 
         {/* PUBLIC PSDS ACHIEVEMENTS SHOWCASE VIEW */}
         {currentTab === 'home' && schoolTab === 'achievements' && !selectedSchool && (

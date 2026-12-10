@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { seededLeaveBalances, seededLeaveApplications } from '../src/services/seededLeaveData.js';
+import { seededDistrictEvents } from '../src/services/seededEventsData.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://ukhmrgbkrfawgszltzsr.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_uB7grQdiSm_z6PzMvXITdA_Kdih_GuP';
@@ -340,6 +341,32 @@ async function run() {
     }));
   } else {
     console.log('leave_applications skipped (run supabase_setup.sql to enable native table)');
+  }
+
+  const deProbe = await supabase.from('district_events').select('id', { count: 'exact' }).limit(1);
+  if (!deProbe.error) {
+    await seedTable('district_events', seededDistrictEvents, (ev) => ({
+      school_id: String(ev.schoolId || 'DISTRICT'),
+      scope_label: ev.scopeLabel || 'UMINGAN DISTRICT II',
+      category: ev.category || 'Urgent Advisory / Memo',
+      priority: ev.priority || 'Urgent',
+      target_audiences_json: JSON.stringify(ev.targetAudiences || []),
+      title: ev.title || '',
+      description: ev.description || '',
+      event_date: ev.eventDate || '',
+      event_time: ev.eventTime || '',
+      deadline_date: ev.deadlineDate || '',
+      venue_or_link: ev.venueOrLink || '',
+      memo_ref_number: ev.memoRefNumber || '',
+      required_action: ev.requiredAction || '',
+      attachment_url: ev.attachmentUrl || '',
+      posted_by: ev.postedBy || '',
+      posted_role: ev.postedRole || '',
+      is_pinned: Boolean(ev.isPinned),
+      acknowledgements_json: JSON.stringify(ev.acknowledgements || [])
+    }));
+  } else {
+    console.log('district_events skipped (run supabase_setup.sql to enable native table)');
   }
 
   console.log('\nDone! Supabase database is populated and ready for online use.');

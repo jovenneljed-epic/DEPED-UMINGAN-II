@@ -1423,3 +1423,129 @@ public class PsdsController(SchoolCmsDbContext db) : ControllerBase
         return NoContent();
     }
 }
+
+public record AckDistrictEventRequest(string? SchoolId, string? Name, string? Role);
+
+[ApiController]
+[Route("api/district-events")]
+public class DistrictEventsController(SchoolCmsDbContext db) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<DistrictProgramEvent>>> GetAll([FromQuery] string? schoolId, [FromQuery] string? priority)
+    {
+        var q = db.DistrictEvents.AsQueryable();
+        if (!string.IsNullOrEmpty(schoolId) && schoolId != "ALL") q = q.Where(e => e.SchoolId == schoolId);
+        if (!string.IsNullOrEmpty(priority) && priority != "ALL") q = q.Where(e => e.Priority == priority);
+        return await q
+            .OrderByDescending(e => e.IsPinned)
+            .ThenBy(e => e.EventDate)
+            .ThenByDescending(e => e.CreatedAt)
+            .ToListAsync();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] DistrictProgramEvent input)
+    {
+        var targetSid = string.IsNullOrWhiteSpace(input.SchoolId) ? "DISTRICT" : input.SchoolId.Trim();
+        if (string.Equals(targetSid, "DISTRICT", StringComparison.OrdinalIgnoreCase))
+        {
+            if (SessionAuth.EnsureSystemAdmin(Request, out var admin) is { } adminErr) return adminErr;
+            if (string.IsNullOrWhiteSpace(input.PostedBy)) input.PostedBy = admin?.Name ?? "PSDS";
+            if (string.IsNullOrWhiteSpace(input.PostedRole)) input.PostedRole = admin?.Role ?? "Superintendent";
+        }
+        else
+        {
+            if (SessionAuth.EnsureSchoolOwnerOrAdmin(Request, targetSid, out var user) is { } authErr) return authErr;
+            if (string.IsNullOrWhiteSpace(input.PostedBy)) input.PostedBy = user?.Name ?? "";
+            if (string.IsNullOrWhiteSpace(input.PostedRole)) input.PostedRole = user?.Role ?? "";
+        }
+
+        input.Id = 0;
+        input.SchoolId = targetSid;
+        input.CreatedAt = DateTime.UtcNow;
+        input.UpdatedAt = DateTime.UtcNow;
+        if (string.IsNullOrWhiteSpace(input.AcknowledgementsJson)) input.AcknowledgementsJson = "[]";
+        db.DistrictEvents.Add(input);
+        await db.SaveChangesAsync();
+        return Ok(input);
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] DistrictProgramEvent input)
+    {
+        var ev = await db.DistrictEvents.FindAsync(id);
+        if (ev is null) return NotFound();
+
+        if (string.Equals(ev.SchoolId, "DISTRICT", StringComparison.OrdinalIgnoreCase))
+        {
+            if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } adminErr) return adminErr;
+        }
+        else
+        {
+            if (SessionAuth.EnsureSchoolOwnerOrAdmin(Request, ev.SchoolId, out _) is { } authErr) return authErr;
+        }
+
+        input.Id = id;
+        input.SchoolId = ev.SchoolId;
+        input.CreatedAt = ev.CreatedAt;
+        input.UpdatedAt = DateTime.UtcNow;
+        if (string.IsNullOrWhiteSpace(input.AcknowledgementsJson)) input.AcknowledgementsJson = ev.AcknowledgementsJson;
+        db.Entry(ev).CurrentValues.SetValues(input);
+        await db.SaveChangesAsync();
+        return Ok(ev);
+    }
+
+    [HttpPost("{id:int}/acknowledge")]
+    public async Task<IActionResult> Acknowledge(int id, [FromBody] AckDistrictEventRequest req)
+    {
+        if (!SessionAuth.TryAuthenticate(Request, out var user) || user is null)
+        {
+            return Unauthorized(new { message = "Please sign in with your School Head, Teacher, or Staff account to confirm receipt." });
+        }
+
+        var ev = await db.DistrictEvents.FindAsync(id);
+        if (ev is null) return NotFound();
+
+        var list = System.Text.Json.JsonSerializer.Deserialize<List<Dictionary<string, string>>>(ev.AcknowledgementsJson ?? "[]") ?? new();
+        var ackName = !string.IsNullOrWhiteSpace(req?.Name) ? req.Name.Trim() : user.Name;
+        var ackSid = !string.IsNullOrWhiteSpace(user.SchoolId) ? user.SchoolId : (req?.SchoolId ?? "DISTRICT");
+        var ackRole = !string.IsNullOrWhiteSpace(req?.Role) ? req.Role.Trim() : user.Role;
+
+        var already = list.Any(x =>
+            string.Equals(x.GetValueOrDefault("schoolId"), ackSid, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(x.GetValueOrDefault("name"), ackName, StringComparison.OrdinalIgnoreCase));
+
+        if (!already)
+        {
+            list.Add(new Dictionary<string, string>
+            {
+                ["schoolId"] = ackSid,
+                ["name"] = ackName,
+                ["role"] = ackRole,
+                ["acknowledgedAt"] = DateTime.UtcNow.ToString("o")
+            });
+            ev.AcknowledgementsJson = System.Text.Json.JsonSerializer.Serialize(list);
+            ev.UpdatedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+        }
+        return Ok(ev);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var ev = await db.DistrictEvents.FindAsync(id);
+        if (ev is null) return NotFound();
+        if (string.Equals(ev.SchoolId, "DISTRICT", StringComparison.OrdinalIgnoreCase))
+        {
+            if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } adminErr) return adminErr;
+        }
+        else
+        {
+            if (SessionAuth.EnsureSchoolOwnerOrAdmin(Request, ev.SchoolId, out _) is { } authErr) return authErr;
+        }
+        db.DistrictEvents.Remove(ev);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+}

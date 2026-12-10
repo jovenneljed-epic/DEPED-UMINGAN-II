@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import seededData from './seededData.json';
 import { seededLeaveBalances, seededLeaveApplications } from './seededLeaveData';
+import { seededDistrictEvents } from './seededEventsData';
 
 const isSchemaMissingError = (err) => {
   const msg = String(err?.message || '').toLowerCase();
@@ -1875,4 +1876,204 @@ export async function sbDeleteLeaveApplication(id) {
     return;
   }
   assertSbOk(res, 'Delete leave application');
+}
+
+// ==========================================
+// EARLY-WARNING DISTRICT PROGRAMS, EVENTS & ADVISORIES
+// ==========================================
+const BRIDGE_EVENT_CATEGORY = '__SYS_DISTRICT_EVENT__';
+
+const safeParseJsonArray = (raw, fallback = []) => {
+  if (Array.isArray(raw)) return raw;
+  try {
+    const parsed = JSON.parse(raw || '[]');
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const mapDistrictEventFromDb = (r) => ({
+  id: r.id,
+  schoolId: r.school_id || 'DISTRICT',
+  scopeLabel: r.scope_label || 'UMINGAN DISTRICT II',
+  category: r.category || 'Urgent Advisory / Memo',
+  priority: r.priority || 'Urgent',
+  targetAudiences: safeParseJsonArray(r.target_audiences_json, ['School Heads', 'Teaching Staff', 'Non-Teaching Staff']),
+  title: r.title || '',
+  description: r.description || '',
+  eventDate: r.event_date || '',
+  eventTime: r.event_time || '',
+  deadlineDate: r.deadline_date || '',
+  venueOrLink: r.venue_or_link || '',
+  memoRefNumber: r.memo_ref_number || '',
+  requiredAction: r.required_action || '',
+  attachmentUrl: r.attachment_url || '',
+  postedBy: r.posted_by || '',
+  postedRole: r.posted_role || '',
+  isPinned: Boolean(r.is_pinned),
+  acknowledgements: safeParseJsonArray(r.acknowledgements_json, []),
+  createdAt: r.created_at || new Date().toISOString(),
+  updatedAt: r.updated_at || new Date().toISOString()
+});
+
+const mapDistrictEventToDb = (ev) => ({
+  school_id: String(ev.schoolId || 'DISTRICT'),
+  scope_label: ev.scopeLabel || 'UMINGAN DISTRICT II',
+  category: ev.category || 'Urgent Advisory / Memo',
+  priority: ev.priority || 'Urgent',
+  target_audiences_json: JSON.stringify(ev.targetAudiences || ['School Heads', 'Teaching Staff', 'Non-Teaching Staff']),
+  title: ev.title || '',
+  description: ev.description || '',
+  event_date: ev.eventDate || '',
+  event_time: ev.eventTime || '',
+  deadline_date: ev.deadlineDate || '',
+  venue_or_link: ev.venueOrLink || '',
+  memo_ref_number: ev.memoRefNumber || '',
+  required_action: ev.requiredAction || '',
+  attachment_url: ev.attachmentUrl || '',
+  posted_by: ev.postedBy || '',
+  posted_role: ev.postedRole || '',
+  is_pinned: Boolean(ev.isPinned),
+  acknowledgements_json: JSON.stringify(ev.acknowledgements || []),
+  updated_at: new Date().toISOString()
+});
+
+async function readBridgeDistrictEvents() {
+  const { data, error } = await supabase
+    .from('school_files')
+    .select('*')
+    .eq('category', BRIDGE_EVENT_CATEGORY)
+    .order('id', { ascending: false });
+  if (error) throw error;
+  return (data || [])
+    .map((row) => {
+      try {
+        const parsed = JSON.parse(row.description || '{}');
+        return { ...parsed, id: row.id };
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+}
+
+export async function sbGetDistrictEvents() {
+  if (!isSupabaseConfigured || !supabase) throw new SupabaseFallbackError('Supabase not configured');
+  const res = await supabase
+    .from('district_events')
+    .select('*')
+    .order('is_pinned', { ascending: false })
+    .order('event_date', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  if (!res.error) {
+    if ((res.data || []).length === 0) {
+      const inserted = await supabase.from('district_events').insert(seededDistrictEvents.map(mapDistrictEventToDb)).select('*');
+      if (!inserted.error && inserted.data) return inserted.data.map(mapDistrictEventFromDb);
+    }
+    return (res.data || []).map(mapDistrictEventFromDb);
+  }
+
+  if (isSchemaMissingError(res.error)) {
+    const existing = await readBridgeDistrictEvents();
+    if (existing.length === 0) {
+      const bridgePayload = seededDistrictEvents.map((ev) => ({
+        school_id: String(ev.schoolId || '502792'),
+        category: BRIDGE_EVENT_CATEGORY,
+        title: ev.title,
+        description: JSON.stringify(ev),
+        school_year: 'SY 2026-2027',
+        activity_date: ev.eventDate || new Date().toISOString().substring(0, 10),
+        file_type: 'json',
+        file_name: 'district_event.json'
+      }));
+      const ins = await supabase.from('school_files').insert(bridgePayload).select('*');
+      if (!ins.error && ins.data) {
+        return ins.data.map((row) => ({ ...JSON.parse(row.description || '{}'), id: row.id }));
+      }
+    }
+    return existing;
+  }
+
+  assertSbOk(res, 'Load district_events');
+  return [];
+}
+
+export async function sbSaveDistrictEvent(data) {
+  if (!isSupabaseConfigured || !supabase) throw new SupabaseFallbackError('Supabase not configured');
+  const cleanObj = {
+    ...data,
+    schoolId: String(data.schoolId || 'DISTRICT'),
+    targetAudiences: Array.isArray(data.targetAudiences) ? data.targetAudiences : ['School Heads', 'Teaching Staff', 'Non-Teaching Staff'],
+    acknowledgements: Array.isArray(data.acknowledgements) ? data.acknowledgements : [],
+    updatedAt: new Date().toISOString()
+  };
+  const row = mapDistrictEventToDb(cleanObj);
+
+  const res = data.id
+    ? await supabase.from('district_events').update(row).eq('id', data.id).select().single()
+    : await supabase.from('district_events').insert(row).select().single();
+
+  if (!res.error) return mapDistrictEventFromDb(res.data);
+
+  if (isSchemaMissingError(res.error)) {
+    const filePayload = {
+      school_id: cleanObj.schoolId === 'DISTRICT' ? '502792' : cleanObj.schoolId,
+      category: BRIDGE_EVENT_CATEGORY,
+      title: cleanObj.title,
+      description: JSON.stringify(cleanObj),
+      school_year: 'SY 2026-2027',
+      activity_date: cleanObj.eventDate || new Date().toISOString().substring(0, 10),
+      file_type: 'json',
+      file_name: 'district_event.json'
+    };
+    if (data.id) {
+      const upd = assertSbOk(
+        await supabase.from('school_files').update(filePayload).eq('id', data.id).select().single(),
+        'Update bridged district event'
+      );
+      return { ...cleanObj, id: upd.id };
+    }
+    const ins = assertSbOk(
+      await supabase.from('school_files').insert(filePayload).select().single(),
+      'Insert bridged district event'
+    );
+    return { ...cleanObj, id: ins.id };
+  }
+
+  assertSbOk(res, 'Save district event');
+  return null;
+}
+
+export async function sbAcknowledgeDistrictEvent(id, ackEntry) {
+  const all = await sbGetDistrictEvents();
+  const target = all.find((x) => x.id === id);
+  if (!target) throw new Error('Program/Event dispatch not found.');
+  const acks = Array.isArray(target.acknowledgements) ? [...target.acknowledgements] : [];
+  const exists = acks.some(
+    (a) =>
+      String(a.schoolId || '').toUpperCase() === String(ackEntry.schoolId || '').toUpperCase() &&
+      String(a.name || '').toUpperCase() === String(ackEntry.name || '').toUpperCase()
+  );
+  if (!exists) {
+    acks.push({
+      schoolId: ackEntry.schoolId || 'DISTRICT',
+      name: ackEntry.name || 'Staff Member',
+      role: ackEntry.role || 'Personnel',
+      acknowledgedAt: new Date().toISOString()
+    });
+  }
+  return sbSaveDistrictEvent({ ...target, acknowledgements: acks });
+}
+
+export async function sbDeleteDistrictEvent(id) {
+  if (!isSupabaseConfigured || !supabase) throw new SupabaseFallbackError('Supabase not configured');
+  const res = await supabase.from('district_events').delete().eq('id', id);
+  if (!res.error) return;
+  if (isSchemaMissingError(res.error)) {
+    assertSbOk(await supabase.from('school_files').delete().eq('id', id).eq('category', BRIDGE_EVENT_CATEGORY), 'Delete bridged district event');
+    return;
+  }
+  assertSbOk(res, 'Delete district event');
 }

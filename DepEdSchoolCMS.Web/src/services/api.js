@@ -1,6 +1,7 @@
 import axios from 'axios';
 import seededData from './seededData.json';
 import { seededLeaveBalances, seededLeaveApplications } from './seededLeaveData';
+import { seededDistrictEvents } from './seededEventsData';
 import {
   LEAVE_SQL_MIGRATION,
   isLeaveUsingCloudBridge,
@@ -11,6 +12,10 @@ import {
   sbGetLeaveApplications,
   sbSaveLeaveApplication,
   sbDeleteLeaveApplication,
+  sbGetDistrictEvents,
+  sbSaveDistrictEvent,
+  sbAcknowledgeDistrictEvent,
+  sbDeleteDistrictEvent,
   SupabaseFallbackError,
   probeSupabaseStatus,
   ensureSupabaseSeeded,
@@ -2386,5 +2391,162 @@ export const deleteSchoolLeaveApplication = async (schoolId, id) =>
       requireSchoolAccess(schoolId);
       const store = getStore('leaveApplications', seededLeaveApplications || []).filter((a) => a.id !== id);
       setStore('leaveApplications', store);
+    }
+  });
+
+// ==========================================
+// 17. EARLY-WARNING DISTRICT PROGRAMS, EVENTS & ADVISORIES API
+// ==========================================
+const safeJsonList = (raw, fallback = []) => {
+  if (Array.isArray(raw)) return raw;
+  try {
+    const parsed = JSON.parse(raw || '[]');
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const normalizeDistrictEvent = (ev) => ({
+  id: ev.id ?? ev.Id,
+  schoolId: String(ev.schoolId ?? ev.SchoolId ?? ev.school_id ?? 'DISTRICT'),
+  scopeLabel: ev.scopeLabel || ev.ScopeLabel || 'UMINGAN DISTRICT II',
+  category: ev.category || ev.Category || 'Urgent Advisory / Memo',
+  priority: ev.priority || ev.Priority || 'Urgent',
+  targetAudiences: safeJsonList(ev.targetAudiences ?? ev.TargetAudiencesJson ?? ev.target_audiences_json, [
+    'School Heads',
+    'Teaching Staff',
+    'Non-Teaching Staff'
+  ]),
+  title: ev.title || ev.Title || '',
+  description: ev.description || ev.Description || '',
+  eventDate: ev.eventDate || ev.EventDate || ev.event_date || '',
+  eventTime: ev.eventTime || ev.EventTime || ev.event_time || '',
+  deadlineDate: ev.deadlineDate || ev.DeadlineDate || ev.deadline_date || '',
+  venueOrLink: ev.venueOrLink || ev.VenueOrLink || ev.venue_or_link || '',
+  memoRefNumber: ev.memoRefNumber || ev.MemoRefNumber || ev.memo_ref_number || '',
+  requiredAction: ev.requiredAction || ev.RequiredAction || ev.required_action || '',
+  attachmentUrl: ev.attachmentUrl || ev.AttachmentUrl || ev.attachment_url || '',
+  postedBy: ev.postedBy || ev.PostedBy || ev.posted_by || '',
+  postedRole: ev.postedRole || ev.PostedRole || ev.posted_role || '',
+  isPinned: Boolean(ev.isPinned ?? ev.IsPinned ?? ev.is_pinned),
+  acknowledgements: safeJsonList(ev.acknowledgements ?? ev.AcknowledgementsJson ?? ev.acknowledgements_json, []),
+  createdAt: ev.createdAt || ev.CreatedAt || ev.created_at || new Date().toISOString()
+});
+
+export const getDistrictEventsList = async () =>
+  withBackendFallback({
+    apiCall: async () => (await client.get('/district-events')).data.map(normalizeDistrictEvent),
+    supabaseCall: async () => (await sbGetDistrictEvents()).map(normalizeDistrictEvent),
+    offlineCall: () => {
+      const store = getStore('districtEvents', seededDistrictEvents || []);
+      return store.map(normalizeDistrictEvent);
+    }
+  });
+
+export const saveDistrictEvent = async (data) => {
+  const targetSid = String(data.schoolId || 'DISTRICT');
+  const payload = {
+    schoolId: targetSid,
+    scopeLabel: data.scopeLabel || (targetSid === 'DISTRICT' ? 'UMINGAN DISTRICT II (ALL 30+ SCHOOLS)' : `School ID ${targetSid}`),
+    category: data.category || 'Urgent Advisory / Memo',
+    priority: data.priority || 'Urgent',
+    targetAudiencesJson: JSON.stringify(data.targetAudiences || ['School Heads', 'Teaching Staff', 'Non-Teaching Staff']),
+    targetAudiences: data.targetAudiences || ['School Heads', 'Teaching Staff', 'Non-Teaching Staff'],
+    title: (data.title || '').trim(),
+    description: (data.description || '').trim(),
+    eventDate: data.eventDate || '',
+    eventTime: data.eventTime || '',
+    deadlineDate: data.deadlineDate || '',
+    venueOrLink: data.venueOrLink || '',
+    memoRefNumber: data.memoRefNumber || '',
+    requiredAction: data.requiredAction || '',
+    attachmentUrl: data.attachmentUrl || '',
+    postedBy: data.postedBy || '',
+    postedRole: data.postedRole || '',
+    isPinned: Boolean(data.isPinned),
+    acknowledgementsJson: JSON.stringify(data.acknowledgements || []),
+    acknowledgements: data.acknowledgements || []
+  };
+
+  return withBackendFallback({
+    fallbackMessage: 'Failed to save program/event advisory.',
+    apiCall: async () => {
+      if (data.id) {
+        return normalizeDistrictEvent((await client.put(`/district-events/${data.id}`, payload)).data);
+      }
+      return normalizeDistrictEvent((await client.post('/district-events', payload)).data);
+    },
+    supabaseCall: async () => {
+      if (targetSid === 'DISTRICT') requireAdminAccess();
+      else requireSchoolOrAdminAccess(targetSid);
+      return normalizeDistrictEvent(await sbSaveDistrictEvent({ ...payload, id: data.id }));
+    },
+    offlineCall: () => {
+      if (targetSid === 'DISTRICT') requireAdminAccess();
+      else requireSchoolOrAdminAccess(targetSid);
+      const store = getStore('districtEvents', seededDistrictEvents || []);
+      if (data.id) {
+        const idx = store.findIndex((x) => x.id === data.id);
+        if (idx >= 0) {
+          store[idx] = { ...store[idx], ...payload, id: data.id };
+          setStore('districtEvents', store);
+          return normalizeDistrictEvent(store[idx]);
+        }
+      }
+      const created = { ...payload, id: Date.now(), createdAt: new Date().toISOString() };
+      store.unshift(created);
+      setStore('districtEvents', store);
+      return normalizeDistrictEvent(created);
+    }
+  });
+};
+
+export const acknowledgeDistrictEvent = async (id, ackInfo = {}) => {
+  const user = getStoredSession()?.user;
+  if (!user) {
+    throw new Error('Please sign in with your School Head, Teacher, or Non-Teaching Staff account to mark Informed.');
+  }
+  const ackEntry = {
+    schoolId: user.school_id || user.schoolId || ackInfo.schoolId || 'DISTRICT',
+    name: ackInfo.name || user.name || user.email,
+    role: ackInfo.role || user.role || 'Personnel',
+    acknowledgedAt: new Date().toISOString()
+  };
+
+  return withBackendFallback({
+    fallbackMessage: 'Failed to record acknowledgement.',
+    apiCall: async () => normalizeDistrictEvent((await client.post(`/district-events/${id}/acknowledge`, ackEntry)).data),
+    supabaseCall: async () => normalizeDistrictEvent(await sbAcknowledgeDistrictEvent(id, ackEntry)),
+    offlineCall: () => {
+      const store = getStore('districtEvents', seededDistrictEvents || []);
+      const idx = store.findIndex((x) => x.id === id);
+      if (idx < 0) throw new Error('Event dispatch not found.');
+      const curAcks = Array.isArray(store[idx].acknowledgements) ? [...store[idx].acknowledgements] : [];
+      const dup = curAcks.some(
+        (a) => String(a.schoolId) === String(ackEntry.schoolId) && String(a.name).toLowerCase() === String(ackEntry.name).toLowerCase()
+      );
+      if (!dup) curAcks.push(ackEntry);
+      store[idx] = { ...store[idx], acknowledgements: curAcks };
+      setStore('districtEvents', store);
+      return normalizeDistrictEvent(store[idx]);
+    }
+  });
+};
+
+export const deleteDistrictEvent = async (id, targetSid = 'DISTRICT') =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to delete advisory.',
+    apiCall: () => client.delete(`/district-events/${id}`),
+    supabaseCall: async () => {
+      if (targetSid === 'DISTRICT') requireAdminAccess();
+      else requireSchoolOrAdminAccess(targetSid);
+      await sbDeleteDistrictEvent(id);
+    },
+    offlineCall: () => {
+      if (targetSid === 'DISTRICT') requireAdminAccess();
+      else requireSchoolOrAdminAccess(targetSid);
+      const store = getStore('districtEvents', seededDistrictEvents || []).filter((x) => x.id !== id);
+      setStore('districtEvents', store);
     }
   });

@@ -37,6 +37,7 @@ public class SchoolCmsDbContext : DbContext
     public DbSet<Article> Articles => Set<Article>();
     public DbSet<Announcement> Announcements => Set<Announcement>();
     public DbSet<EventItem> Events => Set<EventItem>();
+    public DbSet<DistrictProgramEvent> DistrictEvents => Set<DistrictProgramEvent>();
 }
 
 public static class SeedData
@@ -232,6 +233,30 @@ public static class SeedData
                 RecommendingOfficerTitle TEXT,
                 ApprovingOfficerName TEXT,
                 ApprovingOfficerTitle TEXT,
+                CreatedAt TEXT,
+                UpdatedAt TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS DistrictEvents (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                SchoolId TEXT NOT NULL DEFAULT 'DISTRICT',
+                ScopeLabel TEXT,
+                Category TEXT,
+                Priority TEXT DEFAULT 'Urgent',
+                TargetAudiencesJson TEXT,
+                Title TEXT NOT NULL,
+                Description TEXT,
+                EventDate TEXT,
+                EventTime TEXT,
+                DeadlineDate TEXT,
+                VenueOrLink TEXT,
+                MemoRefNumber TEXT,
+                RequiredAction TEXT,
+                AttachmentUrl TEXT,
+                PostedBy TEXT,
+                PostedRole TEXT,
+                IsPinned INTEGER NOT NULL DEFAULT 0,
+                AcknowledgementsJson TEXT,
                 CreatedAt TEXT,
                 UpdatedAt TEXT
             );
@@ -1454,5 +1479,93 @@ public static class SeedData
 
         // 14. Official DepEd / CSC Form No. 6 Leave Ledgers & Historical Applications
         LeaveSeedData.Seed(db);
+
+        // 15. Early-Warning District & School Programs, Events & Advisories
+        if (!db.DistrictEvents.Any())
+        {
+            db.DistrictEvents.AddRange(
+                new DistrictProgramEvent
+                {
+                    SchoolId = "DISTRICT",
+                    ScopeLabel = "UMINGAN DISTRICT II (ALL 30+ SCHOOLS)",
+                    Category = "Urgent Advisory / Memo",
+                    Priority = "Urgent",
+                    TargetAudiencesJson = "[\"School Heads\",\"Non-Teaching Staff\"]",
+                    Title = "URGENT: Year-End MOOE Liquidation, Mandatory Leave & CSC Form 6 Filing Cut-Off",
+                    Description = "All School Heads, Administrative Officers (AO II), and PDO I personnel are advised to finalize Q4 MOOE liquidation vouchers, verify Service Records (CSC Form 211), and submit pending Mandatory/Forced Leave and Wellness Leave (DO No. 002, s. 2026) applications via CS Form No. 6 before year-end processing.",
+                    EventDate = "2026-12-11",
+                    EventTime = "08:00 AM - 05:00 PM",
+                    DeadlineDate = "2026-12-12",
+                    VenueOrLink = "UMINGAN DISTRICT II Office / Online Portal Submission",
+                    MemoRefNumber = "Dist-Adv-2026-121",
+                    RequiredAction = "1) Reconcile MOOE vouchers & upload receipts to File Vault; 2) Verify employee Wellness & Forced Leave credits; 3) Click Acknowledge below once briefed.",
+                    PostedBy = "Dr. Ruby Almonte Balignasay, PSDS",
+                    PostedRole = "Public Schools District Supervisor",
+                    IsPinned = true,
+                    AcknowledgementsJson = "[{\"schoolId\":\"502792\",\"name\":\"Dr. Armando Villa De Guzman\",\"role\":\"School Head\",\"acknowledgedAt\":\"2026-12-10T09:15:00Z\"},{\"schoolId\":\"502792\",\"name\":\"AVIGUETERO, RONNEL MISLANG\",\"role\":\"Non-Teaching Staff\",\"acknowledgedAt\":\"2026-12-10T10:05:00Z\"}]"
+                },
+                new DistrictProgramEvent
+                {
+                    SchoolId = "DISTRICT",
+                    ScopeLabel = "UMINGAN DISTRICT II (PSDS COMMAND)",
+                    Category = "School Heads Conference (ManCom)",
+                    Priority = "High",
+                    TargetAudiencesJson = "[\"School Heads\"]",
+                    Title = "District Management Committee (ManCom) & Early Q1 SY 2026-2027 Operational Briefing",
+                    Description = "Mandatory attendance for all Elementary, Integrated, and Secondary School Heads / TICs across UMINGAN DISTRICT II. Agenda includes LIS/EBEIS enrollment audit, SBFP feeding validation, Class Section Teacher-Learner ratios, and early deployment of School Improvement Plan (SIP) targets.",
+                    EventDate = "2026-12-14",
+                    EventTime = "09:00 AM - 03:00 PM",
+                    DeadlineDate = "2026-12-13",
+                    VenueOrLink = "Don Montano Central Integrated School Covered Court",
+                    MemoRefNumber = "Dist-Memo-2026-118",
+                    RequiredAction = "Bring updated School Profile summary, Attendance Rate report, and 5-Year Enrollment Trend sheet. Confirm attendance via Acknowledge button.",
+                    PostedBy = "Dr. Ruby Almonte Balignasay, PSDS",
+                    PostedRole = "Public Schools District Supervisor",
+                    IsPinned = true,
+                    AcknowledgementsJson = "[{\"schoolId\":\"502792\",\"name\":\"Dr. Armando Villa De Guzman\",\"role\":\"School Head\",\"acknowledgedAt\":\"2026-12-10T11:30:00Z\"}]"
+                },
+                new DistrictProgramEvent
+                {
+                    SchoolId = "DISTRICT",
+                    ScopeLabel = "UMINGAN DISTRICT II (ALL FACULTY & STAFF)",
+                    Category = "INSET / LAC Training",
+                    Priority = "High",
+                    TargetAudiencesJson = "[\"School Heads\",\"Teaching Staff\",\"Non-Teaching Staff\"]",
+                    Title = "District Orientation on Digital AI Classrooms, Mental Health & Wellness Leave Guidelines",
+                    Description = "Comprehensive orientation for all Teachers and Non-Teaching personnel covering CSC MC No. 01, s. 2026 / DepEd Order No. 002, s. 2026 (5-Day Wellness Leave digital filing via CS Form No. 6), DepEd Service Credits (DO 53), and AI Classroom Ethics Guidelines.",
+                    EventDate = "2026-12-16",
+                    EventTime = "01:00 PM - 04:30 PM",
+                    DeadlineDate = "2026-12-15",
+                    VenueOrLink = "Hybrid — District E-Classroom Hub & Google Meet",
+                    MemoRefNumber = "Div-Memo-142-s2026",
+                    RequiredAction = "School Heads shall cascade schedule to all Teaching & Non-Teaching staff. Every personnel must log in to check their automated Leave Credits.",
+                    PostedBy = "Dr. Ruby Almonte Balignasay, PSDS",
+                    PostedRole = "Public Schools District Supervisor",
+                    IsPinned = false,
+                    AcknowledgementsJson = "[]"
+                },
+                new DistrictProgramEvent
+                {
+                    SchoolId = "502792",
+                    ScopeLabel = "Don Montano Central Integrated School (502792)",
+                    Category = "Compliance Deadline",
+                    Priority = "Normal",
+                    TargetAudiencesJson = "[\"Teaching Staff\",\"Non-Teaching Staff\"]",
+                    Title = "DMCIS Pre-Break Grade Consolidation, SF3 Book Inventory & Classroom Safety Inspection",
+                    Description = "All Grade 1-9 & ALS advisers and property custodians are reminded to inspect E-Classroom DCP equipment, submit damaged textbook lists under Assets SF3, and update learner nutritional status prior to December break.",
+                    EventDate = "2026-12-18",
+                    EventTime = "08:30 AM - 12:00 NN",
+                    DeadlineDate = "2026-12-18",
+                    VenueOrLink = "Don Montano Central Integrated School Campus",
+                    MemoRefNumber = "DMCIS-Adv-2026-042",
+                    RequiredAction = "Update Section adviser records & upload inspection photos in Filing & Photos Vault.",
+                    PostedBy = "Dr. Armando Villa De Guzman",
+                    PostedRole = "School Head",
+                    IsPinned = false,
+                    AcknowledgementsJson = "[]"
+                }
+            );
+            db.SaveChanges();
+        }
     }
 }

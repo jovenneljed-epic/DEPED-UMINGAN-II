@@ -468,3 +468,29 @@ public class EventItem
     public DateTime EventDate { get; set; }
     public string Location { get; set; } = "";
 }
+
+// Early-Warning District & School Programs, Events, Advisories & Read-Receipt Dispatch
+public class DistrictProgramEvent
+{
+    public int Id { get; set; }
+    public string SchoolId { get; set; } = "DISTRICT"; // "DISTRICT" or specific SchoolId
+    public string ScopeLabel { get; set; } = "UMINGAN DISTRICT II";
+    public string Category { get; set; } = "Urgent Advisory / Memo";
+    public string Priority { get; set; } = "Urgent"; // Urgent | High | Normal
+    public string TargetAudiencesJson { get; set; } = "[\"School Heads\",\"Teaching Staff\",\"Non-Teaching Staff\"]";
+    public string Title { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string EventDate { get; set; } = "";
+    public string EventTime { get; set; } = "";
+    public string DeadlineDate { get; set; } = "";
+    public string VenueOrLink { get; set; } = "";
+    public string MemoRefNumber { get; set; } = "";
+    public string RequiredAction { get; set; } = "";
+    public string AttachmentUrl { get; set; } = "";
+    public string PostedBy { get; set; } = "";
+    public string PostedRole { get; set; } = "";
+    public bool IsPinned { get; set; }
+    public string AcknowledgementsJson { get; set; } = "[]";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
