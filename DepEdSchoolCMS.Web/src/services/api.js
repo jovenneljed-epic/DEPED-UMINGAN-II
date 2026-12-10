@@ -1,8 +1,71 @@
 import axios from 'axios';
 import seededData from './seededData.json';
+import {
+  SupabaseFallbackError,
+  probeSupabaseStatus,
+  ensureSupabaseSeeded,
+  sbLogin,
+  sbGetStaffAccounts,
+  sbUpdateStaffPassword,
+  sbGetSchools,
+  sbSaveSchool,
+  sbDeleteSchool,
+  sbGetPsdsProfile,
+  sbSavePsdsProfile,
+  sbGetPsdsAchievements,
+  sbSavePsdsAchievement,
+  sbDeletePsdsAchievement,
+  sbGetDocuments,
+  sbSaveDocument,
+  sbGetDocumentById,
+  sbDeleteDocument,
+  sbGetPosts,
+  sbSavePost,
+  sbGetById,
+  sbDeleteById,
+  sbGetTeachers,
+  sbSaveTeacher,
+  sbGetMonitoring,
+  sbSaveMonitoring,
+  sbGetPersonnel,
+  sbSavePersonnel,
+  sbDeletePersonnelAndUser,
+  sbGetSections,
+  sbSaveSection,
+  sbGetTrends,
+  sbSaveTrend,
+  sbGetMovements,
+  sbSaveMovement,
+  sbGetLearners,
+  sbSaveLearner,
+  sbGetInventory,
+  sbSaveInventory,
+  sbGetMooe,
+  sbSaveMooe,
+  sbGetHealth,
+  sbSaveHealth,
+  sbGetFiles,
+  sbSaveFile,
+  sbGetServiceRecords,
+  sbSaveServiceRecord,
+  sbSaveServiceEntry
+} from './supabaseDb';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5109/api';
 const SESSION_KEY = 'deped_cms_session';
+let _activeDataMode = 'connecting';
+
+const isRemoteHost = () => {
+  if (typeof window === 'undefined') return false;
+  const h = window.location.hostname;
+  return h !== 'localhost' && h !== '127.0.0.1';
+};
+
+const preferSupabase = () => {
+  if (import.meta.env.VITE_DATA_SOURCE === 'supabase') return true;
+  if (isRemoteHost() && !import.meta.env.VITE_API_BASE_URL) return true;
+  return false;
+};
 
 const client = axios.create({
   baseURL: API_BASE_URL,
@@ -154,51 +217,167 @@ const syncOfflinePersonnelUser = (p, customPassword = '') => {
 
 const getRecordSchoolId = (rec) => rec?.schoolId || rec?.SchoolId || rec?.school_id || '';
 
-async function saveScopedRecord({ storeKey, defaultData, putPath, postPath, schoolId, id, payload, normalize, prepend = false }) {
-  try {
-    if (id) {
-      const res = await client.put(putPath, payload);
-      return normalize(res.data);
-    } else {
-      const res = await client.post(postPath, payload);
-      return normalize(res.data);
-    }
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save record.');
-
-    const store = getStore(storeKey, defaultData);
-    if (id) {
-      const idx = store.findIndex((item) => item.id === id);
-      if (idx < 0) throw new Error('Record not found.');
-      const existingSchoolId = getRecordSchoolId(store[idx]);
-      requireSchoolAccess(existingSchoolId);
-      const updated = { ...store[idx], ...payload, schoolId: existingSchoolId, id };
-      store[idx] = updated;
-      setStore(storeKey, store);
-      return normalize(updated);
-    } else {
-      requireSchoolAccess(schoolId);
-      const created = { ...payload, schoolId, id: Date.now(), createdAt: new Date().toISOString() };
-      if (prepend) store.unshift(created);
-      else store.push(created);
-      setStore(storeKey, store);
-      return normalize(created);
+async function withBackendFallback({ apiCall, supabaseCall, offlineCall, fallbackMessage = 'Operation failed.' }) {
+  if (apiCall && !preferSupabase()) {
+    try {
+      const res = await apiCall();
+      _activeDataMode = 'api';
+      return res;
+    } catch (err) {
+      if (!isBackendUnreachable(err)) throwApiError(err, fallbackMessage);
     }
   }
+
+  if (supabaseCall) {
+    try {
+      const res = await supabaseCall();
+      _activeDataMode = 'supabase';
+      return res;
+    } catch (err) {
+      if (!(err instanceof SupabaseFallbackError)) {
+        throw err;
+      }
+    }
+  }
+
+  _activeDataMode = 'offline';
+  return offlineCall();
+}
+
+export const getDataSourceStatus = async () => {
+  const sbStatus = await probeSupabaseStatus();
+  return {
+    mode: _activeDataMode,
+    preferSupabase: preferSupabase(),
+    supabase: sbStatus
+  };
+};
+
+export const syncSeedToSupabase = async () => {
+  return ensureSupabaseSeeded(defaultOfflineUsers, true);
+};
+
+const SUPABASE_SCOPED_ADAPTERS = {
+  personnel: {
+    table: 'school_personnel',
+    save: (schoolId, id, payload) => sbSavePersonnel(schoolId, { ...payload, id }),
+    del: (id) => sbDeletePersonnelAndUser(id, requireSchoolAccess)
+  },
+  sections: {
+    table: 'class_sections',
+    save: (schoolId, id, payload) => sbSaveSection(schoolId, { ...payload, id })
+  },
+  trends: {
+    table: 'enrollment_trends',
+    save: (schoolId, id, payload) => sbSaveTrend(schoolId, { ...payload, id })
+  },
+  movements: {
+    table: 'personnel_movements',
+    save: (schoolId, id, payload) => sbSaveMovement(schoolId, { ...payload, id })
+  },
+  learners: {
+    table: 'learners',
+    save: (schoolId, id, payload) => sbSaveLearner(schoolId, { ...payload, id })
+  },
+  inventory: {
+    table: 'inventory_items',
+    save: (schoolId, id, payload) => sbSaveInventory(schoolId, { ...payload, id })
+  },
+  mooe: {
+    table: 'mooe_disbursals',
+    save: (schoolId, id, payload) => sbSaveMooe(schoolId, { ...payload, id })
+  },
+  health: {
+    table: 'health_records',
+    save: (schoolId, id, payload) => sbSaveHealth(schoolId, { ...payload, id })
+  },
+  files: {
+    table: 'school_files',
+    save: (schoolId, id, payload) => sbSaveFile(schoolId, { ...payload, id })
+  },
+  posts: {
+    table: 'school_posts',
+    save: (schoolId, id, payload) => sbSavePost(id, payload, schoolId)
+  },
+  teachers: { table: 'school_teachers' },
+  serviceRecords: { table: 'service_records' }
+};
+
+async function saveScopedRecord({ storeKey, defaultData, putPath, postPath, schoolId, id, payload, normalize, prepend = false }) {
+  const adapter = SUPABASE_SCOPED_ADAPTERS[storeKey];
+  return withBackendFallback({
+    fallbackMessage: 'Failed to save record.',
+    apiCall: async () => {
+      if (id) {
+        const res = await client.put(putPath, payload);
+        return normalize(res.data);
+      }
+      const res = await client.post(postPath, payload);
+      return normalize(res.data);
+    },
+    supabaseCall: adapter?.save
+      ? async () => {
+          if (id) {
+            const existing = await sbGetById(adapter.table, id);
+            if (!existing) throw new Error('Record not found.');
+            const existingSchoolId = getRecordSchoolId(existing);
+            requireSchoolAccess(existingSchoolId);
+            const saved = await adapter.save(existingSchoolId, id, payload);
+            return normalize(saved);
+          }
+          requireSchoolAccess(schoolId);
+          const saved = await adapter.save(schoolId, null, payload);
+          return normalize(saved);
+        }
+      : null,
+    offlineCall: () => {
+      const store = getStore(storeKey, defaultData);
+      if (id) {
+        const idx = store.findIndex((item) => item.id === id);
+        if (idx < 0) throw new Error('Record not found.');
+        const existingSchoolId = getRecordSchoolId(store[idx]);
+        requireSchoolAccess(existingSchoolId);
+        const updated = { ...store[idx], ...payload, schoolId: existingSchoolId, id };
+        store[idx] = updated;
+        setStore(storeKey, store);
+        return normalize(updated);
+      } else {
+        requireSchoolAccess(schoolId);
+        const created = { ...payload, schoolId, id: Date.now(), createdAt: new Date().toISOString() };
+        if (prepend) store.unshift(created);
+        else store.push(created);
+        setStore(storeKey, store);
+        return normalize(created);
+      }
+    }
+  });
 }
 
 async function deleteScopedRecord({ storeKey, defaultData, deletePath, id }) {
-  try {
-    await client.delete(deletePath);
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete record.');
-
-    const store = getStore(storeKey, defaultData);
-    const existing = store.find((item) => item.id === id);
-    if (!existing) return;
-    requireSchoolAccess(getRecordSchoolId(existing));
-    setStore(storeKey, store.filter((item) => item.id !== id));
-  }
+  const adapter = SUPABASE_SCOPED_ADAPTERS[storeKey];
+  return withBackendFallback({
+    fallbackMessage: 'Failed to delete record.',
+    apiCall: () => client.delete(deletePath),
+    supabaseCall: adapter?.table
+      ? async () => {
+          if (adapter.del) {
+            await adapter.del(id);
+            return;
+          }
+          const existing = await sbGetById(adapter.table, id);
+          if (!existing) return;
+          requireSchoolAccess(getRecordSchoolId(existing));
+          await sbDeleteById(adapter.table, id);
+        }
+      : null,
+    offlineCall: () => {
+      const store = getStore(storeKey, defaultData);
+      const existing = store.find((item) => item.id === id);
+      if (!existing) return;
+      requireSchoolAccess(getRecordSchoolId(existing));
+      setStore(storeKey, store.filter((item) => item.id !== id));
+    }
+  });
 }
 
 // Fallback baseline data if API is offline
@@ -327,151 +506,159 @@ function normalizeTeacher(t) {
 
 // 1. Authentication
 export const apiLogin = async (email, password, expectedSchoolId = null) => {
-  try {
-    const res = await client.post('/auth/login', { email, password, expectedSchoolId });
-    const u = res.data;
-    const sid = u.schoolId || u.SchoolId || u.school_id || '';
-    const normalized = {
-      id: u.id,
-      email: u.email,
-      role: u.role,
-      name: u.name,
-      position: u.position || u.role,
-      employeeNumber: u.employeeNumber || '',
-      isVerified: u.isVerified ?? true,
-      school_id: sid,
-      schoolId: sid
-    };
-    setStoredSession({ token: u.token, user: normalized });
-    return normalized;
-  } catch (err) {
-    if (!isBackendUnreachable(err)) {
-      throwApiError(err, 'Invalid administrator or school credentials.');
-    }
+  return withBackendFallback({
+    fallbackMessage: 'Invalid administrator or school credentials.',
+    apiCall: async () => {
+      const res = await client.post('/auth/login', { email, password, expectedSchoolId });
+      const u = res.data;
+      const sid = u.schoolId || u.SchoolId || u.school_id || '';
+      const normalized = {
+        id: u.id,
+        email: u.email,
+        role: u.role,
+        name: u.name,
+        position: u.position || u.role,
+        employeeNumber: u.employeeNumber || '',
+        isVerified: u.isVerified ?? true,
+        school_id: sid,
+        schoolId: sid
+      };
+      setStoredSession({ token: u.token, user: normalized });
+      return normalized;
+    },
+    supabaseCall: async () => {
+      const normalized = await sbLogin(email, password, expectedSchoolId, defaultOfflineUsers);
+      setStoredSession({ token: `sb-${normalized.id}-${normalized.schoolId || 'admin'}`, user: normalized });
+      return normalized;
+    },
+    offlineCall: () => {
+      const cleanId = email.trim().toLowerCase();
+      const users = getStore('users', defaultOfflineUsers);
+      const personnelList = getStore('personnel', seededData.personnel || []);
 
-    const cleanId = email.trim().toLowerCase();
-    const users = getStore('users', defaultOfflineUsers);
-    const personnelList = getStore('personnel', seededData.personnel || []);
+      let matchUser = null;
+      let matchPerson = null;
 
-    let matchUser = null;
-    let matchPerson = null;
-
-    if (expectedSchoolId) {
-      matchPerson = personnelList.find((p) => {
-        const pSid = getRecordSchoolId(p);
-        if (String(pSid) !== String(expectedSchoolId)) return false;
-        const pEmail = resolvePersonnelEmail(p, pSid);
-        const pEmp = (p.employeeNumber || p.EmployeeNumber || '').trim().toLowerCase();
-        return pEmail === cleanId || (pEmp && pEmp === cleanId);
-      });
-
-      if (matchPerson) {
-        const pEmail = resolvePersonnelEmail(matchPerson, expectedSchoolId);
-        const u = users.find((x) => (x.email || '').toLowerCase() === pEmail && String(x.schoolId || x.school_id || '') === String(expectedSchoolId));
-        const expectedPwd = u ? u.password : `deped${expectedSchoolId}`;
-        if (expectedPwd === password) {
-          matchUser = u || {
-            id: 10000 + (matchPerson.id || 0),
-            email: pEmail,
-            role: 'School Personnel',
-            schoolId: expectedSchoolId,
-            name: matchPerson.fullName || matchPerson.FullName,
-            isVerified: true
-          };
-        }
-      }
-
-      if (!matchUser) {
-        matchUser = users.find((u) =>
-          String(u.schoolId || u.school_id || '') === String(expectedSchoolId) &&
-          (u.email || '').toLowerCase() === cleanId &&
-          u.password === password
-        );
-      }
-
-      if (!matchUser) {
-        const belongsElsewhere =
-          users.some((u) => (u.email || '').toLowerCase() === cleanId && String(u.schoolId || u.school_id || '') !== String(expectedSchoolId)) ||
-          personnelList.some((p) => {
-            const pSid = getRecordSchoolId(p);
-            if (String(pSid) === String(expectedSchoolId)) return false;
-            const pEmail = resolvePersonnelEmail(p, pSid);
-            const pEmp = (p.employeeNumber || p.EmployeeNumber || '').trim().toLowerCase();
-            return pEmail === cleanId || (pEmp && pEmp === cleanId);
-          });
-        if (belongsElsewhere) {
-          throw new Error(`Access denied: These credentials belong to another school or administrator account and cannot sign into School ID ${expectedSchoolId}.`);
-        }
-        throw new Error(`Invalid credentials for School ID ${expectedSchoolId}.`);
-      }
-    } else {
-      matchUser = users.find((u) => (u.email || '').toLowerCase() === cleanId && u.password === password);
-      if (!matchUser) {
+      if (expectedSchoolId) {
         matchPerson = personnelList.find((p) => {
           const pSid = getRecordSchoolId(p);
+          if (String(pSid) !== String(expectedSchoolId)) return false;
           const pEmail = resolvePersonnelEmail(p, pSid);
           const pEmp = (p.employeeNumber || p.EmployeeNumber || '').trim().toLowerCase();
           return pEmail === cleanId || (pEmp && pEmp === cleanId);
         });
+
         if (matchPerson) {
-          const pSid = getRecordSchoolId(matchPerson);
-          const pEmail = resolvePersonnelEmail(matchPerson, pSid);
-          const u = users.find((x) => (x.email || '').toLowerCase() === pEmail && String(x.schoolId || x.school_id || '') === String(pSid));
-          const expectedPwd = u ? u.password : `deped${pSid}`;
+          const pEmail = resolvePersonnelEmail(matchPerson, expectedSchoolId);
+          const u = users.find((x) => (x.email || '').toLowerCase() === pEmail && String(x.schoolId || x.school_id || '') === String(expectedSchoolId));
+          const expectedPwd = u ? u.password : `deped${expectedSchoolId}`;
           if (expectedPwd === password) {
             matchUser = u || {
               id: 10000 + (matchPerson.id || 0),
               email: pEmail,
               role: 'School Personnel',
-              schoolId: pSid,
+              schoolId: expectedSchoolId,
               name: matchPerson.fullName || matchPerson.FullName,
               isVerified: true
             };
           }
         }
-      } else {
-        const uSid = matchUser.schoolId || matchUser.school_id || '';
-        if (uSid) {
-          matchPerson = personnelList.find((p) =>
-            String(getRecordSchoolId(p)) === String(uSid) &&
-            resolvePersonnelEmail(p, uSid) === (matchUser.email || '').toLowerCase()
+
+        if (!matchUser) {
+          matchUser = users.find((u) =>
+            String(u.schoolId || u.school_id || '') === String(expectedSchoolId) &&
+            (u.email || '').toLowerCase() === cleanId &&
+            u.password === password
           );
+        }
+
+        if (!matchUser) {
+          const belongsElsewhere =
+            users.some((u) => (u.email || '').toLowerCase() === cleanId && String(u.schoolId || u.school_id || '') !== String(expectedSchoolId)) ||
+            personnelList.some((p) => {
+              const pSid = getRecordSchoolId(p);
+              if (String(pSid) === String(expectedSchoolId)) return false;
+              const pEmail = resolvePersonnelEmail(p, pSid);
+              const pEmp = (p.employeeNumber || p.EmployeeNumber || '').trim().toLowerCase();
+              return pEmail === cleanId || (pEmp && pEmp === cleanId);
+            });
+          if (belongsElsewhere) {
+            throw new Error(`Access denied: These credentials belong to another school or administrator account and cannot sign into School ID ${expectedSchoolId}.`);
+          }
+          throw new Error(`Invalid credentials for School ID ${expectedSchoolId}.`);
+        }
+      } else {
+        matchUser = users.find((u) => (u.email || '').toLowerCase() === cleanId && u.password === password);
+        if (!matchUser) {
+          matchPerson = personnelList.find((p) => {
+            const pSid = getRecordSchoolId(p);
+            const pEmail = resolvePersonnelEmail(p, pSid);
+            const pEmp = (p.employeeNumber || p.EmployeeNumber || '').trim().toLowerCase();
+            return pEmail === cleanId || (pEmp && pEmp === cleanId);
+          });
+          if (matchPerson) {
+            const pSid = getRecordSchoolId(matchPerson);
+            const pEmail = resolvePersonnelEmail(matchPerson, pSid);
+            const u = users.find((x) => (x.email || '').toLowerCase() === pEmail && String(x.schoolId || x.school_id || '') === String(pSid));
+            const expectedPwd = u ? u.password : `deped${pSid}`;
+            if (expectedPwd === password) {
+              matchUser = u || {
+                id: 10000 + (matchPerson.id || 0),
+                email: pEmail,
+                role: 'School Personnel',
+                schoolId: pSid,
+                name: matchPerson.fullName || matchPerson.FullName,
+                isVerified: true
+              };
+            }
+          }
+        } else {
+          const uSid = matchUser.schoolId || matchUser.school_id || '';
+          if (uSid) {
+            matchPerson = personnelList.find((p) =>
+              String(getRecordSchoolId(p)) === String(uSid) &&
+              resolvePersonnelEmail(p, uSid) === (matchUser.email || '').toLowerCase()
+            );
+          }
+        }
+
+        if (!matchUser) {
+          throw new Error('Invalid administrator or school credentials.');
         }
       }
 
-      if (!matchUser) {
-        throw new Error('Invalid administrator or school credentials.');
-      }
+      const sid = matchUser.schoolId || matchUser.school_id || '';
+      const normalized = {
+        id: matchUser.id,
+        email: matchUser.email,
+        role: matchUser.role,
+        name: matchUser.name,
+        position: matchPerson?.position || matchPerson?.Position || matchUser.role,
+        employeeNumber: matchPerson?.employeeNumber || matchPerson?.EmployeeNumber || '',
+        isVerified: true,
+        school_id: sid,
+        schoolId: sid
+      };
+      setStoredSession({ token: `offline-${matchUser.id}-${sid || 'admin'}`, user: normalized });
+      return normalized;
     }
-
-    const sid = matchUser.schoolId || matchUser.school_id || '';
-    const normalized = {
-      id: matchUser.id,
-      email: matchUser.email,
-      role: matchUser.role,
-      name: matchUser.name,
-      position: matchPerson?.position || matchPerson?.Position || matchUser.role,
-      employeeNumber: matchPerson?.employeeNumber || matchPerson?.EmployeeNumber || '',
-      isVerified: true,
-      school_id: sid,
-      schoolId: sid
-    };
-    setStoredSession({ token: `offline-${matchUser.id}-${sid || 'admin'}`, user: normalized });
-    return normalized;
-  }
+  });
 };
 
 // 2. Schools Directory
-export const getSchools = async () => {
-  try {
-    const res = await client.get('/schools');
-    return res.data.map(normalizeSchool);
-  } catch (err) {
-    console.warn('API /schools unavailable, using fallback store:', err.message);
-    const store = getStore('schools', seededData.schools || fallbackSchools);
-    return store.map(normalizeSchool);
-  }
-};
+export const getSchools = async () =>
+  withBackendFallback({
+    apiCall: async () => (await client.get('/schools')).data.map(normalizeSchool),
+    supabaseCall: async () => {
+      await ensureSupabaseSeeded(defaultOfflineUsers).catch(() => {});
+      const rows = await sbGetSchools();
+      return (rows && rows.length > 0) ? rows.map(normalizeSchool) : null;
+    },
+    offlineCall: () => {
+      const store = getStore('schools', seededData.schools || fallbackSchools);
+      return store.map(normalizeSchool);
+    }
+  }).then((rows) => rows || (getStore('schools', seededData.schools || fallbackSchools)).map(normalizeSchool));
 
 export const saveSchool = async (schoolData) => {
   const sid = schoolData.schoolId || schoolData.school_id;
@@ -503,110 +690,128 @@ export const saveSchool = async (schoolData) => {
     loginEmail: schoolData.loginEmail || '',
     loginPassword: schoolData.loginPassword || ''
   };
-  try {
-    const res = await client.post('/schools', payload);
-    return normalizeSchool(res.data);
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save school.');
+  return withBackendFallback({
+    fallbackMessage: 'Failed to save school.',
+    apiCall: async () => normalizeSchool((await client.post('/schools', payload)).data),
+    supabaseCall: async () => {
+      const actor = requireSchoolOrAdminAccess(sid);
+      const saved = await sbSaveSchool(payload, isAdminRole(actor.role));
+      return normalizeSchool(saved);
+    },
+    offlineCall: () => {
+      const actor = requireSchoolOrAdminAccess(sid);
+      const store = getStore('schools', seededData.schools || fallbackSchools);
+      const idx = store.findIndex((s) => (s.schoolId || s.SchoolId || s.school_id) === sid);
+      if (idx < 0 && !isAdminRole(actor.role)) {
+        throw new Error('Only the District Superintendent can register new schools.');
+      }
 
-    const actor = requireSchoolOrAdminAccess(sid);
-    const store = getStore('schools', seededData.schools || fallbackSchools);
-    const idx = store.findIndex((s) => (s.schoolId || s.SchoolId || s.school_id) === sid);
-    if (idx < 0 && !isAdminRole(actor.role)) {
-      throw new Error('Only the District Superintendent can register new schools.');
+      const { loginEmail, loginPassword, ...schoolOnlyPayload } = payload;
+      const updated = { ...(store[idx] || {}), ...schoolOnlyPayload };
+      if (idx >= 0) store[idx] = updated;
+      else store.push(updated);
+      setStore('schools', store);
+
+      if (isAdminRole(actor.role) && loginEmail && loginPassword) {
+        const users = getStore('users', defaultOfflineUsers);
+        const cleanEmail = loginEmail.trim().toLowerCase();
+        const uIdx = users.findIndex((u) => (u.email || '').toLowerCase() === cleanEmail || u.schoolId === sid);
+        const userRecord = {
+          id: uIdx >= 0 ? users[uIdx].id : Date.now(),
+          email: cleanEmail,
+          password: loginPassword,
+          role: 'School Head',
+          schoolId: sid,
+          name: payload.principal || `School Head (${sid})`,
+          isVerified: true
+        };
+        if (uIdx >= 0) users[uIdx] = userRecord;
+        else users.push(userRecord);
+        setStore('users', users);
+      }
+
+      return normalizeSchool(updated);
     }
-
-    const { loginEmail, loginPassword, ...schoolOnlyPayload } = payload;
-    const updated = { ...(store[idx] || {}), ...schoolOnlyPayload };
-    if (idx >= 0) store[idx] = updated;
-    else store.push(updated);
-    setStore('schools', store);
-
-    if (isAdminRole(actor.role) && loginEmail && loginPassword) {
-      const users = getStore('users', defaultOfflineUsers);
-      const cleanEmail = loginEmail.trim().toLowerCase();
-      const uIdx = users.findIndex((u) => (u.email || '').toLowerCase() === cleanEmail || u.schoolId === sid);
-      const userRecord = {
-        id: uIdx >= 0 ? users[uIdx].id : Date.now(),
-        email: cleanEmail,
-        password: loginPassword,
-        role: 'School Head',
-        schoolId: sid,
-        name: payload.principal || `School Head (${sid})`,
-        isVerified: true
-      };
-      if (uIdx >= 0) users[uIdx] = userRecord;
-      else users.push(userRecord);
-      setStore('users', users);
-    }
-
-    return normalizeSchool(updated);
-  }
+  });
 };
 
-export const deleteSchool = async (schoolId) => {
-  try {
-    await client.delete(`/schools/${schoolId}`);
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete school.');
-    requireAdminAccess();
-    const store = getStore('schools', seededData.schools || fallbackSchools);
-    setStore('schools', store.filter((s) => (s.schoolId || s.SchoolId || s.school_id) !== schoolId));
-  }
-};
+export const deleteSchool = async (schoolId) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to delete school.',
+    apiCall: () => client.delete(`/schools/${schoolId}`),
+    supabaseCall: async () => {
+      requireAdminAccess();
+      await sbDeleteSchool(schoolId);
+    },
+    offlineCall: () => {
+      requireAdminAccess();
+      const store = getStore('schools', seededData.schools || fallbackSchools);
+      setStore('schools', store.filter((s) => (s.schoolId || s.SchoolId || s.school_id) !== schoolId));
+    }
+  });
 
 // 3. PSDS Profile & Achievements
-export const getPsdsProfile = async () => {
-  try {
-    const res = await client.get('/psds/profile');
-    const d = res.data;
-    return {
-      name: d.name || d.Name,
-      title: d.title || d.Title,
-      bio: d.bio || d.Bio,
-      achievements: d.achievements || d.Achievements,
-      photoUrl: d.photoUrl || d.PhotoUrl || ''
-    };
-  } catch (err) {
-    const stored = getStore('psds_profile', null);
-    if (stored && !Array.isArray(stored)) return stored;
-    return {
+export const getPsdsProfile = async () =>
+  withBackendFallback({
+    apiCall: async () => {
+      const res = await client.get('/psds/profile');
+      const d = res.data;
+      return {
+        name: d.name || d.Name,
+        title: d.title || d.Title,
+        bio: d.bio || d.Bio,
+        achievements: d.achievements || d.Achievements,
+        photoUrl: d.photoUrl || d.PhotoUrl || ''
+      };
+    },
+    supabaseCall: async () => (await sbGetPsdsProfile()) || {
       name: 'Dr. Ruby Almonte Balignasay, PSDS',
       title: 'Public Schools District Supervisor',
       bio: 'Pioneering digital governance, educational equity, and instructional excellence across Umingan District II public institutions.',
       achievements: '🏆 National Awardee - Outstanding District Supervisor (2025)\n📜 Author of District Memo on AI & Digital Classroom Integration\n🎓 Doctor of Education in Educational Management',
       photoUrl: ''
-    };
-  }
-};
+    },
+    offlineCall: () => {
+      const stored = getStore('psds_profile', null);
+      if (stored && !Array.isArray(stored)) return stored;
+      return {
+        name: 'Dr. Ruby Almonte Balignasay, PSDS',
+        title: 'Public Schools District Supervisor',
+        bio: 'Pioneering digital governance, educational equity, and instructional excellence across Umingan District II public institutions.',
+        achievements: '🏆 National Awardee - Outstanding District Supervisor (2025)\n📜 Author of District Memo on AI & Digital Classroom Integration\n🎓 Doctor of Education in Educational Management',
+        photoUrl: ''
+      };
+    }
+  });
 
-export const savePsdsProfile = async (profileData) => {
-  try {
-    const res = await client.put('/psds/profile', profileData);
-    return res.data;
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save PSDS profile.');
-    requireAdminAccess();
-    setStore('psds_profile', profileData);
-    return profileData;
-  }
-};
+export const savePsdsProfile = async (profileData) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to save PSDS profile.',
+    apiCall: async () => (await client.put('/psds/profile', profileData)).data,
+    supabaseCall: async () => {
+      requireAdminAccess();
+      return sbSavePsdsProfile(profileData);
+    },
+    offlineCall: () => {
+      requireAdminAccess();
+      setStore('psds_profile', profileData);
+      return profileData;
+    }
+  });
 
-export const getPsdsAchievements = async () => {
-  try {
-    const res = await client.get('/psds/achievements');
-    return res.data.map((a) => ({
+export const getPsdsAchievements = async () =>
+  withBackendFallback({
+    apiCall: async () => (await client.get('/psds/achievements')).data.map((a) => ({
       id: a.id || a.Id,
       category: a.category || a.Category,
       title: a.title || a.Title,
       description: a.description || a.Description,
       file_url: a.fileUrl || a.FileUrl,
       created_at: a.createdAt || a.CreatedAt
-    }));
-  } catch (err) {
-    return getStore('achievements', seededData.achievements || []);
-  }
-};
+    })),
+    supabaseCall: () => sbGetPsdsAchievements(),
+    offlineCall: () => getStore('achievements', seededData.achievements || [])
+  });
 
 export const savePsdsAchievement = async (data) => {
   const payload = {
@@ -616,56 +821,67 @@ export const savePsdsAchievement = async (data) => {
     description: data.description,
     fileUrl: data.fileUrl || data.file_url
   };
-  try {
-    const res = await client.post('/psds/achievements', payload);
-    return res.data;
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save achievement.');
-    requireAdminAccess();
-    const store = getStore('achievements', seededData.achievements || []);
-    const created = { ...payload, id: Date.now(), file_url: payload.fileUrl, created_at: new Date().toISOString() };
-    store.unshift(created);
-    setStore('achievements', store);
-    return created;
-  }
+  return withBackendFallback({
+    fallbackMessage: 'Failed to save achievement.',
+    apiCall: async () => (await client.post('/psds/achievements', payload)).data,
+    supabaseCall: async () => {
+      requireAdminAccess();
+      return sbSavePsdsAchievement(payload);
+    },
+    offlineCall: () => {
+      requireAdminAccess();
+      const store = getStore('achievements', seededData.achievements || []);
+      const created = { ...payload, id: Date.now(), file_url: payload.fileUrl, created_at: new Date().toISOString() };
+      store.unshift(created);
+      setStore('achievements', store);
+      return created;
+    }
+  });
 };
 
-export const deletePsdsAchievement = async (id) => {
-  try {
-    await client.delete(`/psds/achievements/${id}`);
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete achievement.');
-    requireAdminAccess();
-    const store = getStore('achievements', seededData.achievements || []);
-    setStore('achievements', store.filter((a) => a.id !== id));
-  }
-};
+export const deletePsdsAchievement = async (id) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to delete achievement.',
+    apiCall: () => client.delete(`/psds/achievements/${id}`),
+    supabaseCall: async () => {
+      requireAdminAccess();
+      await sbDeletePsdsAchievement(id);
+    },
+    offlineCall: () => {
+      requireAdminAccess();
+      const store = getStore('achievements', seededData.achievements || []);
+      setStore('achievements', store.filter((a) => a.id !== id));
+    }
+  });
 
 // 8. Documents Hub
-export const getDocuments = async (schoolId, category) => {
-  try {
-    const params = {};
-    if (schoolId && schoolId !== 'ALL') params.schoolId = schoolId;
-    if (category) params.category = category;
-    const res = await client.get('/documents', { params });
-    return res.data.map((d) => ({
-      id: d.id || d.Id,
-      school_id: d.schoolId || d.SchoolId,
-      category: d.category || d.Category,
-      title: d.title || d.Title,
-      description: d.description || d.Description,
-      file_url: d.fileUrl || d.FileUrl,
-      created_at: d.createdAt || d.CreatedAt
-    }));
-  } catch (err) {
-    const store = getStore('documents', seededData.documents || []);
-    return store.filter((d) => {
-      const sidMatch = !schoolId || schoolId === 'ALL' || (d.schoolId || d.school_id) === schoolId;
-      const catMatch = !category || (d.category || d.Category) === category;
-      return sidMatch && catMatch;
-    });
-  }
-};
+export const getDocuments = async (schoolId, category) =>
+  withBackendFallback({
+    apiCall: async () => {
+      const params = {};
+      if (schoolId && schoolId !== 'ALL') params.schoolId = schoolId;
+      if (category) params.category = category;
+      const res = await client.get('/documents', { params });
+      return res.data.map((d) => ({
+        id: d.id || d.Id,
+        school_id: d.schoolId || d.SchoolId,
+        category: d.category || d.Category,
+        title: d.title || d.Title,
+        description: d.description || d.Description,
+        file_url: d.fileUrl || d.FileUrl,
+        created_at: d.createdAt || d.CreatedAt
+      }));
+    },
+    supabaseCall: () => sbGetDocuments(schoolId, category),
+    offlineCall: () => {
+      const store = getStore('documents', seededData.documents || []);
+      return store.filter((d) => {
+        const sidMatch = !schoolId || schoolId === 'ALL' || (d.schoolId || d.school_id) === schoolId;
+        const catMatch = !category || (d.category || d.Category) === category;
+        return sidMatch && catMatch;
+      });
+    }
+  });
 
 export const saveDocument = async (data) => {
   const sid = data.school_id || data.schoolId;
@@ -677,50 +893,62 @@ export const saveDocument = async (data) => {
     description: data.description,
     fileUrl: data.fileUrl || data.file_url
   };
-  try {
-    const res = await client.post('/documents', payload);
-    return res.data;
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to submit document.');
-    requireSchoolAccess(sid);
-    const store = getStore('documents', seededData.documents || []);
-    const created = { ...payload, id: Date.now(), school_id: sid, file_url: payload.fileUrl, created_at: new Date().toISOString() };
-    store.unshift(created);
-    setStore('documents', store);
-    return created;
-  }
+  return withBackendFallback({
+    fallbackMessage: 'Failed to submit document.',
+    apiCall: async () => (await client.post('/documents', payload)).data,
+    supabaseCall: async () => {
+      requireSchoolAccess(sid);
+      return sbSaveDocument(payload);
+    },
+    offlineCall: () => {
+      requireSchoolAccess(sid);
+      const store = getStore('documents', seededData.documents || []);
+      const created = { ...payload, id: Date.now(), school_id: sid, file_url: payload.fileUrl, created_at: new Date().toISOString() };
+      store.unshift(created);
+      setStore('documents', store);
+      return created;
+    }
+  });
 };
 
-export const deleteDocument = async (id) => {
-  try {
-    await client.delete(`/documents/${id}`);
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete document.');
-    const store = getStore('documents', seededData.documents || []);
-    const existing = store.find((d) => d.id === id);
-    if (!existing) return;
-    requireSchoolOrAdminAccess(getRecordSchoolId(existing));
-    setStore('documents', store.filter((d) => d.id !== id));
-  }
-};
+export const deleteDocument = async (id) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to delete document.',
+    apiCall: () => client.delete(`/documents/${id}`),
+    supabaseCall: async () => {
+      const existing = await sbGetDocumentById(id);
+      if (!existing) return;
+      requireSchoolOrAdminAccess(getRecordSchoolId(existing));
+      await sbDeleteDocument(id);
+    },
+    offlineCall: () => {
+      const store = getStore('documents', seededData.documents || []);
+      const existing = store.find((d) => d.id === id);
+      if (!existing) return;
+      requireSchoolOrAdminAccess(getRecordSchoolId(existing));
+      setStore('documents', store.filter((d) => d.id !== id));
+    }
+  });
 
 // 9. Posts & Feeds
-export const getPosts = async (schoolId, moduleType, limit = 20) => {
-  try {
-    const params = {};
-    if (schoolId) params.schoolId = schoolId;
-    if (moduleType) params.moduleType = moduleType;
-    if (limit) params.limit = limit;
-    const res = await client.get('/posts', { params });
-    return res.data.map(normalizePost);
-  } catch (err) {
-    const store = getStore('posts', seededData.posts || []);
-    let filtered = store;
-    if (schoolId) filtered = filtered.filter((p) => (p.schoolId || p.school_id) === schoolId);
-    if (moduleType) filtered = filtered.filter((p) => (p.moduleType || p.module_type) === moduleType);
-    return filtered.slice(0, limit).map(normalizePost);
-  }
-};
+export const getPosts = async (schoolId, moduleType, limit = 20) =>
+  withBackendFallback({
+    apiCall: async () => {
+      const params = {};
+      if (schoolId) params.schoolId = schoolId;
+      if (moduleType) params.moduleType = moduleType;
+      if (limit) params.limit = limit;
+      return (await client.get('/posts', { params })).data.map(normalizePost);
+    },
+    supabaseCall: async () => (await sbGetPosts(schoolId, moduleType, limit)).map(normalizePost),
+    offlineCall: () => {
+      const store = getStore('posts', seededData.posts || []);
+      let filtered = store;
+      if (schoolId) filtered = filtered.filter((p) => (p.schoolId || p.school_id) === schoolId);
+      if (moduleType) filtered = filtered.filter((p) => (p.moduleType || p.module_type) === moduleType);
+      return filtered.slice(0, limit).map(normalizePost);
+    }
+  });
 
 export const savePost = async (data) => {
   const schoolId = data.school_id || data.schoolId;
@@ -753,15 +981,15 @@ export const deletePost = async (id) =>
   });
 
 // 10. Teachers / Faculty
-export const getTeachers = async (schoolId) => {
-  try {
-    const res = await client.get('/teachers', { params: { schoolId } });
-    return res.data.map(normalizeTeacher);
-  } catch (err) {
-    const store = getStore('teachers', seededData.teachers || []);
-    return store.filter((t) => !schoolId || getRecordSchoolId(t) === schoolId).map(normalizeTeacher);
-  }
-};
+export const getTeachers = async (schoolId) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get('/teachers', { params: { schoolId } })).data.map(normalizeTeacher),
+    supabaseCall: async () => (await sbGetTeachers(schoolId)).map(normalizeTeacher),
+    offlineCall: () => {
+      const store = getStore('teachers', seededData.teachers || []);
+      return store.filter((t) => !schoolId || getRecordSchoolId(t) === schoolId).map(normalizeTeacher);
+    }
+  });
 
 export const saveTeacher = async (data) => {
   const schoolId = data.school_id || data.schoolId;
@@ -773,18 +1001,22 @@ export const saveTeacher = async (data) => {
     email: data.email,
     photoUrl: data.photoUrl || data.photo_url
   };
-  try {
-    const res = await client.post('/teachers', payload);
-    return normalizeTeacher(res.data);
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to add teacher.');
-    requireSchoolAccess(schoolId);
-    const store = getStore('teachers', seededData.teachers || []);
-    const created = { ...payload, id: Date.now() };
-    store.push(created);
-    setStore('teachers', store);
-    return normalizeTeacher(created);
-  }
+  return withBackendFallback({
+    fallbackMessage: 'Failed to add teacher.',
+    apiCall: async () => normalizeTeacher((await client.post('/teachers', payload)).data),
+    supabaseCall: async () => {
+      requireSchoolAccess(schoolId);
+      return normalizeTeacher(await sbSaveTeacher(payload, schoolId));
+    },
+    offlineCall: () => {
+      requireSchoolAccess(schoolId);
+      const store = getStore('teachers', seededData.teachers || []);
+      const created = { ...payload, id: Date.now() };
+      store.push(created);
+      setStore('teachers', store);
+      return normalizeTeacher(created);
+    }
+  });
 };
 
 export const deleteTeacher = async (id) =>
@@ -796,27 +1028,34 @@ export const deleteTeacher = async (id) =>
   });
 
 // 11. Monitoring Analytics
-export const getMonitoring = async (schoolId) => {
-  try {
-    const res = await client.get(`/monitoring/${schoolId}`);
-    const d = res.data;
-    return {
-      male_students: d.maleStudents ?? d.MaleStudents ?? 285,
-      female_students: d.femaleStudents ?? d.FemaleStudents ?? 264,
-      attendance_rate: d.attendanceRate ?? d.AttendanceRate ?? 96.8,
-      academic_performance: d.academicPerformance ?? d.AcademicPerformance ?? 89.2
-    };
-  } catch (err) {
-    const store = getStore('monitoring', {});
-    if (store && store[schoolId]) return store[schoolId];
-    return {
+export const getMonitoring = async (schoolId) =>
+  withBackendFallback({
+    apiCall: async () => {
+      const d = (await client.get(`/monitoring/${schoolId}`)).data;
+      return {
+        male_students: d.maleStudents ?? d.MaleStudents ?? 285,
+        female_students: d.femaleStudents ?? d.FemaleStudents ?? 264,
+        attendance_rate: d.attendanceRate ?? d.AttendanceRate ?? 96.8,
+        academic_performance: d.academicPerformance ?? d.AcademicPerformance ?? 89.2
+      };
+    },
+    supabaseCall: async () => (await sbGetMonitoring(schoolId)) || {
       male_students: 285,
       female_students: 264,
       attendance_rate: 96.8,
       academic_performance: 89.2
-    };
-  }
-};
+    },
+    offlineCall: () => {
+      const store = getStore('monitoring', {});
+      if (store && store[schoolId]) return store[schoolId];
+      return {
+        male_students: 285,
+        female_students: 264,
+        attendance_rate: 96.8,
+        academic_performance: 89.2
+      };
+    }
+  });
 
 export const saveMonitoring = async (schoolId, data) => {
   const payload = {
@@ -826,22 +1065,26 @@ export const saveMonitoring = async (schoolId, data) => {
     attendanceRate: parseFloat(data.attendance_rate) || 0,
     academicPerformance: parseFloat(data.academic_performance) || 0
   };
-  try {
-    const res = await client.post('/monitoring', payload);
-    return res.data;
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to update monitoring stats.');
-    requireSchoolAccess(schoolId);
-    const store = getStore('monitoring', {});
-    store[schoolId] = {
-      male_students: payload.maleStudents,
-      female_students: payload.femaleStudents,
-      attendance_rate: payload.attendanceRate,
-      academic_performance: payload.academicPerformance
-    };
-    setStore('monitoring', store);
-    return store[schoolId];
-  }
+  return withBackendFallback({
+    fallbackMessage: 'Failed to update monitoring stats.',
+    apiCall: async () => (await client.post('/monitoring', payload)).data,
+    supabaseCall: async () => {
+      requireSchoolAccess(schoolId);
+      return sbSaveMonitoring(schoolId, data);
+    },
+    offlineCall: () => {
+      requireSchoolAccess(schoolId);
+      const store = getStore('monitoring', {});
+      store[schoolId] = {
+        male_students: payload.maleStudents,
+        female_students: payload.femaleStudents,
+        attendance_rate: payload.attendanceRate,
+        academic_performance: payload.academicPerformance
+      };
+      setStore('monitoring', store);
+      return store[schoolId];
+    }
+  });
 };
 
 // 12. Backward-compatible calls for Articles, Announcements, Events
@@ -997,15 +1240,15 @@ function normalizeMovement(m) {
   };
 }
 
-export const getSchoolPersonnel = async (schoolId, filters = {}) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/personnel`, { params: filters });
-    return res.data.map(normalizePersonnel);
-  } catch {
-    const store = getStore('personnel', seededData.personnel || []);
-    return store.filter((p) => getRecordSchoolId(p) === schoolId).map(normalizePersonnel);
-  }
-};
+export const getSchoolPersonnel = async (schoolId, filters = {}) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/personnel`, { params: filters })).data.map(normalizePersonnel),
+    supabaseCall: async () => (await sbGetPersonnel(schoolId)).map(normalizePersonnel),
+    offlineCall: () => {
+      const store = getStore('personnel', seededData.personnel || []);
+      return store.filter((p) => getRecordSchoolId(p) === schoolId).map(normalizePersonnel);
+    }
+  });
 
 export const saveSchoolPersonnel = async (schoolId, data) => {
   const payload = {
@@ -1085,80 +1328,89 @@ export const deleteSchoolPersonnel = async (id) => {
   }
 };
 
-export const getSchoolStaffAccounts = async (schoolId) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/staff-accounts`);
-    return res.data;
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to fetch staff accounts.');
-    requireSchoolAccess(schoolId);
-    const staff = getStore('personnel', seededData.personnel || []).filter((p) => String(getRecordSchoolId(p)) === String(schoolId));
-    const users = getStore('users', defaultOfflineUsers).filter((u) => String(u.schoolId || u.school_id || '') === String(schoolId));
-    const defaultPassword = `deped${schoolId}`;
-    return staff.map((p) => {
-      const loginEmail = resolvePersonnelEmail(p, schoolId);
-      const matched = users.find((u) => (u.email || '').toLowerCase() === loginEmail);
-      return {
-        personnelId: p.id,
-        schoolId,
-        fullName: p.fullName || p.FullName,
-        employeeNumber: p.employeeNumber || p.EmployeeNumber || '',
-        position: p.position || p.Position || 'Teacher I',
-        department: p.department || p.Department || 'Elementary',
-        loginEmail,
-        defaultPassword,
-        hasCustomPassword: Boolean(matched && matched.password !== defaultPassword)
-      };
-    });
-  }
-};
-
-export const updateStaffPassword = async (schoolId, personnelId, password) => {
-  try {
-    const res = await client.put(`/schools/${schoolId}/staff-accounts/${personnelId}/password`, { password });
-    return res.data;
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to update staff password.');
-    requireSchoolAccess(schoolId);
-    if (!password || password.trim().length < 4) {
-      throw new Error('Password must be at least 4 characters long.');
+export const getSchoolStaffAccounts = async (schoolId) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to fetch staff accounts.',
+    apiCall: async () => (await client.get(`/schools/${schoolId}/staff-accounts`)).data,
+    supabaseCall: async () => {
+      requireSchoolAccess(schoolId);
+      return sbGetStaffAccounts(schoolId);
+    },
+    offlineCall: () => {
+      requireSchoolAccess(schoolId);
+      const staff = getStore('personnel', seededData.personnel || []).filter((p) => String(getRecordSchoolId(p)) === String(schoolId));
+      const users = getStore('users', defaultOfflineUsers).filter((u) => String(u.schoolId || u.school_id || '') === String(schoolId));
+      const defaultPassword = `deped${schoolId}`;
+      return staff.map((p) => {
+        const loginEmail = resolvePersonnelEmail(p, schoolId);
+        const matched = users.find((u) => (u.email || '').toLowerCase() === loginEmail);
+        return {
+          personnelId: p.id,
+          schoolId,
+          fullName: p.fullName || p.FullName,
+          employeeNumber: p.employeeNumber || p.EmployeeNumber || '',
+          position: p.position || p.Position || 'Teacher I',
+          department: p.department || p.Department || 'Elementary',
+          loginEmail,
+          defaultPassword,
+          hasCustomPassword: Boolean(matched && matched.password !== defaultPassword)
+        };
+      });
     }
-    const staff = getStore('personnel', seededData.personnel || []).find((p) => p.id === personnelId && String(getRecordSchoolId(p)) === String(schoolId));
-    if (!staff) throw new Error('Personnel not found in this school.');
-    syncOfflinePersonnelUser(staff, password.trim());
-    return { message: `Login password updated for ${staff.fullName || staff.FullName}.`, loginEmail: resolvePersonnelEmail(staff, schoolId) };
-  }
-};
+  });
 
-export const getSchoolSections = async (schoolId, schoolYear) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/sections`, { params: { schoolYear } });
-    return res.data.map(normalizeSection);
-  } catch {
-    const store = getStore('sections', seededData.sections || []);
-    return store.filter((s) => getRecordSchoolId(s) === schoolId).map(normalizeSection);
-  }
-};
+export const updateStaffPassword = async (schoolId, personnelId, password) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to update staff password.',
+    apiCall: async () => (await client.put(`/schools/${schoolId}/staff-accounts/${personnelId}/password`, { password })).data,
+    supabaseCall: async () => {
+      requireSchoolAccess(schoolId);
+      if (!password || password.trim().length < 4) {
+        throw new Error('Password must be at least 4 characters long.');
+      }
+      return sbUpdateStaffPassword(schoolId, personnelId, password);
+    },
+    offlineCall: () => {
+      requireSchoolAccess(schoolId);
+      if (!password || password.trim().length < 4) {
+        throw new Error('Password must be at least 4 characters long.');
+      }
+      const staff = getStore('personnel', seededData.personnel || []).find((p) => p.id === personnelId && String(getRecordSchoolId(p)) === String(schoolId));
+      if (!staff) throw new Error('Personnel not found in this school.');
+      syncOfflinePersonnelUser(staff, password.trim());
+      return { message: `Login password updated for ${staff.fullName || staff.FullName}.`, loginEmail: resolvePersonnelEmail(staff, schoolId) };
+    }
+  });
 
-export const getSchoolEnrollmentTrends = async (schoolId) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/enrollment-trends`);
-    return res.data.map(normalizeEnrollmentTrend);
-  } catch {
-    const store = getStore('trends', seededData.trends || []);
-    return store.filter((t) => getRecordSchoolId(t) === schoolId).map(normalizeEnrollmentTrend);
-  }
-};
+export const getSchoolSections = async (schoolId, schoolYear) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/sections`, { params: { schoolYear } })).data.map(normalizeSection),
+    supabaseCall: async () => (await sbGetSections(schoolId)).map(normalizeSection),
+    offlineCall: () => {
+      const store = getStore('sections', seededData.sections || []);
+      return store.filter((s) => getRecordSchoolId(s) === schoolId).map(normalizeSection);
+    }
+  });
 
-export const getSchoolMovements = async (schoolId) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/movements`);
-    return res.data.map(normalizeMovement);
-  } catch {
-    const store = getStore('movements', seededData.movements || []);
-    return store.filter((m) => getRecordSchoolId(m) === schoolId).map(normalizeMovement);
-  }
-};
+export const getSchoolEnrollmentTrends = async (schoolId) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/enrollment-trends`)).data.map(normalizeEnrollmentTrend),
+    supabaseCall: async () => (await sbGetTrends(schoolId)).map(normalizeEnrollmentTrend),
+    offlineCall: () => {
+      const store = getStore('trends', seededData.trends || []);
+      return store.filter((t) => getRecordSchoolId(t) === schoolId).map(normalizeEnrollmentTrend);
+    }
+  });
+
+export const getSchoolMovements = async (schoolId) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/movements`)).data.map(normalizeMovement),
+    supabaseCall: async () => (await sbGetMovements(schoolId)).map(normalizeMovement),
+    offlineCall: () => {
+      const store = getStore('movements', seededData.movements || []);
+      return store.filter((m) => getRecordSchoolId(m) === schoolId).map(normalizeMovement);
+    }
+  });
 
 // ==========================================
 // 14. ADVANCED SCHOOL DATABASE SYSTEM CLIENTS
@@ -1247,15 +1499,15 @@ function normalizeHealth(h) {
 }
 
 // Learners API
-export const getSchoolLearners = async (schoolId, params = {}) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/learners`, { params });
-    return res.data.map(normalizeLearner);
-  } catch {
-    const store = getStore('learners', seededData.learners || []);
-    return store.filter((l) => getRecordSchoolId(l) === schoolId).map(normalizeLearner);
-  }
-};
+export const getSchoolLearners = async (schoolId, params = {}) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/learners`, { params })).data.map(normalizeLearner),
+    supabaseCall: async () => (await sbGetLearners(schoolId)).map(normalizeLearner),
+    offlineCall: () => {
+      const store = getStore('learners', seededData.learners || []);
+      return store.filter((l) => getRecordSchoolId(l) === schoolId).map(normalizeLearner);
+    }
+  });
 
 export const saveSchoolLearner = async (schoolId, data) =>
   saveScopedRecord({
@@ -1328,15 +1580,15 @@ export const deleteSchoolSection = async (id) =>
   });
 
 // Inventory API
-export const getSchoolInventory = async (schoolId, params = {}) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/inventory`, { params });
-    return res.data.map(normalizeInventory);
-  } catch {
-    const store = getStore('inventory', seededData.inventory || []);
-    return store.filter((i) => getRecordSchoolId(i) === schoolId).map(normalizeInventory);
-  }
-};
+export const getSchoolInventory = async (schoolId, params = {}) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/inventory`, { params })).data.map(normalizeInventory),
+    supabaseCall: async () => (await sbGetInventory(schoolId)).map(normalizeInventory),
+    offlineCall: () => {
+      const store = getStore('inventory', seededData.inventory || []);
+      return store.filter((i) => getRecordSchoolId(i) === schoolId).map(normalizeInventory);
+    }
+  });
 
 export const saveSchoolInventory = async (schoolId, data) =>
   saveScopedRecord({
@@ -1372,15 +1624,15 @@ export const deleteSchoolInventory = async (id) =>
   });
 
 // MOOE Disbursals API
-export const getSchoolMooe = async (schoolId) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/mooe`);
-    return res.data.map(normalizeMooe);
-  } catch {
-    const store = getStore('mooe', seededData.mooe || []);
-    return store.filter((m) => getRecordSchoolId(m) === schoolId).map(normalizeMooe);
-  }
-};
+export const getSchoolMooe = async (schoolId) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/mooe`)).data.map(normalizeMooe),
+    supabaseCall: async () => (await sbGetMooe(schoolId)).map(normalizeMooe),
+    offlineCall: () => {
+      const store = getStore('mooe', seededData.mooe || []);
+      return store.filter((m) => getRecordSchoolId(m) === schoolId).map(normalizeMooe);
+    }
+  });
 
 export const saveSchoolMooe = async (schoolId, data) =>
   saveScopedRecord({
@@ -1414,15 +1666,15 @@ export const deleteSchoolMooe = async (id) =>
   });
 
 // Health & Nutrition API
-export const getSchoolHealth = async (schoolId) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/health`);
-    return res.data.map(normalizeHealth);
-  } catch {
-    const store = getStore('health', seededData.health || []);
-    return store.filter((h) => getRecordSchoolId(h) === schoolId).map(normalizeHealth);
-  }
-};
+export const getSchoolHealth = async (schoolId) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/health`)).data.map(normalizeHealth),
+    supabaseCall: async () => (await sbGetHealth(schoolId)).map(normalizeHealth),
+    offlineCall: () => {
+      const store = getStore('health', seededData.health || []);
+      return store.filter((h) => getRecordSchoolId(h) === schoolId).map(normalizeHealth);
+    }
+  });
 
 export const saveSchoolHealth = async (schoolId, data) =>
   saveScopedRecord({
@@ -1538,15 +1790,15 @@ function normalizeSchoolFile(f) {
   };
 }
 
-export const getSchoolFiles = async (schoolId, params = {}) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/files`, { params });
-    return res.data.map(normalizeSchoolFile);
-  } catch {
-    const store = getStore('files', seededData.files || []);
-    return store.filter((f) => getRecordSchoolId(f) === schoolId).map(normalizeSchoolFile);
-  }
-};
+export const getSchoolFiles = async (schoolId, params = {}) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/files`, { params })).data.map(normalizeSchoolFile),
+    supabaseCall: async () => (await sbGetFiles(schoolId)).map(normalizeSchoolFile),
+    offlineCall: () => {
+      const store = getStore('files', seededData.files || []);
+      return store.filter((f) => getRecordSchoolId(f) === schoolId).map(normalizeSchoolFile);
+    }
+  });
 
 export const saveSchoolFile = async (schoolId, data) =>
   saveScopedRecord({
@@ -1636,18 +1888,18 @@ function normalizeServiceRecord(r) {
   };
 }
 
-export const getSchoolServiceRecords = async (schoolId) => {
-  try {
-    const res = await client.get(`/schools/${schoolId}/service-records`);
-    return res.data.map(normalizeServiceRecord);
-  } catch {
-    const store = getStore('serviceRecords', seededData.serviceRecords || []);
-    return store
-      .filter((r) => String(getRecordSchoolId(r)) === String(schoolId))
-      .map(normalizeServiceRecord)
-      .sort((a, b) => (a.employeeName || '').localeCompare(b.employeeName || ''));
-  }
-};
+export const getSchoolServiceRecords = async (schoolId) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/service-records`)).data.map(normalizeServiceRecord),
+    supabaseCall: async () => (await sbGetServiceRecords(schoolId)).map(normalizeServiceRecord),
+    offlineCall: () => {
+      const store = getStore('serviceRecords', seededData.serviceRecords || []);
+      return store
+        .filter((r) => String(getRecordSchoolId(r)) === String(schoolId))
+        .map(normalizeServiceRecord)
+        .sort((a, b) => (a.employeeName || '').localeCompare(b.employeeName || ''));
+    }
+  });
 
 export const saveSchoolServiceRecord = async (schoolId, data) => {
   const payload = {
@@ -1683,53 +1935,64 @@ export const saveSchoolServiceRecord = async (schoolId, data) => {
     })) : []
   };
 
-  try {
-    if (data.id) {
-      const res = await client.put(`/service-records/${data.id}`, payload);
-      return normalizeServiceRecord(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/service-records`, payload);
-      return normalizeServiceRecord(res.data);
-    }
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save service record.');
-    const store = getStore('serviceRecords', seededData.serviceRecords || []);
-    if (data.id) {
-      const idx = store.findIndex((r) => r.id === data.id);
-      if (idx < 0) throw new Error('Service record not found.');
-      const existingSchoolId = getRecordSchoolId(store[idx]);
-      requireSchoolAccess(existingSchoolId);
-      const updated = {
-        ...store[idx],
-        ...payload,
-        schoolId: existingSchoolId,
-        id: data.id,
-        updatedAt: new Date().toISOString(),
-        entries: store[idx].entries || payload.entries || []
-      };
-      store[idx] = updated;
-      setStore('serviceRecords', store);
-      return normalizeServiceRecord(updated);
-    } else {
+  return withBackendFallback({
+    fallbackMessage: 'Failed to save service record.',
+    apiCall: async () => {
+      if (data.id) {
+        return normalizeServiceRecord((await client.put(`/service-records/${data.id}`, payload)).data);
+      }
+      return normalizeServiceRecord((await client.post(`/schools/${schoolId}/service-records`, payload)).data);
+    },
+    supabaseCall: async () => {
+      if (data.id) {
+        const existing = await sbGetById('service_records', data.id);
+        if (!existing) throw new Error('Service record not found.');
+        const existingSchoolId = getRecordSchoolId(existing);
+        requireSchoolAccess(existingSchoolId);
+        return normalizeServiceRecord(await sbSaveServiceRecord(existingSchoolId, { ...payload, id: data.id }));
+      }
       requireSchoolAccess(schoolId);
-      const newId = Date.now();
-      const created = {
-        ...payload,
-        id: newId,
-        schoolId,
-        updatedAt: new Date().toISOString(),
-        entries: (payload.entries || []).map((e, i) => ({
-          ...e,
-          id: newId + i + 1,
-          serviceRecordId: newId,
-          schoolId
-        }))
-      };
-      store.push(created);
-      setStore('serviceRecords', store);
-      return normalizeServiceRecord(created);
+      return normalizeServiceRecord(await sbSaveServiceRecord(schoolId, payload));
+    },
+    offlineCall: () => {
+      const store = getStore('serviceRecords', seededData.serviceRecords || []);
+      if (data.id) {
+        const idx = store.findIndex((r) => r.id === data.id);
+        if (idx < 0) throw new Error('Service record not found.');
+        const existingSchoolId = getRecordSchoolId(store[idx]);
+        requireSchoolAccess(existingSchoolId);
+        const updated = {
+          ...store[idx],
+          ...payload,
+          schoolId: existingSchoolId,
+          id: data.id,
+          updatedAt: new Date().toISOString(),
+          entries: store[idx].entries || payload.entries || []
+        };
+        store[idx] = updated;
+        setStore('serviceRecords', store);
+        return normalizeServiceRecord(updated);
+      } else {
+        requireSchoolAccess(schoolId);
+        const newId = Date.now();
+        const created = {
+          ...payload,
+          id: newId,
+          schoolId,
+          updatedAt: new Date().toISOString(),
+          entries: (payload.entries || []).map((e, i) => ({
+            ...e,
+            id: newId + i + 1,
+            serviceRecordId: newId,
+            schoolId
+          }))
+        };
+        store.push(created);
+        setStore('serviceRecords', store);
+        return normalizeServiceRecord(created);
+      }
     }
-  }
+  });
 };
 
 export const deleteSchoolServiceRecord = async (id) =>
@@ -1757,69 +2020,82 @@ export const saveServiceRecordEntry = async (serviceRecordId, schoolId, entryDat
     remarks: (entryData.remarks || '').trim()
   };
 
-  try {
-    if (entryData.id) {
-      const res = await client.put(`/service-records/entries/${entryData.id}`, payload);
-      return normalizeServiceRecordEntry(res.data);
-    } else {
-      const res = await client.post(`/service-records/${serviceRecordId}/entries`, payload);
-      return normalizeServiceRecordEntry(res.data);
-    }
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save service record entry.');
-    const store = getStore('serviceRecords', seededData.serviceRecords || []);
-    const recIdx = store.findIndex((r) => r.id === serviceRecordId);
-    if (recIdx < 0) throw new Error('Parent service record not found.');
-    const recSchoolId = getRecordSchoolId(store[recIdx]);
-    requireSchoolAccess(recSchoolId);
+  return withBackendFallback({
+    fallbackMessage: 'Failed to save service record entry.',
+    apiCall: async () => {
+      if (entryData.id) {
+        return normalizeServiceRecordEntry((await client.put(`/service-records/entries/${entryData.id}`, payload)).data);
+      }
+      return normalizeServiceRecordEntry((await client.post(`/service-records/${serviceRecordId}/entries`, payload)).data);
+    },
+    supabaseCall: async () => {
+      const parent = await sbGetById('service_records', serviceRecordId);
+      if (!parent) throw new Error('Parent service record not found.');
+      const recSchoolId = getRecordSchoolId(parent);
+      requireSchoolAccess(recSchoolId);
+      return normalizeServiceRecordEntry(await sbSaveServiceEntry(serviceRecordId, recSchoolId, { ...payload, id: entryData.id }));
+    },
+    offlineCall: () => {
+      const store = getStore('serviceRecords', seededData.serviceRecords || []);
+      const recIdx = store.findIndex((r) => r.id === serviceRecordId);
+      if (recIdx < 0) throw new Error('Parent service record not found.');
+      const recSchoolId = getRecordSchoolId(store[recIdx]);
+      requireSchoolAccess(recSchoolId);
 
-    const existingEntries = Array.isArray(store[recIdx].entries) ? [...store[recIdx].entries] : [];
-    if (entryData.id) {
-      const eIdx = existingEntries.findIndex((e) => e.id === entryData.id);
-      if (eIdx < 0) throw new Error('Service record entry not found.');
-      const updatedEntry = {
-        ...existingEntries[eIdx],
-        ...payload,
-        id: entryData.id,
-        serviceRecordId,
-        schoolId: recSchoolId,
-        sortOrder: payload.sortOrder > 0 ? payload.sortOrder : existingEntries[eIdx].sortOrder
-      };
-      existingEntries[eIdx] = updatedEntry;
-      store[recIdx] = { ...store[recIdx], entries: existingEntries, updatedAt: new Date().toISOString() };
-      setStore('serviceRecords', store);
-      return normalizeServiceRecordEntry(updatedEntry);
-    } else {
-      const maxOrder = existingEntries.reduce((m, e) => Math.max(m, e.sortOrder || 0), 0);
-      const createdEntry = {
-        ...payload,
-        id: Date.now(),
-        serviceRecordId,
-        schoolId: recSchoolId,
-        sortOrder: payload.sortOrder > 0 ? payload.sortOrder : maxOrder + 1
-      };
-      existingEntries.push(createdEntry);
-      store[recIdx] = { ...store[recIdx], entries: existingEntries, updatedAt: new Date().toISOString() };
-      setStore('serviceRecords', store);
-      return normalizeServiceRecordEntry(createdEntry);
+      const existingEntries = Array.isArray(store[recIdx].entries) ? [...store[recIdx].entries] : [];
+      if (entryData.id) {
+        const eIdx = existingEntries.findIndex((e) => e.id === entryData.id);
+        if (eIdx < 0) throw new Error('Service record entry not found.');
+        const updatedEntry = {
+          ...existingEntries[eIdx],
+          ...payload,
+          id: entryData.id,
+          serviceRecordId,
+          schoolId: recSchoolId,
+          sortOrder: payload.sortOrder > 0 ? payload.sortOrder : existingEntries[eIdx].sortOrder
+        };
+        existingEntries[eIdx] = updatedEntry;
+        store[recIdx] = { ...store[recIdx], entries: existingEntries, updatedAt: new Date().toISOString() };
+        setStore('serviceRecords', store);
+        return normalizeServiceRecordEntry(updatedEntry);
+      } else {
+        const maxOrder = existingEntries.reduce((m, e) => Math.max(m, e.sortOrder || 0), 0);
+        const createdEntry = {
+          ...payload,
+          id: Date.now(),
+          serviceRecordId,
+          schoolId: recSchoolId,
+          sortOrder: payload.sortOrder > 0 ? payload.sortOrder : maxOrder + 1
+        };
+        existingEntries.push(createdEntry);
+        store[recIdx] = { ...store[recIdx], entries: existingEntries, updatedAt: new Date().toISOString() };
+        setStore('serviceRecords', store);
+        return normalizeServiceRecordEntry(createdEntry);
+      }
     }
-  }
+  });
 };
 
-export const deleteServiceRecordEntry = async (entryId) => {
-  try {
-    await client.delete(`/service-records/entries/${entryId}`);
-  } catch (err) {
-    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete service record entry.');
-    const store = getStore('serviceRecords', seededData.serviceRecords || []);
-    const recIdx = store.findIndex((r) => (r.entries || []).some((e) => e.id === entryId));
-    if (recIdx < 0) return;
-    requireSchoolAccess(getRecordSchoolId(store[recIdx]));
-    store[recIdx] = {
-      ...store[recIdx],
-      entries: (store[recIdx].entries || []).filter((e) => e.id !== entryId),
-      updatedAt: new Date().toISOString()
-    };
-    setStore('serviceRecords', store);
-  }
-};
+export const deleteServiceRecordEntry = async (entryId) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to delete service record entry.',
+    apiCall: () => client.delete(`/service-records/entries/${entryId}`),
+    supabaseCall: async () => {
+      const existing = await sbGetById('service_record_entries', entryId);
+      if (!existing) return;
+      requireSchoolAccess(getRecordSchoolId(existing));
+      await sbDeleteById('service_record_entries', entryId);
+    },
+    offlineCall: () => {
+      const store = getStore('serviceRecords', seededData.serviceRecords || []);
+      const recIdx = store.findIndex((r) => (r.entries || []).some((e) => e.id === entryId));
+      if (recIdx < 0) return;
+      requireSchoolAccess(getRecordSchoolId(store[recIdx]));
+      store[recIdx] = {
+        ...store[recIdx],
+        entries: (store[recIdx].entries || []).filter((e) => e.id !== entryId),
+        updatedAt: new Date().toISOString()
+      };
+      setStore('serviceRecords', store);
+    }
+  });

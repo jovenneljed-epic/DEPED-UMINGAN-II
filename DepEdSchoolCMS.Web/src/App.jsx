@@ -55,7 +55,9 @@ import {
   saveSchoolServiceRecord,
   deleteSchoolServiceRecord,
   saveServiceRecordEntry,
-  deleteServiceRecordEntry
+  deleteServiceRecordEntry,
+  getDataSourceStatus,
+  syncSeedToSupabase
 } from './services/api';
 
 function App() {
@@ -342,6 +344,8 @@ function App() {
   const [staffAccountsList, setStaffAccountsList] = useState([]);
   const [staffCredentialSearch, setStaffCredentialSearch] = useState('');
   const [staffNewPasswords, setStaffNewPasswords] = useState({});
+  const [cloudStatus, setCloudStatus] = useState({ mode: 'connecting', supabase: { configured: true, schemaReady: false, seeded: false } });
+  const [syncingSupabase, setSyncingSupabase] = useState(false);
 
   // Per-School DepEd Service Record System State (CSC Form 211)
   const [schoolServiceRecordsList, setSchoolServiceRecordsList] = useState([]);
@@ -384,12 +388,42 @@ function App() {
     remarks: ''
   });
 
+  const refreshCloudStatus = async () => {
+    try {
+      const st = await getDataSourceStatus();
+      setCloudStatus(st);
+    } catch {
+      // Ignore probe failure
+    }
+  };
+
+  const handleManualSupabaseSync = async () => {
+    setSyncingSupabase(true);
+    try {
+      const res = await syncSeedToSupabase();
+      await refreshCloudStatus();
+      if (res?.seeded) {
+        await fetchDistrictSchoolsFromDatabase();
+        const activeSid = selectedSchool?.school_id || currentUser?.school_id || currentUser?.schoolId;
+        if (activeSid) await fetchPerSchoolData(activeSid);
+        showToast('Supabase Cloud database synchronized & seeded!', 'success');
+      } else {
+        showToast(res?.error || 'Run supabase_setup.sql in Supabase SQL Editor first to create tables.', 'error');
+      }
+    } catch (err) {
+      showToast(err.message || 'Supabase sync failed.', 'error');
+    } finally {
+      setSyncingSupabase(false);
+    }
+  };
+
   useEffect(() => {
     fetchDistrictSchoolsFromDatabase();
     fetchAllDistrictPosts();
     fetchPsdsProfileFromDatabase();
     fetchPsdsAchievements();
     fetchPsdsDocuments();
+    refreshCloudStatus();
   }, []);
 
   useEffect(() => {
@@ -3767,7 +3801,18 @@ function App() {
             <span className="bg-amber-400 text-slate-950 text-[9px] px-2 py-0.5 rounded font-black tracking-widest shadow">GOVPH</span>
             Republic of the Philippines — Department of Education
           </span>
-          <span className="text-amber-400/90 font-mono hidden md:inline">{districtProfile.division} | {districtProfile.districtName}</span>
+          <div className="flex items-center gap-3">
+            <span className="text-amber-400/90 font-mono hidden md:inline">{districtProfile.division} | {districtProfile.districtName}</span>
+            {cloudStatus?.supabase?.schemaReady ? (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/40" title="Connected to Supabase PostgreSQL">
+                {cloudStatus.mode === 'api' ? '💻 Local API' : '☁️ Supabase Live'}
+              </span>
+            ) : (
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-500/30" title="Run supabase_setup.sql in Supabase SQL Editor to enable all online tables">
+                {cloudStatus.mode === 'api' ? '💻 Local API' : '⚠️ Cloud Schema Pending'}
+              </span>
+            )}
+          </div>
         </div>
       </header>
 
@@ -7999,6 +8044,29 @@ function App() {
           <div>
             <p className="font-black text-white uppercase tracking-wider">Republic of the Philippines — Department of Education</p>
             <p className="text-amber-400/80 font-mono mt-1">{districtProfile.division} | {districtProfile.districtName}</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono">
+            {cloudStatus?.supabase?.schemaReady ? (
+              <>
+                <span className="px-3 py-1 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
+                  ☁️ Supabase PostgreSQL Connected
+                </span>
+                {!cloudStatus?.supabase?.seeded && (
+                  <button
+                    type="button"
+                    disabled={syncingSupabase}
+                    onClick={handleManualSupabaseSync}
+                    className="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-black hover:bg-amber-300 transition"
+                  >
+                    {syncingSupabase ? 'Syncing...' : '☁️ Seed Supabase Data'}
+                  </button>
+                )}
+              </>
+            ) : (
+              <span className="px-3 py-1 rounded-lg bg-slate-900 text-amber-300 border border-amber-500/30">
+                ☁️ Supabase Project Linked • Run supabase_setup.sql to initialize online tables
+              </span>
+            )}
           </div>
         </div>
       </footer>
