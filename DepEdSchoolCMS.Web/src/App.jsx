@@ -139,6 +139,12 @@ function App() {
     schoolId: '', name: '', level: 'Elementary', zone: 'Cluster 1', principal: '', contact: '', logoUrl: '', coverUrl: '', motto: '', bio: '', fbPageUrl: '', twitterUrl: '', youtubeUrl: '', loginEmail: '', loginPassword: ''
   });
   const [actionMessage, setActionMessage] = useState('');
+  const [schoolSearch, setSchoolSearch] = useState('');
+  const [schoolZoneFilter, setSchoolZoneFilter] = useState('ALL');
+  const [schoolLevelFilter, setSchoolLevelFilter] = useState('ALL');
+  const [schoolSortBy, setSchoolSortBy] = useState('name');
+  const [schoolViewMode, setSchoolViewMode] = useState('cards'); // 'cards' | 'list'
+  const [adminSchoolSearch, setAdminSchoolSearch] = useState('');
 
   // School Head Live Dashboard State
   const [mySchoolData, setMySchoolData] = useState({ 
@@ -4634,42 +4640,253 @@ function App() {
         )}
 
         {/* OUR SCHOOLS DIRECTORY */}
-        {currentTab === 'schools' && !selectedSchool && (
-          <div className="space-y-6 animate-fadeIn">
-            <h2 className="text-2xl font-black text-white border-b-2 border-amber-400 pb-3 uppercase tracking-wide">District School Directory ({schoolsDirectory.length} Schools)</h2>
-            <div className="grid gap-4 md:grid-cols-3">
-              {schoolsDirectory.map((school) => (
-                <div key={school.school_id} className="glass-card p-6 rounded-2xl flex flex-col justify-between space-y-4 hover-lift">
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-start">
-                      <span className="text-[10px] font-bold bg-amber-400/10 text-amber-300 border border-amber-400/20 px-2.5 py-0.5 rounded uppercase">{school.zone}</span>
-                      <span className="text-[10px] font-mono font-bold text-slate-400">ID: {school.school_id}</span>
-                    </div>
-                    {school.logo_url ? (
-                      <img src={school.logo_url} alt="School Logo" className="w-14 h-14 rounded-full object-cover border-2 border-amber-400 shadow-md hover-zoom-img" />
-                    ) : (
-                      <div className="w-14 h-14 rounded-full bg-blue-950 text-amber-300 font-black flex items-center justify-center text-sm shadow-md border border-blue-800">🏫</div>
-                    )}
-                    <h3 className="text-base font-black text-white leading-snug">{school.name}</h3>
-                    {school.motto && <p className="text-[11px] italic text-slate-400">"{school.motto}"</p>}
-                    <p className="text-xs text-amber-300 font-semibold">Principal: {school.principal}</p>
-                  </div>
-                  <div className="space-y-2">
-                    <button onClick={() => setSelectedSchool(school)} className="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider hover:bg-blue-500 transition shadow-lg shadow-blue-600/20 transform active:scale-95">
-                      Visit School Page →
-                    </button>
-                    <button
-                      onClick={() => openSchoolLoginModal(school)}
-                      className="w-full bg-slate-900 hover:bg-amber-400 text-amber-300 hover:text-slate-950 font-black py-2 rounded-xl text-[11px] uppercase tracking-wider border border-amber-400/30 transition"
-                    >
-                      🔑 {school.name.split(' ')[0]} Staff Login
-                    </button>
-                  </div>
+        {currentTab === 'schools' && !selectedSchool && (() => {
+          const zoneOptions = Array.from(new Set(schoolsDirectory.map((s) => s.zone).filter(Boolean))).sort();
+          const levelOptions = Array.from(new Set(schoolsDirectory.map((s) => s.level).filter(Boolean))).sort();
+          const q = schoolSearch.trim().toLowerCase();
+          const filteredSchools = schoolsDirectory
+            .filter((s) => {
+              if (schoolZoneFilter !== 'ALL' && s.zone !== schoolZoneFilter) return false;
+              if (schoolLevelFilter !== 'ALL' && s.level !== schoolLevelFilter) return false;
+              if (!q) return true;
+              return (
+                (s.name || '').toLowerCase().includes(q) ||
+                String(s.school_id || '').toLowerCase().includes(q) ||
+                (s.principal || '').toLowerCase().includes(q) ||
+                (s.zone || '').toLowerCase().includes(q) ||
+                (s.level || '').toLowerCase().includes(q)
+              );
+            })
+            .sort((a, b) => {
+              if (schoolSortBy === 'id') return String(a.school_id || '').localeCompare(String(b.school_id || ''));
+              if (schoolSortBy === 'zone') return String(a.zone || '').localeCompare(String(b.zone || '')) || String(a.name || '').localeCompare(String(b.name || ''));
+              return String(a.name || '').localeCompare(String(b.name || ''));
+            });
+
+          return (
+            <div className="space-y-4 animate-fadeIn">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b-2 border-amber-400 pb-3">
+                <div>
+                  <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-wide">
+                    District School Directory ({filteredSchools.length}{filteredSchools.length !== schoolsDirectory.length ? ` of ${schoolsDirectory.length}` : ''} Schools)
+                  </h2>
+                  <p className="text-[11px] text-slate-400">
+                    Quick search &amp; compact directory for Umingan District II schools. Click any school to open its page or sign in as school staff.
+                  </p>
                 </div>
-              ))}
+                <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 self-start">
+                  <button
+                    type="button"
+                    onClick={() => setSchoolViewMode('cards')}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase transition ${
+                      schoolViewMode === 'cards' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    ▦ Compact Cards
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSchoolViewMode('list')}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase transition ${
+                      schoolViewMode === 'list' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    ☰ List View
+                  </button>
+                </div>
+              </div>
+
+              {/* Search & Filter Toolbar */}
+              <div className="glass-card p-3 rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+                <div className="lg:col-span-5 relative">
+                  <input
+                    type="text"
+                    value={schoolSearch}
+                    onChange={(e) => setSchoolSearch(e.target.value)}
+                    placeholder="🔍 Search school name, School ID, principal, or cluster..."
+                    className="w-full px-3.5 py-2 pr-8 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-400 outline-none"
+                  />
+                  {schoolSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setSchoolSearch('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-black"
+                      title="Clear search"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+                <div className="lg:col-span-3">
+                  <select
+                    value={schoolZoneFilter}
+                    onChange={(e) => setSchoolZoneFilter(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 font-bold outline-none focus:border-amber-400"
+                  >
+                    <option value="ALL">All Clusters ({schoolsDirectory.length})</option>
+                    {zoneOptions.map((z) => (
+                      <option key={z} value={z}>{z}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="lg:col-span-2">
+                  <select
+                    value={schoolLevelFilter}
+                    onChange={(e) => setSchoolLevelFilter(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 font-bold outline-none focus:border-amber-400"
+                  >
+                    <option value="ALL">All Levels</option>
+                    {levelOptions.map((lv) => (
+                      <option key={lv} value={lv}>{lv}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="lg:col-span-2">
+                  <select
+                    value={schoolSortBy}
+                    onChange={(e) => setSchoolSortBy(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 font-bold outline-none focus:border-amber-400"
+                  >
+                    <option value="name">Sort: A–Z</option>
+                    <option value="id">Sort: School ID</option>
+                    <option value="zone">Sort: Cluster</option>
+                  </select>
+                </div>
+              </div>
+
+              {filteredSchools.length === 0 ? (
+                <div className="glass-card p-8 rounded-2xl text-center space-y-3">
+                  <p className="text-sm font-bold text-slate-300">No schools matched &ldquo;{schoolSearch}&rdquo;.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSchoolSearch('');
+                      setSchoolZoneFilter('ALL');
+                      setSchoolLevelFilter('ALL');
+                    }}
+                    className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs uppercase"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              ) : schoolViewMode === 'cards' ? (
+                <div className="grid gap-2.5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {filteredSchools.map((school) => (
+                    <div
+                      key={school.school_id}
+                      className="glass-card p-3 rounded-xl flex flex-col justify-between gap-2.5 hover:border-amber-400/50 transition"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[9px] font-black bg-amber-400/10 text-amber-300 border border-amber-400/20 px-1.5 py-0.5 rounded uppercase truncate max-w-[125px]">
+                            {school.zone || 'Umingan II'}
+                          </span>
+                          <span className="text-[9px] font-mono font-bold text-slate-400 whitespace-nowrap">
+                            {school.school_id}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2.5">
+                          {school.logo_url ? (
+                            <img
+                              src={school.logo_url}
+                              alt="School Logo"
+                              className="w-9 h-9 rounded-full object-cover border border-amber-400 flex-shrink-0"
+                            />
+                          ) : (
+                            <div className="w-9 h-9 rounded-full bg-blue-950 text-amber-300 font-black flex items-center justify-center text-xs border border-blue-800 flex-shrink-0">
+                              🏫
+                            </div>
+                          )}
+                          <h3
+                            onClick={() => setSelectedSchool(school)}
+                            title={school.name}
+                            className="text-xs font-black text-white leading-tight line-clamp-2 cursor-pointer hover:text-amber-300 transition"
+                          >
+                            {school.name}
+                          </h3>
+                        </div>
+
+                        <p className="text-[10px] text-amber-300/90 font-semibold truncate" title={school.principal}>
+                          👤 {school.principal || 'School Head'}
+                        </p>
+                      </div>
+
+                      <div className="flex gap-1.5 pt-1 border-t border-slate-800/80">
+                        <button
+                          onClick={() => setSelectedSchool(school)}
+                          className="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-2 rounded-lg text-[10px] uppercase tracking-wide transition"
+                        >
+                          Open →
+                        </button>
+                        <button
+                          onClick={() => openSchoolLoginModal(school)}
+                          className="bg-slate-900 hover:bg-amber-400 text-amber-300 hover:text-slate-950 font-black py-1.5 px-2.5 rounded-lg text-[10px] uppercase border border-amber-400/30 transition whitespace-nowrap"
+                          title={`Sign in to ${school.name} (${school.school_id})`}
+                        >
+                          🔑 Login
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-slate-800 glass-card">
+                  <table className="w-full text-left text-xs text-slate-300">
+                    <thead className="bg-slate-950 text-[10px] font-black uppercase text-amber-300 border-b border-slate-800">
+                      <tr>
+                        <th className="py-2.5 px-3">School ID</th>
+                        <th className="py-2.5 px-3">School Name</th>
+                        <th className="py-2.5 px-3">Cluster / Level</th>
+                        <th className="py-2.5 px-3">Principal / School Head</th>
+                        <th className="py-2.5 px-3 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                      {filteredSchools.map((school) => (
+                        <tr key={school.school_id} className="hover:bg-slate-900/60 transition">
+                          <td className="py-2 px-3 font-mono font-bold text-amber-400">{school.school_id}</td>
+                          <td className="py-2 px-3">
+                            <button
+                              onClick={() => setSelectedSchool(school)}
+                              className="flex items-center gap-2 text-left font-black text-white hover:text-amber-300 transition"
+                            >
+                              {school.logo_url ? (
+                                <img src={school.logo_url} alt="" className="w-6 h-6 rounded-full object-cover border border-amber-400/60 flex-shrink-0" />
+                              ) : (
+                                <span className="text-xs">🏫</span>
+                              )}
+                              <span>{school.name}</span>
+                            </button>
+                          </td>
+                          <td className="py-2 px-3 text-[11px] text-slate-300">
+                            <span className="font-bold text-amber-300/90">{school.zone}</span>
+                            <span className="text-slate-500"> • {school.level}</span>
+                          </td>
+                          <td className="py-2 px-3 text-[11px] text-slate-300">{school.principal}</td>
+                          <td className="py-2 px-3 text-right space-x-1.5 whitespace-nowrap">
+                            <button
+                              onClick={() => setSelectedSchool(school)}
+                              className="bg-blue-600 hover:bg-blue-500 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] uppercase"
+                            >
+                              Open →
+                            </button>
+                            <button
+                              onClick={() => openSchoolLoginModal(school)}
+                              className="bg-slate-900 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/30 font-black px-2.5 py-1 rounded-lg text-[10px] uppercase"
+                            >
+                              🔑 Login
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* PUBLIC SCHOOL PAGE VIEW WITH 15 PARAMETERS */}
         {selectedSchool && (
@@ -7576,7 +7793,16 @@ function App() {
 
                     {adminSubTab === 'schools' && (
                       <div className="glass-card p-6 rounded-2xl space-y-4">
-                        <h3 className="text-sm font-black text-amber-400 uppercase tracking-wide">District Schools CRUD Management</h3>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <h3 className="text-sm font-black text-amber-400 uppercase tracking-wide">District Schools CRUD Management</h3>
+                          <input
+                            type="text"
+                            value={adminSchoolSearch}
+                            onChange={(e) => setAdminSchoolSearch(e.target.value)}
+                            placeholder="🔍 Search school name, ID, principal..."
+                            className="w-full sm:w-72 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-400 outline-none"
+                          />
+                        </div>
                         {actionMessage && <div className="bg-emerald-950/80 p-3 text-xs text-emerald-300 font-bold rounded border border-emerald-500/30">{actionMessage}</div>}
 
                         <div className="overflow-x-auto border border-slate-800 rounded-xl">
@@ -7591,7 +7817,18 @@ function App() {
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800/60">
-                              {schoolsDirectory.map((school) => (
+                              {schoolsDirectory
+                                .filter((school) => {
+                                  const aq = adminSchoolSearch.trim().toLowerCase();
+                                  if (!aq) return true;
+                                  return (
+                                    (school.name || '').toLowerCase().includes(aq) ||
+                                    String(school.school_id || '').toLowerCase().includes(aq) ||
+                                    (school.principal || '').toLowerCase().includes(aq) ||
+                                    (school.zone || '').toLowerCase().includes(aq)
+                                  );
+                                })
+                                .map((school) => (
                                 <tr key={school.school_id} className="hover:bg-slate-900/50 transition">
                                   <td className="py-3 px-4 font-mono font-bold text-amber-400">{school.school_id}</td>
                                   <td className="py-3 px-4 font-bold text-white">{school.name}</td>
