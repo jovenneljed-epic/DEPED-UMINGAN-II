@@ -1,15 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   LEAVE_TYPES,
   classifyPersonnelLeaveGroup,
   computeEmployeeLeaveSummary,
-  countWorkingDaysBetween,
   doesApplicationDeduct,
   getLeaveTypeMeta,
   resolveMonthlySalary,
   splitFullName,
   validateLeaveCompliance
 } from '../utils/depedLeaveRules';
+import ClickableLeaveFormTemplate from './ClickableLeaveFormTemplate';
 import {
   LEAVE_SQL_MIGRATION,
   accrueMonthlyLeaveCredits,
@@ -46,12 +46,14 @@ export default function LeaveManagementSection({
   selectedEmployeeKey = '',
   setSelectedEmployeeKey,
   onReloadSchoolData,
+  onOpenLogin,
   showToast
 }) {
   const activeSid = String(schoolCtx?.school_id || '502792');
   const schoolName = schoolCtx?.name || `School ${activeSid}`;
   const defaultOffice = `UMINGAN II / ${schoolName.toUpperCase()}`;
 
+  const [leaveSubView, setLeaveSubView] = useState('template'); // 'template' | 'monitor'
   const [rosterSearch, setRosterSearch] = useState('');
   const [historyScope, setHistoryScope] = useState('selected'); // 'selected' | 'all'
   const [historyYearFilter, setHistoryYearFilter] = useState('ALL');
@@ -59,11 +61,7 @@ export default function LeaveManagementSection({
   const [historyStatusFilter, setHistoryStatusFilter] = useState('ALL');
   const [showRulesDrawer, setShowRulesDrawer] = useState(false);
 
-  // Application Composer Modal
-  const [showLeaveModal, setShowLeaveModal] = useState(false);
-  const [autoStartDate, setAutoStartDate] = useState('');
-  const [autoEndDate, setAutoEndDate] = useState('');
-  const [excludeWeekends, setExcludeWeekends] = useState(true);
+  // Interactive CS Form No. 6 Template state
   const [autoCalcSec7, setAutoCalcSec7] = useState(true);
   const [savingApp, setSavingApp] = useState(false);
 
@@ -380,38 +378,71 @@ export default function LeaveManagementSection({
     };
   }, [appForm, draftOwnerEntry]);
 
-  // Pre-fill modal for filing new CS Form No. 6
+  // Auto-populate Interactive CS Form No. 6 template when opening tab (signed-in staff first, else active roster entry)
+  useEffect(() => {
+    const target = myRosterEntry || activeEmployee;
+    if (!target) return;
+    setAppForm((prev) => {
+      if (prev.id || (prev.employeeKey && normalizeEmpKey(prev.employeeKey) === normalizeEmpKey(target.employeeKey))) {
+        return prev;
+      }
+      if (prev.employeeKey && selectedEmployeeKey && normalizeEmpKey(prev.employeeKey) !== normalizeEmpKey(selectedEmployeeKey)) {
+        // Sync if user picked another employee from Plantilla
+      } else if (prev.employeeKey) {
+        return prev;
+      }
+      const parts = splitFullName(target.employeeKey || target.displayName || '');
+      const pGroup = target.personnelGroup || classifyPersonnelLeaveGroup(target.position || '');
+      const defLeave = pGroup === 'Teaching' ? 'Wellness Leave' : 'Vacation Leave';
+      return {
+        ...emptyAppForm,
+        personnelId: target.personnelId || '',
+        employeeKey: target.employeeKey || '',
+        officeDepartment: defaultOffice,
+        lastName: parts.lastName,
+        firstName: parts.firstName,
+        middleName: parts.middleName,
+        position: target.position || '',
+        salary: target.monthlySalary || '',
+        personnelGroup: pGroup,
+        leaveType: defLeave,
+        leaveDetailsType: defLeave === 'Wellness Leave' ? 'Others' : 'Within the Philippines',
+        leaveDetailsSpecify: defLeave === 'Wellness Leave' ? 'WELLNESS LEAVE (CSC MC No. 01 / DO No. 002, s. 2026)' : '',
+        recommendingOfficerName: schoolCtx?.principal || emptyAppForm.recommendingOfficerName
+      };
+    });
+  }, [myRosterEntry, activeEmployee, selectedEmployeeKey]);
+
+  // Pre-fill Interactive Clickable CS Form No. 6 Template for filing new leave
   const openNewApplicationModal = (targetEntry = activeEmployee) => {
-    const nameParts = splitFullName(targetEntry?.employeeKey || targetEntry?.displayName || '');
-    const pGroup = targetEntry?.personnelGroup || classifyPersonnelLeaveGroup(targetEntry?.position || '');
+    const chosen = targetEntry || myRosterEntry || activeEmployee;
+    const nameParts = splitFullName(chosen?.employeeKey || chosen?.displayName || '');
+    const pGroup = chosen?.personnelGroup || classifyPersonnelLeaveGroup(chosen?.position || '');
     const defaultLeave = pGroup === 'Teaching' ? 'Wellness Leave' : 'Vacation Leave';
     const principalLine = schoolCtx?.principal || 'ARMANDO V. DE GUZMAN, PhD, MTh';
-    setAutoStartDate('');
-    setAutoEndDate('');
     setAutoCalcSec7(true);
+    if (chosen?.employeeKey && setSelectedEmployeeKey) setSelectedEmployeeKey(chosen.employeeKey);
     setAppForm({
       ...emptyAppForm,
-      personnelId: targetEntry?.personnelId || '',
-      employeeKey: targetEntry?.employeeKey || '',
+      personnelId: chosen?.personnelId || '',
+      employeeKey: chosen?.employeeKey || '',
       officeDepartment: defaultOffice,
       lastName: nameParts.lastName,
       firstName: nameParts.firstName,
       middleName: nameParts.middleName,
-      position: targetEntry?.position || '',
-      salary: targetEntry?.monthlySalary || '',
+      position: chosen?.position || '',
+      salary: chosen?.monthlySalary || '',
       personnelGroup: pGroup,
       leaveType: defaultLeave,
       leaveDetailsType: defaultLeave === 'Wellness Leave' ? 'Others' : 'Within the Philippines',
-      leaveDetailsSpecify: defaultLeave === 'Wellness Leave' ? 'WELLNESS LEAVE (DO No. 002, s. 2026)' : '',
+      leaveDetailsSpecify: defaultLeave === 'Wellness Leave' ? 'WELLNESS LEAVE (CSC MC No. 01 / DO No. 002, s. 2026)' : '',
       recommendingOfficerName: principalLine,
       status: 'Pending'
     });
-    setShowLeaveModal(true);
+    setLeaveSubView('template');
   };
 
   const openEditApplicationModal = (app) => {
-    setAutoStartDate('');
-    setAutoEndDate('');
     setAutoCalcSec7(false);
     setAppForm({
       ...emptyAppForm,
@@ -419,15 +450,17 @@ export default function LeaveManagementSection({
       salary: app.salary ?? '',
       workingDaysApplied: app.workingDaysApplied ?? 1
     });
-    setShowLeaveModal(true);
+    setLeaveSubView('template');
   };
 
   const handleSelectComposerEmployee = (empKey) => {
     const found = employeeRoster.find((e) => e.employeeKey === empKey);
     if (!found) return;
+    if (setSelectedEmployeeKey) setSelectedEmployeeKey(found.employeeKey);
     const parts = splitFullName(found.employeeKey || found.displayName);
     setAppForm((prev) => ({
       ...prev,
+      id: null,
       personnelId: found.personnelId || '',
       employeeKey: found.employeeKey,
       lastName: parts.lastName,
@@ -436,28 +469,6 @@ export default function LeaveManagementSection({
       position: found.position || prev.position,
       salary: found.monthlySalary || prev.salary,
       personnelGroup: found.personnelGroup || classifyPersonnelLeaveGroup(found.position || '')
-    }));
-  };
-
-  const handleApplyDateRangeCount = (start = autoStartDate, end = autoEndDate, exWknd = excludeWeekends) => {
-    if (!start || !end) return;
-    const days = countWorkingDaysBetween(start, end, exWknd);
-    if (days <= 0) {
-      showToast('End date must be on or after start date.', 'error');
-      return;
-    }
-    const fmt = (dStr) =>
-      new Date(`${dStr}T00:00:00`).toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric'
-      });
-    const inclusiveLabel = start === end ? fmt(start).toUpperCase() : `${fmt(start)} - ${fmt(end)}`.toUpperCase();
-    setAppForm((prev) => ({
-      ...prev,
-      workingDaysApplied: days,
-      inclusiveDates: inclusiveLabel,
-      approvedDaysWithPay: prev.status === 'Disapproved' ? 0 : days
     }));
   };
 
@@ -523,11 +534,12 @@ export default function LeaveManagementSection({
 
       if (setSelectedEmployeeKey) setSelectedEmployeeKey(saved.employeeKey || empKey);
       if (onReloadSchoolData) await onReloadSchoolData(activeSid);
-      setShowLeaveModal(false);
+      setLeaveSubView('monitor');
+      setHistoryScope('selected');
       showToast(
         appForm.id
           ? `Updated CS Form No. 6 application for ${empKey}.`
-          : `Recorded CS Form No. 6 application (${saved.leaveType}) for ${empKey}.`,
+          : `Submitted CS Form No. 6 application (${saved.leaveType}) for ${empKey}.`,
         'success'
       );
     } catch (err) {
@@ -804,12 +816,47 @@ export default function LeaveManagementSection({
                 onClick={() => openNewApplicationModal(activeEmployee)}
                 className="bg-amber-400 text-slate-950 hover:bg-amber-300 font-black px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-400/20 flex items-center gap-1.5 transition"
               >
-                <span>+</span>
+                <span>📝</span>
                 <span>File CS Form No. 6</span>
               </button>
             </>
           )}
         </div>
+      </div>
+
+      {/* Prominent Workspace Switcher: Clickable Template vs Monitor & History */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-2 rounded-2xl border border-slate-800 print:hidden">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setLeaveSubView('template')}
+            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center gap-2 ${
+              leaveSubView === 'template'
+                ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20'
+                : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+            }`}
+          >
+            <span>📝</span>
+            <span>Clickable CS Form No. 6 Template</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setLeaveSubView('monitor')}
+            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center gap-2 ${
+              leaveSubView === 'monitor'
+                ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20'
+                : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+            }`}
+          >
+            <span>📊</span>
+            <span>Leave Credits Monitor &amp; History ({leaveApplicationsList.length})</span>
+          </button>
+        </div>
+        <span className="text-[11px] text-slate-400 px-2">
+          {leaveSubView === 'template'
+            ? 'Zero-typing interactive form — staff info & leave credits pre-fill automatically.'
+            : 'Track balances, monthly accruals (+1.25 VL/SL), and chronological filing records.'}
+        </span>
       </div>
 
       {/* Non-blocking Supabase schema upgrade note if running over cloud bridge before SQL migration */}
@@ -924,8 +971,27 @@ export default function LeaveManagementSection({
         </div>
       )}
 
-      {/* Main Split Grid: Left Employee Roster | Right Balance Cards + History */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Main Content Switcher */}
+      {leaveSubView === 'template' ? (
+        <ClickableLeaveFormTemplate
+          canEdit={canEdit}
+          employeeRoster={employeeRoster}
+          activeEmployee={activeEmployee}
+          appForm={appForm}
+          setAppForm={setAppForm}
+          computedSec7={computedSec7}
+          autoCalcSec7={autoCalcSec7}
+          setAutoCalcSec7={setAutoCalcSec7}
+          savingApp={savingApp}
+          onSelectEmployeeKey={handleSelectComposerEmployee}
+          onSubmitApplication={handleSaveApplication}
+          onResetNew={() => openNewApplicationModal(myRosterEntry || activeEmployee)}
+          onOpenRequestLogin={onOpenLogin}
+          onBackToHistory={() => setLeaveSubView('monitor')}
+        />
+      ) : (
+        /* Main Split Grid: Left Employee Roster | Right Balance Cards + History */
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* LEFT: Employee Roster & Live Credit Badges */}
         <div className="lg:col-span-4 space-y-3">
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
@@ -1310,509 +1376,6 @@ export default function LeaveManagementSection({
             </div>
           </div>
         </div>
-      </div>
-
-      {/* MODAL 1: CS FORM NO. 6 AUTOMATED APPLICATION COMPOSER */}
-      {showLeaveModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div>
-                <span className="text-[10px] font-black uppercase text-amber-400 tracking-widest">
-                  Civil Service Form No. 6 (Revised 2020, Annex A)
-                </span>
-                <h4 className="text-lg font-black text-white">
-                  {appForm.id ? 'Update Leave Application & Action Details' : 'New Automated Application for Leave'}
-                </h4>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowLeaveModal(false)}
-                className="text-slate-400 hover:text-white text-sm font-black px-2 py-1"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveApplication} className="space-y-4 text-xs">
-              {/* Quick Personnel Auto-Fill */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800">
-                <div className="md:col-span-2">
-                  <label className="text-[10px] font-black uppercase text-amber-300">Auto-Fill from Personnel Directory</label>
-                  <select
-                    value={appForm.employeeKey}
-                    onChange={(e) => handleSelectComposerEmployee(e.target.value)}
-                    className="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold"
-                  >
-                    <option value="">-- Choose Employee or Enter Manually Below --</option>
-                    {employeeRoster.map((e) => (
-                      <option key={e.normKey} value={e.employeeKey}>
-                        {e.employeeKey} — {e.position} ({e.personnelGroup})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-[10px] font-black uppercase text-slate-400">DepEd Leave Classification</label>
-                  <select
-                    value={appForm.personnelGroup}
-                    onChange={(e) => setAppForm({ ...appForm, personnelGroup: e.target.value })}
-                    className="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold"
-                  >
-                    <option value="Non-Teaching">Non-Teaching (VL/SL/FL/SPL)</option>
-                    <option value="Teaching">Teaching (PVP / VSC / Wellness)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Section 1-5: Office, Name, Date of Filing, Position, Salary */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <div className="md:col-span-2">
-                  <label className="text-[10px] font-bold uppercase text-slate-400">1. Office / Department</label>
-                  <input
-                    type="text"
-                    required
-                    value={appForm.officeDepartment}
-                    onChange={(e) => setAppForm({ ...appForm, officeDepartment: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">3. Date of Filing</label>
-                  <input
-                    type="date"
-                    required
-                    value={appForm.dateOfFiling}
-                    onChange={(e) => setAppForm({ ...appForm, dateOfFiling: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">5. Monthly Salary (₱)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={appForm.salary}
-                    onChange={(e) => setAppForm({ ...appForm, salary: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">2. Last Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={appForm.lastName}
-                    onChange={(e) => setAppForm({ ...appForm, lastName: e.target.value.toUpperCase() })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">First Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={appForm.firstName}
-                    onChange={(e) => setAppForm({ ...appForm, firstName: e.target.value.toUpperCase() })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Middle Name</label>
-                  <input
-                    type="text"
-                    value={appForm.middleName}
-                    onChange={(e) => setAppForm({ ...appForm, middleName: e.target.value.toUpperCase() })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">4. Position</label>
-                  <input
-                    type="text"
-                    required
-                    value={appForm.position}
-                    onChange={(e) => setAppForm({ ...appForm, position: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
-                  />
-                </div>
-              </div>
-
-              {/* Section 6.A, 6.B, 6.C, 6.D */}
-              <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-3">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div>
-                    <label className="text-[10px] font-black uppercase text-amber-300">6.A Type of Leave</label>
-                    <select
-                      value={appForm.leaveType}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setAppForm((prev) => ({
-                          ...prev,
-                          leaveType: val,
-                          leaveDetailsType:
-                            val === 'Sick Leave'
-                              ? 'Out Patient'
-                              : val === 'Wellness Leave'
-                                ? 'Others'
-                                : 'Within the Philippines',
-                          leaveDetailsSpecify:
-                            val === 'Wellness Leave'
-                              ? 'WELLNESS LEAVE (CSC MC No. 01 / DO No. 002, s. 2026)'
-                              : prev.leaveDetailsSpecify
-                        }));
-                      }}
-                      className="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold"
-                    >
-                      {LEAVE_TYPES.map((t) => (
-                        <option key={t.code} value={t.label}>{t.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold uppercase text-slate-400">6.B Details Category</label>
-                    <select
-                      value={appForm.leaveDetailsType}
-                      onChange={(e) => setAppForm({ ...appForm, leaveDetailsType: e.target.value })}
-                      className="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"
-                    >
-                      <option value="Within the Philippines">Within the Philippines</option>
-                      <option value="Abroad">Abroad (Specify Destination)</option>
-                      <option value="In Hospital">In Hospital (Specify Illness)</option>
-                      <option value="Out Patient">Out Patient (Specify Illness)</option>
-                      <option value="Completion of Master's Degree">Completion of Master&apos;s Degree</option>
-                      <option value="BAR/Board Examination Review">BAR/Board Examination Review</option>
-                      <option value="Monetization of Leave Credits">Monetization of Leave Credits</option>
-                      <option value="Terminal Leave">Terminal Leave</option>
-                      <option value="Others">Others (Specify Below)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold uppercase text-slate-400">6.B Specify Illness / Place / Others</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. WELLNESS LEAVE, Out Patient flu..."
-                      value={appForm.leaveDetailsSpecify}
-                      onChange={(e) => setAppForm({ ...appForm, leaveDetailsSpecify: e.target.value })}
-                      className="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"
-                    />
-                  </div>
-                </div>
-
-                {/* Smart Working Days Counter */}
-                <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[10px] font-black uppercase text-emerald-300">
-                      ⚡ Automated Inclusive Dates &amp; Working Days Counter (6.C)
-                    </span>
-                    <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={excludeWeekends}
-                        onChange={(e) => setExcludeWeekends(e.target.checked)}
-                      />
-                      Exclude Sat/Sun
-                    </label>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-5 gap-2 items-end">
-                    <div>
-                      <label className="text-[10px] text-slate-400">From Date</label>
-                      <input
-                        type="date"
-                        value={autoStartDate}
-                        onChange={(e) => setAutoStartDate(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] text-slate-400">To Date</label>
-                      <input
-                        type="date"
-                        value={autoEndDate}
-                        onChange={(e) => setAutoEndDate(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleApplyDateRangeCount()}
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-3 py-1.5 rounded-lg text-[11px]"
-                    >
-                      Count Days
-                    </button>
-                    <div>
-                      <label className="text-[10px] font-bold text-amber-300">Working Days Applied *</label>
-                      <input
-                        type="number"
-                        step="0.5"
-                        min="0.5"
-                        required
-                        value={appForm.workingDaysApplied}
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          setAppForm((prev) => ({
-                            ...prev,
-                            workingDaysApplied: v,
-                            approvedDaysWithPay: prev.status === 'Disapproved' ? 0 : v
-                          }));
-                        }}
-                        className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono font-bold"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-bold text-slate-400">6.D Commutation</label>
-                      <select
-                        value={appForm.commutation}
-                        onChange={(e) => setAppForm({ ...appForm, commutation: e.target.value })}
-                        className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white"
-                      >
-                        <option value="Not Requested">Not Requested</option>
-                        <option value="Requested">Requested</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold uppercase text-slate-400">Inclusive Dates Text (editable for non-consecutive days)</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. DECEMBER 21, 22, 28, 29, 2026"
-                      value={appForm.inclusiveDates}
-                      onChange={(e) => setAppForm({ ...appForm, inclusiveDates: e.target.value })}
-                      className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* DepEd Policy Compliance Alerts */}
-              <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10px] font-black uppercase text-blue-300">
-                    📜 Legal Basis: {computedSec7.compliance.meta.legalBasis}
-                  </span>
-                  <span className="text-[10px] text-slate-400">{computedSec7.compliance.meta.notes}</span>
-                </div>
-                {computedSec7.compliance.warnings.map((w, idx) => (
-                  <div key={idx} className="bg-rose-950/60 border border-rose-500/40 text-rose-200 px-3 py-1.5 rounded-lg text-[11px] font-bold">
-                    ⚠️ {w}
-                  </div>
-                ))}
-                {computedSec7.compliance.infos.map((inf, idx) => (
-                  <div key={idx} className="bg-sky-950/60 border border-sky-500/40 text-sky-200 px-3 py-1.5 rounded-lg text-[11px]">
-                    ℹ️ {inf}
-                  </div>
-                ))}
-              </div>
-
-              {/* Section 7: Certification of Credits, Recommendation & Approval */}
-              <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10px] font-black uppercase text-emerald-300">
-                    7. Details of Action &amp; Automated Certification of Leave Credits (7.A)
-                  </span>
-                  <label className="flex items-center gap-1.5 text-[11px] text-amber-300 font-bold cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={autoCalcSec7}
-                      onChange={(e) => setAutoCalcSec7(e.target.checked)}
-                    />
-                    Auto-Calculate Section 7.A from Ledger
-                  </label>
-                </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <div>
-                    <label className="text-[10px] font-bold uppercase text-slate-400">Workflow Status</label>
-                    <select
-                      value={appForm.status}
-                      onChange={(e) => {
-                        const st = e.target.value;
-                        setAppForm((prev) => ({
-                          ...prev,
-                          status: st,
-                          recommendation: st === 'Disapproved' ? 'Disapproval' : 'For approval',
-                          disapprovalReason: st === 'Disapproved' ? prev.disapprovalReason || 'Exigency of Service' : '',
-                          approvedDaysWithPay: st === 'Disapproved' ? 0 : prev.workingDaysApplied
-                        }));
-                      }}
-                      className="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-bold"
-                    >
-                      <option value="Pending">Pending Review</option>
-                      <option value="Recommended">Recommended (7.B)</option>
-                      <option value="Approved">Approved (7.C)</option>
-                      <option value="Disapproved">Disapproved (7.D)</option>
-                      <option value="Cancelled">Cancelled</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold uppercase text-slate-400">7.B Recommendation</label>
-                    <select
-                      value={appForm.recommendation}
-                      onChange={(e) => setAppForm({ ...appForm, recommendation: e.target.value })}
-                      className="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white"
-                    >
-                      <option value="For approval">For approval</option>
-                      <option value="Disapproval">For disapproval</option>
-                    </select>
-                  </div>
-                  <div className="md:col-span-2">
-                    <label className="text-[10px] font-bold uppercase text-slate-400">7.D Disapproval Reason (if applicable)</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Exigency of Service"
-                      value={appForm.disapprovalReason}
-                      onChange={(e) => setAppForm({ ...appForm, disapprovalReason: e.target.value })}
-                      className="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"
-                    />
-                  </div>
-                </div>
-
-                {/* Live Section 7.A Preview / Manual Override */}
-                <div className="grid grid-cols-3 md:grid-cols-6 gap-2 bg-slate-900/90 p-3 rounded-lg border border-slate-800 text-center">
-                  <div>
-                    <div className="text-[9px] text-slate-400 uppercase">VL/Pool Earned</div>
-                    <input
-                      type="number"
-                      step="0.01"
-                      disabled={autoCalcSec7}
-                      value={autoCalcSec7 ? computedSec7.vlEarnedBefore : appForm.vlTotalEarned}
-                      onChange={(e) => setAppForm({ ...appForm, vlTotalEarned: e.target.value })}
-                      className="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-center text-white font-mono disabled:opacity-75"
-                    />
-                  </div>
-                  <div>
-                    <div className="text-[9px] text-slate-400 uppercase">Less This App</div>
-                    <input
-                      type="number"
-                      step="0.01"
-                      disabled={autoCalcSec7}
-                      value={autoCalcSec7 ? computedSec7.vlLess : appForm.vlLessThisApp}
-                      onChange={(e) => setAppForm({ ...appForm, vlLessThisApp: e.target.value })}
-                      className="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-center text-amber-300 font-mono disabled:opacity-75"
-                    />
-                  </div>
-                  <div>
-                    <div className="text-[9px] text-slate-400 uppercase">VL/Pool Balance</div>
-                    <input
-                      type="number"
-                      step="0.01"
-                      disabled={autoCalcSec7}
-                      value={autoCalcSec7 ? computedSec7.vlAfter : appForm.vlBalance}
-                      onChange={(e) => setAppForm({ ...appForm, vlBalance: e.target.value })}
-                      className="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-center text-emerald-300 font-mono font-bold disabled:opacity-75"
-                    />
-                  </div>
-                  <div>
-                    <div className="text-[9px] text-slate-400 uppercase">SL/VSC Earned</div>
-                    <input
-                      type="number"
-                      step="0.01"
-                      disabled={autoCalcSec7}
-                      value={autoCalcSec7 ? computedSec7.slEarnedBefore : appForm.slTotalEarned}
-                      onChange={(e) => setAppForm({ ...appForm, slTotalEarned: e.target.value })}
-                      className="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-center text-white font-mono disabled:opacity-75"
-                    />
-                  </div>
-                  <div>
-                    <div className="text-[9px] text-slate-400 uppercase">Less SL/VSC</div>
-                    <input
-                      type="number"
-                      step="0.01"
-                      disabled={autoCalcSec7}
-                      value={autoCalcSec7 ? computedSec7.slLess : appForm.slLessThisApp}
-                      onChange={(e) => setAppForm({ ...appForm, slLessThisApp: e.target.value })}
-                      className="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-center text-amber-300 font-mono disabled:opacity-75"
-                    />
-                  </div>
-                  <div>
-                    <div className="text-[9px] text-slate-400 uppercase">SL/VSC Balance</div>
-                    <input
-                      type="number"
-                      step="0.01"
-                      disabled={autoCalcSec7}
-                      value={autoCalcSec7 ? computedSec7.slAfter : appForm.slBalance}
-                      onChange={(e) => setAppForm({ ...appForm, slBalance: e.target.value })}
-                      className="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-center text-sky-300 font-mono font-bold disabled:opacity-75"
-                    />
-                  </div>
-                </div>
-
-                {/* Signatories */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase">Certifying Officer (7.A)</label>
-                    <input
-                      type="text"
-                      value={appForm.certifyingOfficerName}
-                      onChange={(e) => setAppForm({ ...appForm, certifyingOfficerName: e.target.value })}
-                      className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
-                      placeholder="AO II / AO V Name"
-                    />
-                    <input
-                      type="text"
-                      value={appForm.certifyingOfficerTitle}
-                      onChange={(e) => setAppForm({ ...appForm, certifyingOfficerTitle: e.target.value })}
-                      className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-slate-300 text-[11px]"
-                      placeholder="Position Title"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase">Recommending Officer (7.B)</label>
-                    <input
-                      type="text"
-                      value={appForm.recommendingOfficerName}
-                      onChange={(e) => setAppForm({ ...appForm, recommendingOfficerName: e.target.value })}
-                      className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
-                      placeholder="Principal III / PSDS"
-                    />
-                    <input
-                      type="text"
-                      value={appForm.recommendingOfficerTitle}
-                      onChange={(e) => setAppForm({ ...appForm, recommendingOfficerTitle: e.target.value })}
-                      className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-slate-300 text-[11px]"
-                      placeholder="Position Title"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase">Approving Official (7.C)</label>
-                    <input
-                      type="text"
-                      value={appForm.approvingOfficerName}
-                      onChange={(e) => setAppForm({ ...appForm, approvingOfficerName: e.target.value })}
-                      className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
-                      placeholder="ASDS / OIC-ASDS"
-                    />
-                    <input
-                      type="text"
-                      value={appForm.approvingOfficerTitle}
-                      onChange={(e) => setAppForm({ ...appForm, approvingOfficerTitle: e.target.value })}
-                      className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-slate-300 text-[11px]"
-                      placeholder="Position Title"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowLeaveModal(false)}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl font-bold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingApp}
-                  className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2 rounded-xl disabled:opacity-50"
-                >
-                  {savingApp ? 'Saving...' : appForm.id ? 'Save Leave Updates 💾' : 'Submit CS Form No. 6 ✅'}
-                </button>
-              </div>
-            </form>
-          </div>
         </div>
       )}
 

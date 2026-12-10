@@ -5252,6 +5252,7 @@ function App() {
                   selectedEmployeeKey={selectedLeaveEmployeeKey}
                   setSelectedEmployeeKey={setSelectedLeaveEmployeeKey}
                   onReloadSchoolData={fetchPerSchoolData}
+                  onOpenLogin={() => openSchoolLoginModal(selectedSchool)}
                   showToast={showToast}
                 />
               )}
