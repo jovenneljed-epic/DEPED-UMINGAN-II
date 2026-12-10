@@ -1,6 +1,6 @@
-# DepEd School CMS - Umingan District Education Portal
+# DepEd School CMS - UMINGAN DISTRICT II Education Portal
 
-Official DepEd School & District Content Management System (Pangasinan II - Umingan District).
+Official DepEd School & District Content Management System (Pangasinan II - UMINGAN DISTRICT II).
 
 ## 🚀 Quick Start (1-Click Run)
 
@@ -27,7 +27,7 @@ Simply double-click **`run-system.bat`** in this folder! It will:
 
 - **Backend API (`DepEdSchoolCMS.Api`)**:
   - ASP.NET Core 9.0 Web API with EF Core SQLite database (`schoolcms.db`).
-  - Automatically initializes and seeds realistic Umingan District schools on startup.
+  - Automatically initializes and seeds realistic UMINGAN DISTRICT II schools on startup.
   - Interactive Swagger API Explorer at `http://localhost:5109/swagger`.
   - Full CRUD REST endpoints for:
     - `/api/auth` (User authentication and roles)

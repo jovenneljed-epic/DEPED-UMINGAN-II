@@ -75,7 +75,7 @@ function App() {
   const [activeInputType, setActiveInputType] = useState(null);
 
   const [districtProfile] = useState({
-    districtName: 'Umingan District',
+    districtName: 'UMINGAN DISTRICT II',
     division: 'Schools Division Office of Pangasinan II',
     region: 'Region I - Ilocos Region'
   });
@@ -90,7 +90,7 @@ function App() {
   const [psdsInfo, setPsdsInfo] = useState({
     name: 'Dr. Ruby Balignasay, PSDS',
     title: 'Public Schools District Supervisor',
-    bio: 'Pioneering digital governance, educational equity, and instructional excellence across Umingan District public institutions.',
+    bio: 'Pioneering digital governance, educational equity, and instructional excellence across UMINGAN DISTRICT II public institutions.',
     achievements: '🏆 National Awardee - Outstanding District Supervisor (2025)\n📜 Author of District Memo on AI & Digital Classroom Integration\n🎓 Doctor of Education in Educational Management',
     photoUrl: ''
   });
@@ -98,7 +98,7 @@ function App() {
   const [psdsForm, setPsdsForm] = useState({
     name: 'Dr. Ruby Balignasay, PSDS',
     title: 'Public Schools District Supervisor',
-    bio: 'Pioneering digital governance, educational equity, and instructional excellence across Umingan District public institutions.',
+    bio: 'Pioneering digital governance, educational equity, and instructional excellence across UMINGAN DISTRICT II public institutions.',
     achievements: '🏆 National Awardee - Outstanding District Supervisor (2025)\n📜 Author of District Memo on AI & Digital Classroom Integration\n🎓 Doctor of Education in Educational Management',
     photoUrl: ''
   });
@@ -3770,7 +3770,7 @@ function App() {
         <div className="glass-panel rounded-2xl shadow-2xl max-w-md w-full p-8 border-t-4 border-amber-400 text-center space-y-6">
           <div className="space-y-2">
             <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest border border-amber-400/20">Secure Gateway</span>
-            <h1 className="text-xl font-black text-white tracking-wide">Umingan District Security Gateway</h1>
+            <h1 className="text-xl font-black text-white tracking-wide">UMINGAN DISTRICT II Security Gateway</h1>
           </div>
           <div className="bg-slate-900/60 border border-slate-700/60 rounded-xl p-4 flex items-center justify-center space-x-3 shadow-inner">
             <input type="checkbox" id="verifyCheckbox" disabled={verifying} onChange={handleVerifyHuman} className="w-5 h-5 accent-amber-400 cursor-pointer" />
@@ -3949,7 +3949,7 @@ function App() {
             <div className="glass-card rounded-2xl p-8 border-t-8 border-amber-400 space-y-3">
               <span className="bg-amber-400/10 text-amber-300 text-xs font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-400/20">🏆 District Milestones Hub</span>
               <h2 className="text-2xl md:text-3xl font-black text-white">Recognitions & Honors of {psdsInfo.name}</h2>
-              <p className="text-xs text-slate-400">Showcasing awards, competitions, learner/teacher excellence, innovations, community partnerships, sports, and journalism accolades across Umingan District.</p>
+              <p className="text-xs text-slate-400">Showcasing awards, competitions, learner/teacher excellence, innovations, community partnerships, sports, and journalism accolades across UMINGAN DISTRICT II.</p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">

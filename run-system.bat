@@ -1,7 +1,7 @@
 @echo off
 title DepEd School CMS - Launcher
 echo =========================================================================
-echo            DepEd School CMS - Umingan District Portal
+echo            DepEd School CMS - UMINGAN DISTRICT II Portal
 echo =========================================================================
 echo.
 echo Setting environment paths for .NET SDK and Node.js...
