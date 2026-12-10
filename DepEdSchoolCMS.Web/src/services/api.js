@@ -119,6 +119,39 @@ const defaultOfflineUsers = [
   { id: 5, email: 'principal.flores@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '101929', name: 'Mrs. Elena Ramos', isVerified: true }
 ];
 
+const resolvePersonnelEmail = (p, fallbackSchoolId = '') => {
+  const sid = getRecordSchoolId(p) || fallbackSchoolId;
+  const rawEmail = (p?.emailAddress || p?.EmailAddress || p?.emailDepEd || p?.EmailDepEd || '').trim().toLowerCase();
+  if (rawEmail) return rawEmail;
+  const slugSource = p?.employeeNumber || p?.EmployeeNumber || p?.fullName || p?.FullName || `staff${p?.id || ''}`;
+  const slug = String(slugSource).replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || `staff${p?.id || ''}`;
+  return `${slug}.${sid}@deped.gov.ph`;
+};
+
+const syncOfflinePersonnelUser = (p, customPassword = '') => {
+  const sid = getRecordSchoolId(p);
+  if (!sid) return;
+  const email = resolvePersonnelEmail(p, sid);
+  const users = getStore('users', defaultOfflineUsers);
+  const idx = users.findIndex((u) => (u.email || '').toLowerCase() === email && (u.schoolId || u.school_id) === sid);
+  const nextPwd = customPassword?.trim()
+    ? customPassword.trim()
+    : (idx >= 0 ? users[idx].password : `deped${sid}`);
+
+  const record = {
+    id: idx >= 0 ? users[idx].id : Date.now(),
+    email,
+    password: nextPwd,
+    role: idx >= 0 ? users[idx].role : 'School Personnel',
+    schoolId: sid,
+    name: p.fullName || p.FullName || (idx >= 0 ? users[idx].name : email),
+    isVerified: true
+  };
+  if (idx >= 0) users[idx] = record;
+  else users.push(record);
+  setStore('users', users);
+};
+
 const getRecordSchoolId = (rec) => rec?.schoolId || rec?.SchoolId || rec?.school_id || '';
 
 async function saveScopedRecord({ storeKey, defaultData, putPath, postPath, schoolId, id, payload, normalize, prepend = false }) {
@@ -293,9 +326,9 @@ function normalizeTeacher(t) {
 }
 
 // 1. Authentication
-export const apiLogin = async (email, password) => {
+export const apiLogin = async (email, password, expectedSchoolId = null) => {
   try {
-    const res = await client.post('/auth/login', { email, password });
+    const res = await client.post('/auth/login', { email, password, expectedSchoolId });
     const u = res.data;
     const sid = u.schoolId || u.SchoolId || u.school_id || '';
     const normalized = {
@@ -303,6 +336,8 @@ export const apiLogin = async (email, password) => {
       email: u.email,
       role: u.role,
       name: u.name,
+      position: u.position || u.role,
+      employeeNumber: u.employeeNumber || '',
       isVerified: u.isVerified ?? true,
       school_id: sid,
       schoolId: sid
@@ -314,24 +349,114 @@ export const apiLogin = async (email, password) => {
       throwApiError(err, 'Invalid administrator or school credentials.');
     }
 
-    const cleanEmail = email.trim().toLowerCase();
+    const cleanId = email.trim().toLowerCase();
     const users = getStore('users', defaultOfflineUsers);
-    const match = users.find((u) => (u.email || '').toLowerCase() === cleanEmail && u.password === password);
-    if (!match) {
-      throw new Error('Invalid administrator or school credentials.');
+    const personnelList = getStore('personnel', seededData.personnel || []);
+
+    let matchUser = null;
+    let matchPerson = null;
+
+    if (expectedSchoolId) {
+      matchPerson = personnelList.find((p) => {
+        const pSid = getRecordSchoolId(p);
+        if (String(pSid) !== String(expectedSchoolId)) return false;
+        const pEmail = resolvePersonnelEmail(p, pSid);
+        const pEmp = (p.employeeNumber || p.EmployeeNumber || '').trim().toLowerCase();
+        return pEmail === cleanId || (pEmp && pEmp === cleanId);
+      });
+
+      if (matchPerson) {
+        const pEmail = resolvePersonnelEmail(matchPerson, expectedSchoolId);
+        const u = users.find((x) => (x.email || '').toLowerCase() === pEmail && String(x.schoolId || x.school_id || '') === String(expectedSchoolId));
+        const expectedPwd = u ? u.password : `deped${expectedSchoolId}`;
+        if (expectedPwd === password) {
+          matchUser = u || {
+            id: 10000 + (matchPerson.id || 0),
+            email: pEmail,
+            role: 'School Personnel',
+            schoolId: expectedSchoolId,
+            name: matchPerson.fullName || matchPerson.FullName,
+            isVerified: true
+          };
+        }
+      }
+
+      if (!matchUser) {
+        matchUser = users.find((u) =>
+          String(u.schoolId || u.school_id || '') === String(expectedSchoolId) &&
+          (u.email || '').toLowerCase() === cleanId &&
+          u.password === password
+        );
+      }
+
+      if (!matchUser) {
+        const belongsElsewhere =
+          users.some((u) => (u.email || '').toLowerCase() === cleanId && String(u.schoolId || u.school_id || '') !== String(expectedSchoolId)) ||
+          personnelList.some((p) => {
+            const pSid = getRecordSchoolId(p);
+            if (String(pSid) === String(expectedSchoolId)) return false;
+            const pEmail = resolvePersonnelEmail(p, pSid);
+            const pEmp = (p.employeeNumber || p.EmployeeNumber || '').trim().toLowerCase();
+            return pEmail === cleanId || (pEmp && pEmp === cleanId);
+          });
+        if (belongsElsewhere) {
+          throw new Error(`Access denied: These credentials belong to another school or administrator account and cannot sign into School ID ${expectedSchoolId}.`);
+        }
+        throw new Error(`Invalid credentials for School ID ${expectedSchoolId}.`);
+      }
+    } else {
+      matchUser = users.find((u) => (u.email || '').toLowerCase() === cleanId && u.password === password);
+      if (!matchUser) {
+        matchPerson = personnelList.find((p) => {
+          const pSid = getRecordSchoolId(p);
+          const pEmail = resolvePersonnelEmail(p, pSid);
+          const pEmp = (p.employeeNumber || p.EmployeeNumber || '').trim().toLowerCase();
+          return pEmail === cleanId || (pEmp && pEmp === cleanId);
+        });
+        if (matchPerson) {
+          const pSid = getRecordSchoolId(matchPerson);
+          const pEmail = resolvePersonnelEmail(matchPerson, pSid);
+          const u = users.find((x) => (x.email || '').toLowerCase() === pEmail && String(x.schoolId || x.school_id || '') === String(pSid));
+          const expectedPwd = u ? u.password : `deped${pSid}`;
+          if (expectedPwd === password) {
+            matchUser = u || {
+              id: 10000 + (matchPerson.id || 0),
+              email: pEmail,
+              role: 'School Personnel',
+              schoolId: pSid,
+              name: matchPerson.fullName || matchPerson.FullName,
+              isVerified: true
+            };
+          }
+        }
+      } else {
+        const uSid = matchUser.schoolId || matchUser.school_id || '';
+        if (uSid) {
+          matchPerson = personnelList.find((p) =>
+            String(getRecordSchoolId(p)) === String(uSid) &&
+            resolvePersonnelEmail(p, uSid) === (matchUser.email || '').toLowerCase()
+          );
+        }
+      }
+
+      if (!matchUser) {
+        throw new Error('Invalid administrator or school credentials.');
+      }
     }
 
-    const sid = match.schoolId || match.school_id || '';
+    const sid = matchUser.schoolId || matchUser.school_id || '';
     const normalized = {
-      id: match.id,
-      email: match.email,
-      role: match.role,
-      name: match.name,
+      id: matchUser.id,
+      email: matchUser.email,
+      role: matchUser.role,
+      name: matchUser.name,
+      position: matchPerson?.position || matchPerson?.Position || matchUser.role,
+      employeeNumber: matchPerson?.employeeNumber || matchPerson?.EmployeeNumber || '',
       isVerified: true,
       school_id: sid,
       schoolId: sid
     };
-    setStoredSession({ token: `offline-${match.id}-${sid || 'admin'}`, user: normalized });
+    setStoredSession({ token: `offline-${matchUser.id}-${sid || 'admin'}`, user: normalized });
     return normalized;
   }
 };
@@ -923,9 +1048,10 @@ export const saveSchoolPersonnel = async (schoolId, data) => {
     ancillaryDesignation: data.ancillaryDesignation || '',
     department: data.department || 'Elementary',
     personnelType: data.personnelType || 'Teaching',
-    remarks: data.remarks || ''
+    remarks: data.remarks || '',
+    loginPassword: data.loginPassword || ''
   };
-  return saveScopedRecord({
+  const saved = await saveScopedRecord({
     storeKey: 'personnel',
     defaultData: seededData.personnel || [],
     putPath: `/personnel/${data.id}`,
@@ -935,15 +1061,74 @@ export const saveSchoolPersonnel = async (schoolId, data) => {
     payload,
     normalize: normalizePersonnel
   });
+  // Keep offline store login credential synced when backend is unreachable
+  if (saved) {
+    syncOfflinePersonnelUser({ ...payload, id: saved.id, schoolId }, data.loginPassword || '');
+  }
+  return saved;
 };
 
-export const deleteSchoolPersonnel = async (id) =>
-  deleteScopedRecord({
+export const deleteSchoolPersonnel = async (id) => {
+  const store = getStore('personnel', seededData.personnel || []);
+  const target = store.find((p) => p.id === id);
+  await deleteScopedRecord({
     storeKey: 'personnel',
     defaultData: seededData.personnel || [],
     deletePath: `/personnel/${id}`,
     id
   });
+  if (target) {
+    const sid = getRecordSchoolId(target);
+    const email = resolvePersonnelEmail(target, sid);
+    const users = getStore('users', defaultOfflineUsers);
+    setStore('users', users.filter((u) => !(u.role === 'School Personnel' && String(u.schoolId || u.school_id) === String(sid) && (u.email || '').toLowerCase() === email)));
+  }
+};
+
+export const getSchoolStaffAccounts = async (schoolId) => {
+  try {
+    const res = await client.get(`/schools/${schoolId}/staff-accounts`);
+    return res.data;
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to fetch staff accounts.');
+    requireSchoolAccess(schoolId);
+    const staff = getStore('personnel', seededData.personnel || []).filter((p) => String(getRecordSchoolId(p)) === String(schoolId));
+    const users = getStore('users', defaultOfflineUsers).filter((u) => String(u.schoolId || u.school_id || '') === String(schoolId));
+    const defaultPassword = `deped${schoolId}`;
+    return staff.map((p) => {
+      const loginEmail = resolvePersonnelEmail(p, schoolId);
+      const matched = users.find((u) => (u.email || '').toLowerCase() === loginEmail);
+      return {
+        personnelId: p.id,
+        schoolId,
+        fullName: p.fullName || p.FullName,
+        employeeNumber: p.employeeNumber || p.EmployeeNumber || '',
+        position: p.position || p.Position || 'Teacher I',
+        department: p.department || p.Department || 'Elementary',
+        loginEmail,
+        defaultPassword,
+        hasCustomPassword: Boolean(matched && matched.password !== defaultPassword)
+      };
+    });
+  }
+};
+
+export const updateStaffPassword = async (schoolId, personnelId, password) => {
+  try {
+    const res = await client.put(`/schools/${schoolId}/staff-accounts/${personnelId}/password`, { password });
+    return res.data;
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to update staff password.');
+    requireSchoolAccess(schoolId);
+    if (!password || password.trim().length < 4) {
+      throw new Error('Password must be at least 4 characters long.');
+    }
+    const staff = getStore('personnel', seededData.personnel || []).find((p) => p.id === personnelId && String(getRecordSchoolId(p)) === String(schoolId));
+    if (!staff) throw new Error('Personnel not found in this school.');
+    syncOfflinePersonnelUser(staff, password.trim());
+    return { message: `Login password updated for ${staff.fullName || staff.FullName}.`, loginEmail: resolvePersonnelEmail(staff, schoolId) };
+  }
+};
 
 export const getSchoolSections = async (schoolId, schoolYear) => {
   try {

@@ -789,6 +789,123 @@ public static class SeedData
             db.SaveChanges();
         }
 
+        // 5B. Seed Isolated Baseline Personnel for Umingan Central NHS (101928) and Flores ES (101929)
+        if (!db.Personnel.Any(p => p.SchoolId == "101928"))
+        {
+            db.Personnel.AddRange(
+                new SchoolPersonnel
+                {
+                    SchoolId = "101928", EmployeeNumber = "101928-001", ItemNumber = "OSEC-DECSB-SP3-101928-01",
+                    FullName = "SANTOS, MARIA CRUZ", LastName = "SANTOS", FirstName = "MARIA", MiddleName = "CRUZ",
+                    Position = "SCHOOL PRINCIPAL III", SalaryGrade = 21, Step = 2, MonthlySalary = 67005,
+                    EmploymentStatus = "Permanent", CivilServiceEligibility = "PBET / CESO", YearsInService = "22 Years",
+                    Sex = "F", Age = 49, EmailAddress = "principal.umingan@deped.gov.ph", ContactNumber = "(075) 555-0211",
+                    PermanentAddress = "Poblacion, Umingan, Pangasinan", PersonnelType = "Non-Teaching", Department = "Secondary", GradeAssignment = "School Head"
+                },
+                new SchoolPersonnel
+                {
+                    SchoolId = "101928", EmployeeNumber = "101928-002", ItemNumber = "OSEC-DECSB-MT1-101928-02",
+                    FullName = "MENDOZA, ROBERTO REYES", LastName = "MENDOZA", FirstName = "ROBERTO", MiddleName = "REYES",
+                    Position = "MASTER TEACHER I", SalaryGrade = 18, Step = 1, MonthlySalary = 49015,
+                    EmploymentStatus = "Permanent", CivilServiceEligibility = "RA 1080 (LET)", YearsInService = "14 Years",
+                    Sex = "M", Age = 41, EmailAddress = "roberto.mendoza.101928@deped.gov.ph", ContactNumber = "09181110202",
+                    PermanentAddress = "Poblacion, Umingan, Pangasinan", PersonnelType = "Teaching", Department = "Senior High School", GradeAssignment = "Grade 12", SectionAssignment = "TVL-ICT"
+                },
+                new SchoolPersonnel
+                {
+                    SchoolId = "101928", EmployeeNumber = "101928-003", ItemNumber = "OSEC-DECSB-TCH3-101928-03",
+                    FullName = "AQUINO, CLARISSA DELOS REYES", LastName = "AQUINO", FirstName = "CLARISSA", MiddleName = "DELOS REYES",
+                    Position = "TEACHER III", SalaryGrade = 13, Step = 1, MonthlySalary = 34421,
+                    EmploymentStatus = "Permanent", CivilServiceEligibility = "RA 1080 (LET)", YearsInService = "9 Years",
+                    Sex = "F", Age = 34, EmailAddress = "clarissa.aquino.101928@deped.gov.ph", ContactNumber = "09181110203",
+                    PermanentAddress = "Poblacion, Umingan, Pangasinan", PersonnelType = "Teaching", Department = "Junior High School", GradeAssignment = "Grade 8", SectionAssignment = "Narva"
+                },
+                new SchoolPersonnel
+                {
+                    SchoolId = "101928", EmployeeNumber = "101928-004", ItemNumber = "OSEC-DECSB-ADOF2-101928-04",
+                    FullName = "GARCIA, PAULO LIM", LastName = "GARCIA", FirstName = "PAULO", MiddleName = "LIM",
+                    Position = "ADMINISTRATIVE OFFICER II", SalaryGrade = 11, Step = 1, MonthlySalary = 30024,
+                    EmploymentStatus = "Permanent", CivilServiceEligibility = "CS Professional", YearsInService = "5 Years",
+                    Sex = "M", Age = 29, EmailAddress = "paulo.garcia.101928@deped.gov.ph", ContactNumber = "09181110204",
+                    PermanentAddress = "Poblacion, Umingan, Pangasinan", PersonnelType = "Non-Teaching", Department = "Administrative", GradeAssignment = "Finance & LIS"
+                }
+            );
+            db.SaveChanges();
+        }
+
+        if (!db.Personnel.Any(p => p.SchoolId == "101929"))
+        {
+            db.Personnel.AddRange(
+                new SchoolPersonnel
+                {
+                    SchoolId = "101929", EmployeeNumber = "101929-001", ItemNumber = "OSEC-DECSB-MT2-101929-01",
+                    FullName = "RAMOS, ELENA BAUTISTA", LastName = "RAMOS", FirstName = "ELENA", MiddleName = "BAUTISTA",
+                    Position = "MASTER TEACHER II / TIC", SalaryGrade = 19, Step = 2, MonthlySalary = 54784,
+                    EmploymentStatus = "Permanent", CivilServiceEligibility = "PBET", YearsInService = "21 Years",
+                    Sex = "F", Age = 47, EmailAddress = "principal.flores@deped.gov.ph", ContactNumber = "(075) 555-0322",
+                    PermanentAddress = "Brgy. Flores, Umingan, Pangasinan", PersonnelType = "Non-Teaching", Department = "Elementary", GradeAssignment = "School Head"
+                },
+                new SchoolPersonnel
+                {
+                    SchoolId = "101929", EmployeeNumber = "101929-002", ItemNumber = "OSEC-DECSB-TCH2-101929-02",
+                    FullName = "PEREZ, GRACELING ALVAREZ", LastName = "PEREZ", FirstName = "GRACELING", MiddleName = "ALVAREZ",
+                    Position = "TEACHER II", SalaryGrade = 12, Step = 1, MonthlySalary = 32245,
+                    EmploymentStatus = "Permanent", CivilServiceEligibility = "RA 1080 (LET)", YearsInService = "8 Years",
+                    Sex = "F", Age = 32, EmailAddress = "graceling.perez.101929@deped.gov.ph", ContactNumber = "09182220302",
+                    PermanentAddress = "Brgy. Flores, Umingan, Pangasinan", PersonnelType = "Teaching", Department = "Elementary", GradeAssignment = "Grade 3", SectionAssignment = "Sampaguita"
+                },
+                new SchoolPersonnel
+                {
+                    SchoolId = "101929", EmployeeNumber = "101929-003", ItemNumber = "OSEC-DECSB-TCH1-101929-03",
+                    FullName = "CASTRO, MARK ANTHONY SORIANO", LastName = "CASTRO", FirstName = "MARK ANTHONY", MiddleName = "SORIANO",
+                    Position = "TEACHER I", SalaryGrade = 11, Step = 1, MonthlySalary = 30024,
+                    EmploymentStatus = "Permanent", CivilServiceEligibility = "RA 1080 (LET)", YearsInService = "4 Years",
+                    Sex = "M", Age = 27, EmailAddress = "mark.castro.101929@deped.gov.ph", ContactNumber = "09182220303",
+                    PermanentAddress = "Brgy. Flores, Umingan, Pangasinan", PersonnelType = "Teaching", Department = "Elementary", GradeAssignment = "Grade 6", SectionAssignment = "Rizal"
+                }
+            );
+            db.SaveChanges();
+        }
+
+        // 5C. Provision Isolated School Login Credentials for Every Registered Personnel
+        var allUsers = db.Users.ToList();
+        var allPersonnel = db.Personnel.ToList();
+        var usersAdded = false;
+        foreach (var p in allPersonnel)
+        {
+            var fallbackHandle = string.IsNullOrWhiteSpace(p.EmployeeNumber)
+                ? $"staff{p.Id}"
+                : new string(p.EmployeeNumber.Where(char.IsLetterOrDigit).ToArray()).ToLower();
+            var loginEmail = string.IsNullOrWhiteSpace(p.EmailAddress)
+                ? $"{fallbackHandle}.{p.SchoolId}@deped.gov.ph"
+                : p.EmailAddress.Trim().ToLower();
+
+            if (string.IsNullOrWhiteSpace(p.EmailAddress))
+            {
+                p.EmailAddress = loginEmail;
+            }
+
+            if (!allUsers.Any(u => u.Email.Equals(loginEmail, StringComparison.OrdinalIgnoreCase) && u.SchoolId == p.SchoolId))
+            {
+                var user = new DepEdUser
+                {
+                    Email = loginEmail,
+                    Password = $"deped{p.SchoolId}",
+                    Role = "School Personnel",
+                    SchoolId = p.SchoolId,
+                    Name = p.FullName,
+                    IsVerified = true
+                };
+                db.Users.Add(user);
+                allUsers.Add(user);
+                usersAdded = true;
+            }
+        }
+        if (usersAdded || db.ChangeTracker.HasChanges())
+        {
+            db.SaveChanges();
+        }
+
         // 6. Authentic Class Sections & Grade Assignments
         if (!db.ClassSections.Any())
         {

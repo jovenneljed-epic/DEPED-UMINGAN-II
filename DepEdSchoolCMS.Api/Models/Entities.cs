@@ -92,6 +92,9 @@ public class SchoolPersonnel
     public string Department { get; set; } = "Elementary"; // Elementary, JHS, ALS, Division, Administrative, Other/LSB
     public string GradeAssignment { get; set; } = "";
     public string SectionAssignment { get; set; } = "";
+
+    [NotMapped]
+    public string? LoginPassword { get; set; }
 }
 
 // Class Sections & Enrollment Breakdown

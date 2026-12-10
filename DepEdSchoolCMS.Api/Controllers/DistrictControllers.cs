@@ -6,7 +6,51 @@ using DepEdSchoolCMS.Api.Security;
 
 namespace DepEdSchoolCMS.Api.Controllers;
 
-public record LoginRequest(string Email, string Password);
+public record LoginRequest(string Email, string Password, string? ExpectedSchoolId = null);
+public record UpdateStaffPasswordRequest(string Password);
+
+internal static class PersonnelAccountHelper
+{
+    public static string ResolveEmail(SchoolPersonnel p)
+    {
+        if (!string.IsNullOrWhiteSpace(p.EmailAddress))
+            return p.EmailAddress.Trim().ToLower();
+
+        var raw = string.IsNullOrWhiteSpace(p.EmployeeNumber) ? p.FullName : p.EmployeeNumber;
+        var slug = new string((raw ?? $"staff{p.Id}").Where(char.IsLetterOrDigit).ToArray()).ToLower();
+        if (string.IsNullOrWhiteSpace(slug)) slug = $"staff{p.Id}";
+        var resolved = $"{slug}.{p.SchoolId}@deped.gov.ph";
+        p.EmailAddress = resolved;
+        return resolved;
+    }
+
+    public static async Task<DepEdUser> SyncUserAsync(SchoolCmsDbContext db, SchoolPersonnel p, string? customPassword = null)
+    {
+        var email = ResolveEmail(p);
+        var existing = await db.Users.FirstOrDefaultAsync(u =>
+            u.SchoolId == p.SchoolId && u.Email.ToLower() == email);
+
+        if (existing is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(p.FullName)) existing.Name = p.FullName;
+            if (!string.IsNullOrWhiteSpace(customPassword)) existing.Password = customPassword;
+            existing.IsVerified = true;
+            return existing;
+        }
+
+        var created = new DepEdUser
+        {
+            Email = email,
+            Password = !string.IsNullOrWhiteSpace(customPassword) ? customPassword : $"deped{p.SchoolId}",
+            Role = "School Personnel",
+            SchoolId = p.SchoolId,
+            Name = p.FullName,
+            IsVerified = true
+        };
+        db.Users.Add(created);
+        return created;
+    }
+}
 
 [ApiController]
 [Route("api/auth")]
@@ -15,23 +59,117 @@ public class AuthController(SchoolCmsDbContext db) : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult> Login([FromBody] LoginRequest req)
     {
-        var cleanEmail = (req.Email ?? "").Trim().ToLower();
-        var user = await db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == cleanEmail && u.Password == req.Password);
-        if (user == null)
+        var cleanId = (req.Email ?? "").Trim().ToLower();
+        var password = req.Password ?? "";
+        var expectedSid = req.ExpectedSchoolId?.Trim();
+
+        if (string.IsNullOrWhiteSpace(cleanId) || string.IsNullOrWhiteSpace(password))
         {
-            return Unauthorized(new { message = "Invalid administrator or school credentials." });
+            return Unauthorized(new { message = "Email / Employee Number and password are required." });
         }
 
-        var token = SessionAuth.CreateToken(user);
+        DepEdUser? matchedUser = null;
+        SchoolPersonnel? matchedPersonnel = null;
+
+        if (!string.IsNullOrWhiteSpace(expectedSid))
+        {
+            // Strict single-school login scope: only look inside ExpectedSchoolId
+            matchedPersonnel = await db.Personnel.FirstOrDefaultAsync(p =>
+                p.SchoolId == expectedSid &&
+                ((p.EmailAddress ?? "").ToLower() == cleanId ||
+                 (!string.IsNullOrWhiteSpace(p.EmployeeNumber) && p.EmployeeNumber.ToLower() == cleanId)));
+
+            if (matchedPersonnel is not null)
+            {
+                var pEmail = PersonnelAccountHelper.ResolveEmail(matchedPersonnel);
+                var pUser = await db.Users.FirstOrDefaultAsync(u =>
+                    u.SchoolId == expectedSid && u.Email.ToLower() == pEmail);
+
+                var expectedPwd = pUser?.Password ?? $"deped{expectedSid}";
+                if (expectedPwd == password)
+                {
+                    matchedUser = pUser ?? await PersonnelAccountHelper.SyncUserAsync(db, matchedPersonnel);
+                    if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync();
+                }
+            }
+
+            if (matchedUser is null)
+            {
+                matchedUser = await db.Users.FirstOrDefaultAsync(u =>
+                    u.SchoolId == expectedSid &&
+                    u.Email.ToLower() == cleanId &&
+                    u.Password == password);
+            }
+
+            if (matchedUser is null)
+            {
+                var belongsElsewhere =
+                    await db.Users.AnyAsync(u => u.Email.ToLower() == cleanId && u.SchoolId != expectedSid) ||
+                    await db.Personnel.AnyAsync(p => p.SchoolId != expectedSid &&
+                        ((p.EmailAddress ?? "").ToLower() == cleanId ||
+                         (!string.IsNullOrWhiteSpace(p.EmployeeNumber) && p.EmployeeNumber.ToLower() == cleanId)));
+
+                if (belongsElsewhere)
+                {
+                    return StatusCode(StatusCodes.Status403Forbidden, new
+                    {
+                        message = $"Access denied: These credentials belong to another school or administrator account and cannot sign into School ID {expectedSid}."
+                    });
+                }
+
+                return Unauthorized(new { message = $"Invalid credentials for School ID {expectedSid}." });
+            }
+        }
+        else
+        {
+            // Main login: matches DepEdUser email or unique Personnel EmployeeNumber
+            matchedUser = await db.Users.FirstOrDefaultAsync(u =>
+                u.Email.ToLower() == cleanId && u.Password == password);
+
+            if (matchedUser is null)
+            {
+                matchedPersonnel = await db.Personnel.FirstOrDefaultAsync(p =>
+                    !string.IsNullOrWhiteSpace(p.EmployeeNumber) && p.EmployeeNumber.ToLower() == cleanId);
+
+                if (matchedPersonnel is not null)
+                {
+                    var pEmail = PersonnelAccountHelper.ResolveEmail(matchedPersonnel);
+                    var pUser = await db.Users.FirstOrDefaultAsync(u =>
+                        u.SchoolId == matchedPersonnel.SchoolId && u.Email.ToLower() == pEmail);
+
+                    var expectedPwd = pUser?.Password ?? $"deped{matchedPersonnel.SchoolId}";
+                    if (expectedPwd == password)
+                    {
+                        matchedUser = pUser ?? await PersonnelAccountHelper.SyncUserAsync(db, matchedPersonnel);
+                        if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync();
+                    }
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(matchedUser.SchoolId))
+            {
+                matchedPersonnel = await db.Personnel.FirstOrDefaultAsync(p =>
+                    p.SchoolId == matchedUser.SchoolId &&
+                    (p.EmailAddress ?? "").ToLower() == matchedUser.Email.ToLower());
+            }
+
+            if (matchedUser is null)
+            {
+                return Unauthorized(new { message = "Invalid administrator or school credentials." });
+            }
+        }
+
+        var token = SessionAuth.CreateToken(matchedUser);
         return Ok(new
         {
             token,
-            id = user.Id,
-            email = user.Email,
-            role = user.Role,
-            schoolId = user.SchoolId ?? "",
-            name = user.Name,
-            isVerified = user.IsVerified
+            id = matchedUser.Id,
+            email = matchedUser.Email,
+            role = matchedUser.Role,
+            schoolId = matchedUser.SchoolId ?? "",
+            name = matchedUser.Name,
+            position = matchedPersonnel?.Position ?? matchedUser.Role,
+            employeeNumber = matchedPersonnel?.EmployeeNumber ?? "",
+            isVerified = matchedUser.IsVerified
         });
     }
 
@@ -190,9 +328,57 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
         if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         p.Id = 0;
         p.SchoolId = schoolId;
+        PersonnelAccountHelper.ResolveEmail(p);
         db.Personnel.Add(p);
         await db.SaveChangesAsync();
+        await PersonnelAccountHelper.SyncUserAsync(db, p, p.LoginPassword);
+        await db.SaveChangesAsync();
         return Ok(p);
+    }
+
+    [HttpGet("{schoolId}/staff-accounts")]
+    public async Task<IActionResult> GetStaffAccounts(string schoolId)
+    {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
+        var staff = await db.Personnel.Where(p => p.SchoolId == schoolId).OrderBy(p => p.FullName).ToListAsync();
+        var users = await db.Users.Where(u => u.SchoolId == schoolId).ToListAsync();
+
+        var result = staff.Select(p =>
+        {
+            var loginEmail = PersonnelAccountHelper.ResolveEmail(p);
+            var matchedUser = users.FirstOrDefault(u => u.Email.Equals(loginEmail, StringComparison.OrdinalIgnoreCase));
+            var defaultPwd = $"deped{schoolId}";
+            return new
+            {
+                personnelId = p.Id,
+                schoolId = p.SchoolId,
+                fullName = p.FullName,
+                employeeNumber = p.EmployeeNumber,
+                position = p.Position,
+                department = p.Department,
+                loginEmail,
+                defaultPassword = defaultPwd,
+                hasCustomPassword = matchedUser is not null && matchedUser.Password != defaultPwd
+            };
+        });
+        return Ok(result);
+    }
+
+    [HttpPut("{schoolId}/staff-accounts/{personnelId:int}/password")]
+    public async Task<IActionResult> UpdateStaffPassword(string schoolId, int personnelId, [FromBody] UpdateStaffPasswordRequest req)
+    {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
+        if (string.IsNullOrWhiteSpace(req.Password) || req.Password.Trim().Length < 4)
+        {
+            return BadRequest(new { message = "Password must be at least 4 characters long." });
+        }
+
+        var staff = await db.Personnel.FirstOrDefaultAsync(p => p.Id == personnelId && p.SchoolId == schoolId);
+        if (staff is null) return NotFound(new { message = "Personnel not found in this school." });
+
+        var synced = await PersonnelAccountHelper.SyncUserAsync(db, staff, req.Password.Trim());
+        await db.SaveChangesAsync();
+        return Ok(new { message = $"Login password updated for {staff.FullName}.", loginEmail = synced.Email });
     }
 
     [HttpGet("{schoolId}/learners")]
@@ -652,7 +838,9 @@ public class PersonnelController(SchoolCmsDbContext db) : ControllerBase
 
         input.Id = id;
         input.SchoolId = p.SchoolId;
+        PersonnelAccountHelper.ResolveEmail(input);
         db.Entry(p).CurrentValues.SetValues(input);
+        await PersonnelAccountHelper.SyncUserAsync(db, p, input.LoginPassword);
         await db.SaveChangesAsync();
         return Ok(p);
     }
@@ -663,6 +851,11 @@ public class PersonnelController(SchoolCmsDbContext db) : ControllerBase
         var p = await db.Personnel.FindAsync(id);
         if (p is null) return NotFound();
         if (SessionAuth.EnsureSchoolOwner(Request, p.SchoolId, out _) is { } authErr) return authErr;
+
+        var pEmail = PersonnelAccountHelper.ResolveEmail(p);
+        var linkedUsers = await db.Users.Where(u =>
+            u.SchoolId == p.SchoolId && u.Role == "School Personnel" && u.Email.ToLower() == pEmail).ToListAsync();
+        if (linkedUsers.Count > 0) db.Users.RemoveRange(linkedUsers);
 
         db.Personnel.Remove(p);
         await db.SaveChangesAsync();

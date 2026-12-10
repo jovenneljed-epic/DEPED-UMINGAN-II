@@ -25,6 +25,8 @@ import {
   getSchoolPersonnel,
   saveSchoolPersonnel,
   deleteSchoolPersonnel,
+  getSchoolStaffAccounts,
+  updateStaffPassword,
   getSchoolSections,
   saveSchoolSection,
   deleteSchoolSection,
@@ -318,8 +320,23 @@ function App() {
     ancillaryDesignation: '',
     department: 'Elementary',
     personnelType: 'Teaching',
-    remarks: ''
+    remarks: '',
+    loginPassword: ''
   });
+
+  // Designated Per-School & Personnel Login Modal State
+  const [schoolLoginTarget, setSchoolLoginTarget] = useState(null);
+  const [schoolLoginId, setSchoolLoginId] = useState('');
+  const [schoolLoginPassword, setSchoolLoginPassword] = useState('');
+  const [showSchoolLoginPassword, setShowSchoolLoginPassword] = useState(false);
+  const [schoolLoginLoading, setSchoolLoginLoading] = useState(false);
+  const [schoolLoginError, setSchoolLoginError] = useState('');
+
+  // Per-School Staff Credentials Manager State (strictly isolated to own school)
+  const [showStaffCredentialsModal, setShowStaffCredentialsModal] = useState(false);
+  const [staffAccountsList, setStaffAccountsList] = useState([]);
+  const [staffCredentialSearch, setStaffCredentialSearch] = useState('');
+  const [staffNewPasswords, setStaffNewPasswords] = useState({});
 
   useEffect(() => {
     fetchDistrictSchoolsFromDatabase();
@@ -336,6 +353,16 @@ function App() {
   useEffect(() => {
     const activeSchoolId = selectedSchool?.school_id || currentUser?.school_id || currentUser?.schoolId;
     if (activeSchoolId) {
+      setSchoolPersonnelList([]);
+      setSchoolSectionsList([]);
+      setSchoolTrendsList([]);
+      setSchoolMovementsList([]);
+      setSchoolLearnersList([]);
+      setSchoolInventoryList([]);
+      setSchoolMooeList([]);
+      setSchoolHealthList([]);
+      setSchoolFilesList([]);
+      setStaffAccountsList([]);
       fetchPerSchoolData(activeSchoolId);
     }
   }, [currentUser, selectedSchool]);
@@ -523,7 +550,76 @@ function App() {
     setShowMooeModal(false);
     setShowHealthModal(false);
     setShowFileModal(false);
+    setShowStaffCredentialsModal(false);
+    setStaffAccountsList([]);
     showToast('Signed out of portal.', 'success');
+  };
+
+  const openSchoolLoginModal = (school) => {
+    setSchoolLoginTarget(school);
+    setSchoolLoginId('');
+    setSchoolLoginPassword('');
+    setSchoolLoginError('');
+    setShowSchoolLoginPassword(false);
+  };
+
+  const handleSchoolScopedLogin = async (e) => {
+    e.preventDefault();
+    if (!schoolLoginTarget?.school_id) return;
+    setSchoolLoginLoading(true);
+    setSchoolLoginError('');
+    try {
+      const data = await apiLogin(schoolLoginId, schoolLoginPassword, schoolLoginTarget.school_id);
+      const normalizedUser = {
+        ...data,
+        school_id: data.school_id || data.schoolId || schoolLoginTarget.school_id,
+        schoolId: data.schoolId || data.school_id || schoolLoginTarget.school_id
+      };
+      setCurrentUser(normalizedUser);
+      setSelectedSchool(schoolLoginTarget);
+      setSchoolLoginTarget(null);
+      setSchoolLoginId('');
+      setSchoolLoginPassword('');
+      showToast(`Signed in as ${normalizedUser.name} (${schoolLoginTarget.name})`, 'success');
+      await fetchPerSchoolData(schoolLoginTarget.school_id);
+    } catch (err) {
+      setSchoolLoginError(err.message || 'Authentication failed for this school.');
+    } finally {
+      setSchoolLoginLoading(false);
+    }
+  };
+
+  const handleOpenStaffCredentials = async () => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    try {
+      const list = await getSchoolStaffAccounts(sid);
+      setStaffAccountsList(list || []);
+      setStaffCredentialSearch('');
+      setStaffNewPasswords({});
+      setShowStaffCredentialsModal(true);
+    } catch (err) {
+      showToast(err.message || 'Could not load staff credentials.', 'error');
+    }
+  };
+
+  const handleSaveStaffPassword = async (personnelId) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    const pwd = (staffNewPasswords[personnelId] || '').trim();
+    if (pwd.length < 4) {
+      showToast('Password must be at least 4 characters.', 'error');
+      return;
+    }
+    try {
+      const res = await updateStaffPassword(sid, personnelId, pwd);
+      showToast(res.message || 'Staff login password updated!', 'success');
+      setStaffNewPasswords((prev) => ({ ...prev, [personnelId]: '' }));
+      const refreshed = await getSchoolStaffAccounts(sid);
+      setStaffAccountsList(refreshed || []);
+    } catch (err) {
+      showToast(err.message || 'Failed to update password.', 'error');
+    }
   };
 
   const handleSavePersonnel = async (e) => {
@@ -628,7 +724,8 @@ function App() {
       ancillaryDesignation: p.ancillaryDesignation || '',
       department: p.department || 'Elementary',
       personnelType: p.personnelType || 'Teaching',
-      remarks: p.remarks || ''
+      remarks: p.remarks || '',
+      loginPassword: ''
     });
     setShowPersonnelModal(true);
   };
@@ -3006,9 +3103,17 @@ function App() {
                     {school.motto && <p className="text-[11px] italic text-slate-400">"{school.motto}"</p>}
                     <p className="text-xs text-amber-300 font-semibold">Principal: {school.principal}</p>
                   </div>
-                  <button onClick={() => setSelectedSchool(school)} className="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider hover:bg-blue-500 transition shadow-lg shadow-blue-600/20 transform active:scale-95">
-                    Visit School Page →
-                  </button>
+                  <div className="space-y-2">
+                    <button onClick={() => setSelectedSchool(school)} className="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider hover:bg-blue-500 transition shadow-lg shadow-blue-600/20 transform active:scale-95">
+                      Visit School Page →
+                    </button>
+                    <button
+                      onClick={() => openSchoolLoginModal(school)}
+                      className="w-full bg-slate-900 hover:bg-amber-400 text-amber-300 hover:text-slate-950 font-black py-2 rounded-xl text-[11px] uppercase tracking-wider border border-amber-400/30 transition"
+                    >
+                      🔑 {school.name.split(' ')[0]} Staff Login
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -3101,30 +3206,46 @@ function App() {
                   : 'bg-slate-900/95 border-amber-500/20 text-slate-300'
               }`}>
                 {canEditSchool(selectedSchool.school_id) ? (
-                  <div className="flex items-center gap-2 font-bold">
-                    <span>🔓</span>
-                    <span>Authorized School Editor Active ({selectedSchool.name} — ID: {selectedSchool.school_id}). You may record and update records for this school.</span>
-                  </div>
+                  <>
+                    <div className="flex items-center gap-2 font-bold">
+                      <span>🔓</span>
+                      <span>
+                        Authorized School Session: <strong className="text-white">{currentUser.name}</strong> ({currentUser.position || currentUser.role} • {selectedSchool.name}, ID: {selectedSchool.school_id})
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={handleOpenStaffCredentials}
+                        className="bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/40 font-black px-3 py-1 rounded-lg text-[11px] uppercase tracking-wider transition"
+                      >
+                        🔑 Staff Logins
+                      </button>
+                      <button
+                        onClick={handleLogout}
+                        className="bg-red-600/80 hover:bg-red-500 text-white font-bold px-3 py-1 rounded-lg text-[11px] uppercase tracking-wider transition"
+                      >
+                        Sign Out
+                      </button>
+                    </div>
+                  </>
                 ) : (
                   <>
                     <div className="flex items-center gap-2 font-semibold">
                       <span>🔒</span>
                       <span>
                         {!currentUser
-                          ? `Read-Only Public View — Only the authorized login for School ID ${selectedSchool.school_id} can record or edit learners, personnel, MOOE, assets, or files.`
+                          ? `Read-Only Public View — Only logged-in personnel of ${selectedSchool.name} (ID: ${selectedSchool.school_id}) can input, update, or delete records.`
                           : isSystemAdmin
-                            ? `Superintendent Read-Only Oversight — Only the logged-in school account (${selectedSchool.school_id}) can record or edit internal school data.`
-                            : `Read-Only View — You are logged in as School ID ${loggedInSchoolId} and can only edit or record in your own school.`}
+                            ? `Superintendent Read-Only Oversight — Only logged-in personnel of School ID ${selectedSchool.school_id} can record or edit internal school data.`
+                            : `Read-Only View — You are signed into School ID ${loggedInSchoolId} and cannot modify School ID ${selectedSchool.school_id}.`}
                       </span>
                     </div>
-                    {!currentUser && (
-                      <button
-                        onClick={() => { setSelectedSchool(null); setCurrentTab('admin'); }}
-                        className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 py-1 rounded-lg text-[11px] uppercase tracking-wider shadow transition"
-                      >
-                        🔑 School Login
-                      </button>
-                    )}
+                    <button
+                      onClick={() => openSchoolLoginModal(selectedSchool)}
+                      className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 py-1.5 rounded-lg text-[11px] uppercase tracking-wider shadow transition whitespace-nowrap"
+                    >
+                      🔑 {selectedSchool.school_id} Staff Login
+                    </button>
                   </>
                 )}
               </div>
@@ -3342,53 +3463,62 @@ function App() {
                     {/* Search & Add Action */}
                     <div className="flex flex-wrap items-center gap-2.5">
                       {canEditSchool(selectedSchool.school_id) && (
-                        <button
-                          onClick={() => {
-                            const sid = getAuthorizedSchoolId();
-                            if (!sid) return;
-                            setPersonnelForm({
-                              id: null,
-                              itemNumber: `OSEC-DECSB-TCH1-${selectedSchool.school_id}-2026`,
-                              employeeNumber: '',
-                              fullName: '',
-                              sex: 'F',
-                              civilStatus: 'Single',
-                              dateOfBirth: '1995-01-01',
-                              tin: '',
-                              gsisBpn: '',
-                              philHealthNumber: '',
-                              pagIbigNumber: '',
-                              residentialAddress: selectedSchool.address || 'Umingan, Pangasinan',
-                              contactNumber: '',
-                              emailDepEd: '',
-                              emailPersonal: '',
-                              plantillaPosition: 'Teacher I',
-                              salaryGrade: 11,
-                              stepIncrement: 1,
-                              monthlySalary: 30705,
-                              employmentStatus: 'Permanent',
-                              dateOfOriginalAppointment: new Date().toISOString().substring(0, 10),
-                              dateOfLastPromotion: '',
-                              firstDayOfService: new Date().toISOString().substring(0, 10),
-                              civilServiceEligibility: 'RA 1080 (LET)',
-                              highestEducationalAttainment: 'Bachelor of Elementary Education',
-                              courseDegree: 'BEEd',
-                              postGraduateDegree: '',
-                              majorSpecialization: 'General Education',
-                              teachingAssignmentGradeLevel: 'Grade 1',
-                              teachingAssignmentSection: 'Simeon',
-                              teachingSubjectSpecialization: '',
-                              ancillaryDesignation: '',
-                              department: 'Elementary',
-                              personnelType: 'Teaching',
-                              remarks: ''
-                            });
-                            setShowPersonnelModal(true);
-                          }}
-                          className="bg-blue-600 hover:bg-blue-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
-                        >
-                          ➕ Record Personnel
-                        </button>
+                        <>
+                          <button
+                            onClick={handleOpenStaffCredentials}
+                            className="bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/40 font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+                          >
+                            🔑 Staff Login Credentials
+                          </button>
+                          <button
+                            onClick={() => {
+                              const sid = getAuthorizedSchoolId();
+                              if (!sid) return;
+                              setPersonnelForm({
+                                id: null,
+                                itemNumber: `OSEC-DECSB-TCH1-${selectedSchool.school_id}-2026`,
+                                employeeNumber: '',
+                                fullName: '',
+                                sex: 'F',
+                                civilStatus: 'Single',
+                                dateOfBirth: '1995-01-01',
+                                tin: '',
+                                gsisBpn: '',
+                                philHealthNumber: '',
+                                pagIbigNumber: '',
+                                residentialAddress: selectedSchool.address || 'Umingan, Pangasinan',
+                                contactNumber: '',
+                                emailDepEd: '',
+                                emailPersonal: '',
+                                plantillaPosition: 'Teacher I',
+                                salaryGrade: 11,
+                                stepIncrement: 1,
+                                monthlySalary: 30705,
+                                employmentStatus: 'Permanent',
+                                dateOfOriginalAppointment: new Date().toISOString().substring(0, 10),
+                                dateOfLastPromotion: '',
+                                firstDayOfService: new Date().toISOString().substring(0, 10),
+                                civilServiceEligibility: 'RA 1080 (LET)',
+                                highestEducationalAttainment: 'Bachelor of Elementary Education',
+                                courseDegree: 'BEEd',
+                                postGraduateDegree: '',
+                                majorSpecialization: 'General Education',
+                                teachingAssignmentGradeLevel: 'Grade 1',
+                                teachingAssignmentSection: 'Simeon',
+                                teachingSubjectSpecialization: '',
+                                ancillaryDesignation: '',
+                                department: 'Elementary',
+                                personnelType: 'Teaching',
+                                remarks: '',
+                                loginPassword: ''
+                              });
+                              setShowPersonnelModal(true);
+                            }}
+                            className="bg-blue-600 hover:bg-blue-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+                          >
+                            ➕ Record Personnel
+                          </button>
+                        </>
                       )}
                       <div className="w-full md:w-60">
                         <input
@@ -3491,12 +3621,30 @@ function App() {
                                 ₱{Number(p.monthlySalary).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                               </td>
                               <td className="py-3 px-4 text-center">
-                                <button
-                                  onClick={() => setSelectedPersonnelDetail(p)}
-                                  className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-3 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
-                                >
-                                  View 201 File 📂
-                                </button>
+                                <div className="flex items-center justify-center gap-1.5">
+                                  <button
+                                    onClick={() => setSelectedPersonnelDetail(p)}
+                                    className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                                  >
+                                    View 201 📂
+                                  </button>
+                                  {canEditSchool(selectedSchool.school_id) && (
+                                    <>
+                                      <button
+                                        onClick={() => handleEditPersonnel(p)}
+                                        className="bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500 hover:text-slate-950 px-2 py-1 rounded-lg text-[11px] font-bold transition"
+                                      >
+                                        ✏️
+                                      </button>
+                                      <button
+                                        onClick={() => handleDeletePersonnel(p.id)}
+                                        className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                                      >
+                                        🗑️
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
                               </td>
                             </tr>
                           ))}
@@ -3933,14 +4081,18 @@ function App() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">DepEd Email</label>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">DepEd Email (Login ID)</label>
                     <input type="email" value={personnelForm.emailDepEd} onChange={(e) => setPersonnelForm({...personnelForm, emailDepEd: e.target.value})} placeholder="first.last@deped.gov.ph" className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Contact Number</label>
                     <input type="text" value={personnelForm.contactNumber} onChange={(e) => setPersonnelForm({...personnelForm, contactNumber: e.target.value})} placeholder="09123456789" className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-amber-300 uppercase mb-1">School Login Password (Optional)</label>
+                    <input type="text" value={personnelForm.loginPassword || ''} onChange={(e) => setPersonnelForm({...personnelForm, loginPassword: e.target.value})} placeholder={`Default: deped${selectedSchool?.school_id || loggedInSchoolId}`} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-amber-200 font-mono outline-none" />
                   </div>
                 </div>
 
@@ -5023,6 +5175,207 @@ function App() {
           </div>
         )}
 
+        {/* DESIGNATED PER-SCHOOL & PERSONNEL LOGIN MODAL */}
+        {schoolLoginTarget && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-fadeIn">
+            <div className="glass-panel w-full max-w-md rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-5 shadow-2xl">
+              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+                <div>
+                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                    School ID: {schoolLoginTarget.school_id} • Isolated Login
+                  </span>
+                  <h3 className="text-lg font-black text-white mt-1.5 leading-snug">
+                    {schoolLoginTarget.name}
+                  </h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Sign in with your school's personnel DepEd email or Employee No.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSchoolLoginTarget(null)}
+                  className="bg-slate-800 text-slate-400 hover:text-white px-2.5 py-1 rounded-lg text-xs font-bold transition"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="bg-blue-950/40 border border-blue-500/25 rounded-xl p-3 text-[11px] text-blue-200 leading-relaxed">
+                🔒 <strong>Strict School Isolation:</strong> Only staff/personnel registered under <strong>{schoolLoginTarget.name}</strong> ({schoolLoginTarget.school_id}) can sign in here to input, update, or delete records.
+              </div>
+
+              {schoolLoginError && (
+                <div className="bg-red-950/80 border-l-4 border-red-500 p-3 text-xs text-red-300 rounded-r font-medium">
+                  {schoolLoginError}
+                </div>
+              )}
+
+              <form onSubmit={handleSchoolScopedLogin} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">
+                    DepEd Email or Employee Number
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={schoolLoginId}
+                    onChange={(e) => setSchoolLoginId(e.target.value)}
+                    placeholder={`e.g. name@deped.gov.ph or Emp #`}
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-900 border border-slate-700 text-white focus:border-amber-400 outline-none transition"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">
+                    School Portal Password
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      type={showSchoolLoginPassword ? 'text' : 'password'}
+                      required
+                      value={schoolLoginPassword}
+                      onChange={(e) => setSchoolLoginPassword(e.target.value)}
+                      placeholder="Enter your staff password..."
+                      className="w-full px-3.5 py-2.5 pr-12 rounded-xl text-sm bg-slate-900 border border-slate-700 text-white focus:border-amber-400 outline-none transition"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSchoolLoginPassword(!showSchoolLoginPassword)}
+                      className="absolute right-3 text-xs font-bold text-amber-400 hover:text-amber-300"
+                    >
+                      {showSchoolLoginPassword ? 'HIDE' : 'SHOW'}
+                    </button>
+                  </div>
+                  <p className="text-[10px] text-slate-500 mt-1 font-mono">
+                    Assigned school staff use their own credential (`deped{schoolLoginTarget.school_id}` default unless changed).
+                  </p>
+                </div>
+
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setSchoolLoginTarget(null)}
+                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-700 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={schoolLoginLoading}
+                    className="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-400/20 transition"
+                  >
+                    {schoolLoginLoading ? 'Verifying School Credential...' : `Sign In to ${schoolLoginTarget.school_id} 🔓`}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* ISOLATED PER-SCHOOL STAFF LOGIN CREDENTIALS MODAL */}
+        {showStaffCredentialsModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-fadeIn">
+            <div className="glass-panel w-full max-w-4xl rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-5 max-h-[90vh] flex flex-col shadow-2xl">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                  <span className="bg-emerald-400/10 text-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-400/20 uppercase tracking-widest">
+                    School ID: {selectedSchool?.school_id || loggedInSchoolId} • Exclusive Staff Logins
+                  </span>
+                  <h3 className="text-lg font-black text-white mt-1">
+                    Personnel Login Credentials ({staffAccountsList.length} Staff)
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    Each personnel listed below can sign into this school only using their DepEd Email or Employee No. to input, update, or delete records.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowStaffCredentialsModal(false)}
+                  className="bg-slate-800 text-slate-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold self-start transition"
+                >
+                  ✕ Close
+                </button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+                <input
+                  type="text"
+                  value={staffCredentialSearch}
+                  onChange={(e) => setStaffCredentialSearch(e.target.value)}
+                  placeholder="Search staff name, email, or Employee No..."
+                  className="w-full sm:w-80 px-3.5 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                />
+                <span className="text-[11px] font-mono text-amber-300 bg-amber-400/10 px-3 py-1.5 rounded-lg border border-amber-400/20">
+                  Default Password (if unchanged): <strong>deped{selectedSchool?.school_id || loggedInSchoolId}</strong>
+                </span>
+              </div>
+
+              <div className="overflow-y-auto flex-1 rounded-xl border border-slate-800">
+                <table className="w-full text-left text-xs text-slate-300">
+                  <thead className="bg-slate-950 text-[10px] font-black uppercase text-amber-300 border-b border-slate-800 sticky top-0">
+                    <tr>
+                      <th className="py-3 px-3">Personnel & Position</th>
+                      <th className="py-3 px-3">Employee No.</th>
+                      <th className="py-3 px-3">School Login Email</th>
+                      <th className="py-3 px-3">Password Status</th>
+                      <th className="py-3 px-3 text-right">Update Password</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                    {staffAccountsList
+                      .filter((s) => {
+                        const q = staffCredentialSearch.trim().toLowerCase();
+                        return (
+                          !q ||
+                          (s.fullName && s.fullName.toLowerCase().includes(q)) ||
+                          (s.loginEmail && s.loginEmail.toLowerCase().includes(q)) ||
+                          (s.employeeNumber && s.employeeNumber.toLowerCase().includes(q))
+                        );
+                      })
+                      .map((s) => (
+                        <tr key={s.personnelId} className="hover:bg-slate-900/60 transition">
+                          <td className="py-2.5 px-3">
+                            <div className="font-bold text-white">{s.fullName}</div>
+                            <div className="text-[10px] text-amber-300">{s.position} • {s.department}</div>
+                          </td>
+                          <td className="py-2.5 px-3 font-mono font-bold text-slate-200">{s.employeeNumber || 'N/A'}</td>
+                          <td className="py-2.5 px-3 font-mono text-blue-300 text-[11px]">{s.loginEmail}</td>
+                          <td className="py-2.5 px-3">
+                            {s.hasCustomPassword ? (
+                              <span className="bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded text-[10px] font-bold">
+                                Custom Set
+                              </span>
+                            ) : (
+                              <span className="bg-slate-800 text-amber-300 border border-slate-700 px-2 py-0.5 rounded text-[10px] font-mono">
+                                {s.defaultPassword}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <input
+                                type="text"
+                                value={staffNewPasswords[s.personnelId] || ''}
+                                onChange={(e) => setStaffNewPasswords((prev) => ({ ...prev, [s.personnelId]: e.target.value }))}
+                                placeholder="New password..."
+                                className="w-28 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-[11px] font-mono outline-none focus:border-amber-400"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleSaveStaffPassword(s.personnelId)}
+                                className="bg-blue-600 hover:bg-blue-500 text-white font-bold px-2.5 py-1 rounded-lg text-[10px] uppercase transition"
+                              >
+                                Save
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* 7. PHOTO HD LIGHTBOX PREVIEW MODAL */}
         {selectedPhotoPreview && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-fadeIn">
@@ -5865,51 +6218,60 @@ function App() {
                                 <h4 className="text-sm font-black text-amber-400 uppercase">👥 School Plantilla & Personnel Management (PSIPOP)</h4>
                                 <p className="text-xs text-slate-400">Total {schoolPersonnelList.length} personnel enrolled under official NBC 601 salary standards.</p>
                               </div>
-                              <button
-                                onClick={() => {
-                                  setPersonnelForm({
-                                    id: null,
-                                    itemNumber: '',
-                                    employeeNumber: '',
-                                    fullName: '',
-                                    sex: 'F',
-                                    civilStatus: 'Single',
-                                    dateOfBirth: '',
-                                    tin: '',
-                                    gsisBpn: '',
-                                    philHealthNumber: '',
-                                    pagIbigNumber: '',
-                                    residentialAddress: '',
-                                    contactNumber: '',
-                                    emailDepEd: '',
-                                    emailPersonal: '',
-                                    plantillaPosition: 'Teacher I',
-                                    salaryGrade: 11,
-                                    stepIncrement: 1,
-                                    monthlySalary: 30024,
-                                    employmentStatus: 'Permanent',
-                                    dateOfOriginalAppointment: '',
-                                    dateOfLastPromotion: '',
-                                    firstDayOfService: '',
-                                    civilServiceEligibility: 'RA 1080 (Teacher)',
-                                    highestEducationalAttainment: 'Bachelor of Elementary Education',
-                                    courseDegree: 'BEEd - Generalist',
-                                    postGraduateDegree: '',
-                                    majorSpecialization: 'General Education',
-                                    teachingAssignmentGradeLevel: '',
-                                    teachingAssignmentSection: '',
-                                    teachingSubjectSpecialization: '',
-                                    ancillaryDesignation: '',
-                                    department: 'Elementary',
-                                    personnelType: 'Teaching',
-                                    remarks: ''
-                                  });
-                                  setShowPersonnelModal(true);
-                                }}
-                                className="bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs uppercase shadow hover:bg-amber-300 transition"
-                              >
-                                + Add Personnel to Plantilla 🚀
-                              </button>
+                              <div className="flex flex-wrap gap-2">
+                                <button
+                                  onClick={handleOpenStaffCredentials}
+                                  className="bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/40 font-black px-4 py-2 rounded-xl text-xs uppercase shadow transition"
+                                >
+                                  🔑 Staff Login Credentials
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setPersonnelForm({
+                                      id: null,
+                                      itemNumber: '',
+                                      employeeNumber: '',
+                                      fullName: '',
+                                      sex: 'F',
+                                      civilStatus: 'Single',
+                                      dateOfBirth: '',
+                                      tin: '',
+                                      gsisBpn: '',
+                                      philHealthNumber: '',
+                                      pagIbigNumber: '',
+                                      residentialAddress: '',
+                                      contactNumber: '',
+                                      emailDepEd: '',
+                                      emailPersonal: '',
+                                      plantillaPosition: 'Teacher I',
+                                      salaryGrade: 11,
+                                      stepIncrement: 1,
+                                      monthlySalary: 30024,
+                                      employmentStatus: 'Permanent',
+                                      dateOfOriginalAppointment: '',
+                                      dateOfLastPromotion: '',
+                                      firstDayOfService: '',
+                                      civilServiceEligibility: 'RA 1080 (Teacher)',
+                                      highestEducationalAttainment: 'Bachelor of Elementary Education',
+                                      courseDegree: 'BEEd - Generalist',
+                                      postGraduateDegree: '',
+                                      majorSpecialization: 'General Education',
+                                      teachingAssignmentGradeLevel: '',
+                                      teachingAssignmentSection: '',
+                                      teachingSubjectSpecialization: '',
+                                      ancillaryDesignation: '',
+                                      department: 'Elementary',
+                                      personnelType: 'Teaching',
+                                      remarks: '',
+                                      loginPassword: ''
+                                    });
+                                    setShowPersonnelModal(true);
+                                  }}
+                                  className="bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs uppercase shadow hover:bg-amber-300 transition"
+                                >
+                                  + Add Personnel to Plantilla 🚀
+                                </button>
+                              </div>
                             </div>
 
                             <div className="flex flex-col md:flex-row justify-between gap-3">
