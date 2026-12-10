@@ -2210,7 +2210,16 @@ export const getSchoolLeaveBalances = async (schoolId) =>
     apiCall: async () => (await client.get(`/schools/${schoolId}/leave-balances`)).data.map(normalizeLeaveBalance),
     supabaseCall: async () => (await sbGetLeaveBalances(schoolId)).map(normalizeLeaveBalance),
     offlineCall: () => {
-      const store = getStore('leaveBalances', seededLeaveBalances || []);
+      let store = getStore('leaveBalances', seededLeaveBalances || []);
+      const hasLegacyNonPlantilla = store.some((b) =>
+        ['AVIGUETERO, RONNEL MISLANG', 'AVIGUETERO, JOVELYN DAPLINAN', 'AGAS, GLIMAR LABISTE'].includes(
+          String(b.employeeKey || '').toUpperCase()
+        )
+      );
+      if (hasLegacyNonPlantilla && store.length <= 10) {
+        store = seededLeaveBalances || [];
+        setStore('leaveBalances', store);
+      }
       return store.filter((b) => getRecordSchoolId(b) === String(schoolId)).map(normalizeLeaveBalance);
     }
   });
@@ -2318,7 +2327,16 @@ export const getSchoolLeaveApplications = async (schoolId) =>
     apiCall: async () => (await client.get(`/schools/${schoolId}/leave-applications`)).data.map(normalizeLeaveApplication),
     supabaseCall: async () => (await sbGetLeaveApplications(schoolId)).map(normalizeLeaveApplication),
     offlineCall: () => {
-      const store = getStore('leaveApplications', seededLeaveApplications || []);
+      let store = getStore('leaveApplications', seededLeaveApplications || []);
+      const hasLegacyNonPlantilla = store.some((a) =>
+        ['AVIGUETERO, RONNEL MISLANG', 'AVIGUETERO, JOVELYN DAPLINAN', 'AGAS, GLIMAR LABISTE'].includes(
+          String(a.employeeKey || '').toUpperCase()
+        )
+      );
+      if (hasLegacyNonPlantilla && store.length <= 15) {
+        store = seededLeaveApplications || [];
+        setStore('leaveApplications', store);
+      }
       return store
         .filter((a) => getRecordSchoolId(a) === String(schoolId))
         .sort((a, b) => String(b.dateOfFiling || '').localeCompare(String(a.dateOfFiling || '')) || Number(b.id) - Number(a.id))

@@ -136,31 +136,42 @@ export default function LeaveManagementSection({
 
   const storageStatus = getLeaveStorageStatus();
 
-  // Build unified employee directory combining Plantilla + Leave Balances + Leave Applications
+  // Build unified employee directory strictly anchored to school Plantilla (Teaching & Non-Teaching Staff)
+  const hasMasterPlantilla = (personnelList || []).length > 0;
+
   const employeeRoster = useMemo(() => {
     const map = new Map();
+    const byPersonnelId = new Map();
 
     const ensureEntry = (keyName, seed = {}) => {
       const norm = normalizeEmpKey(keyName);
       if (!norm) return null;
       if (!map.has(norm)) {
-        map.set(norm, {
+        const entry = {
           normKey: norm,
           employeeKey: String(keyName).trim().toUpperCase(),
           displayName: String(keyName).trim(),
           position: seed.position || '',
           personnelGroup: seed.personnelGroup || classifyPersonnelLeaveGroup(seed.position || ''),
+          employmentStatus: seed.employmentStatus || '',
           monthlySalary: seed.monthlySalary || 0,
           personnelId: seed.personnelId || null,
           employeeNumber: seed.employeeNumber || '',
+          isPlantillaMember: Boolean(seed.isPlantillaMember),
           balanceRecord: null,
           applications: []
-        });
+        };
+        map.set(norm, entry);
+        if (entry.personnelId) byPersonnelId.set(String(entry.personnelId), entry);
       } else {
         const cur = map.get(norm);
         if (!cur.position && seed.position) cur.position = seed.position;
+        if (!cur.employmentStatus && seed.employmentStatus) cur.employmentStatus = seed.employmentStatus;
         if (!cur.monthlySalary && seed.monthlySalary) cur.monthlySalary = seed.monthlySalary;
-        if (!cur.personnelId && seed.personnelId) cur.personnelId = seed.personnelId;
+        if (!cur.personnelId && seed.personnelId) {
+          cur.personnelId = seed.personnelId;
+          byPersonnelId.set(String(seed.personnelId), cur);
+        }
         if (!cur.employeeNumber && seed.employeeNumber) cur.employeeNumber = seed.employeeNumber;
       }
       return map.get(norm);
@@ -168,37 +179,54 @@ export default function LeaveManagementSection({
 
     for (const p of personnelList || []) {
       const pos = p.plantillaPosition || p.position || '';
+      const canonicalGroup =
+        p.personnelType === 'Teaching' || p.personnelType === 'Non-Teaching'
+          ? p.personnelType
+          : classifyPersonnelLeaveGroup(pos);
       ensureEntry(p.fullName, {
         position: pos,
-        personnelGroup: classifyPersonnelLeaveGroup(pos),
+        personnelGroup: canonicalGroup,
+        employmentStatus: p.employmentStatus || '',
         monthlySalary: resolveMonthlySalary(p) || 0,
         personnelId: p.id,
-        employeeNumber: p.employeeNumber || ''
+        employeeNumber: p.employeeNumber || '',
+        isPlantillaMember: true
       });
     }
 
     for (const b of leaveBalancesList || []) {
-      const item = ensureEntry(b.employeeKey || b.employeeName, {
-        position: b.position,
-        personnelGroup: b.personnelGroup,
-        monthlySalary: b.monthlySalary,
-        personnelId: b.personnelId
-      });
+      const normB = normalizeEmpKey(b.employeeKey || b.employeeName);
+      const matched = (b.personnelId && byPersonnelId.get(String(b.personnelId))) || map.get(normB);
+      if (hasMasterPlantilla && !matched) continue;
+      const item =
+        matched ||
+        ensureEntry(b.employeeKey || b.employeeName, {
+          position: b.position,
+          personnelGroup: b.personnelGroup,
+          monthlySalary: b.monthlySalary,
+          personnelId: b.personnelId
+        });
       if (item) {
         item.balanceRecord = b;
-        if (b.personnelGroup) item.personnelGroup = b.personnelGroup;
-        if (b.employeeKey) item.employeeKey = b.employeeKey;
+        // Trust Plantilla personnelType over any stale balance record group to avoid count contradictions
+        if (!item.isPlantillaMember && b.personnelGroup) item.personnelGroup = b.personnelGroup;
+        if (b.employeeKey && !item.isPlantillaMember) item.employeeKey = b.employeeKey;
       }
     }
 
     for (const a of leaveApplicationsList || []) {
       const fallbackName = `${a.lastName || ''}, ${a.firstName || ''}${a.middleName ? ' ' + a.middleName : ''}`.trim();
-      const item = ensureEntry(a.employeeKey || fallbackName, {
-        position: a.position,
-        personnelGroup: a.personnelGroup,
-        monthlySalary: a.salary,
-        personnelId: a.personnelId
-      });
+      const normA = normalizeEmpKey(a.employeeKey || fallbackName);
+      const matched = (a.personnelId && byPersonnelId.get(String(a.personnelId))) || map.get(normA);
+      if (hasMasterPlantilla && !matched) continue;
+      const item =
+        matched ||
+        ensureEntry(a.employeeKey || fallbackName, {
+          position: a.position,
+          personnelGroup: a.personnelGroup,
+          monthlySalary: a.salary,
+          personnelId: a.personnelId
+        });
       if (item) item.applications.push(a);
     }
 
@@ -219,14 +247,27 @@ export default function LeaveManagementSection({
       list.push(entry);
     }
 
-    // Prioritize employees with leave history/ledgers first, then alphabetical
+    // Prioritize employees with leave filings first, then alphabetical
     return list.sort((a, b) => {
-      const aHas = a.applications.length > 0 || Boolean(a.balanceRecord);
-      const bHas = b.applications.length > 0 || Boolean(b.balanceRecord);
+      const aHas = a.applications.length > 0;
+      const bHas = b.applications.length > 0;
       if (aHas !== bHas) return aHas ? -1 : 1;
       return a.displayName.localeCompare(b.displayName);
     });
-  }, [personnelList, leaveBalancesList, leaveApplicationsList]);
+  }, [personnelList, leaveBalancesList, leaveApplicationsList, hasMasterPlantilla]);
+
+  // Unified list of leave applications belonging strictly to the canonical employee roster
+  const syncedLeaveApplications = useMemo(() => {
+    const out = [];
+    employeeRoster.forEach((emp) => {
+      emp.applications.forEach((a) => out.push(a));
+    });
+    return out.sort(
+      (a, b) =>
+        String(b.dateOfFiling || '').localeCompare(String(a.dateOfFiling || '')) ||
+        Number(b.id || 0) - Number(a.id || 0)
+    );
+  }, [employeeRoster]);
 
   const filteredRoster = useMemo(() => {
     const q = rosterSearch.trim().toLowerCase();
@@ -266,17 +307,17 @@ export default function LeaveManagementSection({
   // History list filtered by scope, year, type, status
   const availableYears = useMemo(() => {
     const set = new Set();
-    for (const a of leaveApplicationsList || []) {
+    for (const a of syncedLeaveApplications || []) {
       const m = String(a.dateOfFiling || a.inclusiveDates || '').match(/20\d{2}/);
       if (m) set.add(m[0]);
     }
     return Array.from(set).sort((a, b) => b.localeCompare(a));
-  }, [leaveApplicationsList]);
+  }, [syncedLeaveApplications]);
 
   const visibleHistory = useMemo(() => {
     const base =
       historyScope === 'all'
-        ? leaveApplicationsList || []
+        ? syncedLeaveApplications || []
         : activeEmployee?.applications || [];
     return base
       .filter((a) => {
@@ -297,7 +338,7 @@ export default function LeaveManagementSection({
         (a, b) =>
           String(b.dateOfFiling || '').localeCompare(String(a.dateOfFiling || '')) || Number(b.id || 0) - Number(a.id || 0)
       );
-  }, [historyScope, leaveApplicationsList, activeEmployee, historyYearFilter, historyTypeFilter, historyStatusFilter]);
+  }, [historyScope, syncedLeaveApplications, activeEmployee, historyYearFilter, historyTypeFilter, historyStatusFilter]);
 
   // Compute live Section 7.A certification preview for appForm
   const draftOwnerEntry = useMemo(() => {
@@ -854,7 +895,7 @@ export default function LeaveManagementSection({
             <span>
               On-Leave Monitoring System (
               {
-                (leaveApplicationsList || []).filter((a) => {
+                (syncedLeaveApplications || []).filter((a) => {
                   const st = getLeaveMonitorStatus(a, new Date().toISOString().slice(0, 10));
                   return !st.isCancelledOrDisapproved && (st.isOnDate || st.isUpcoming);
                 }).length
@@ -872,7 +913,7 @@ export default function LeaveManagementSection({
             }`}
           >
             <span>📊</span>
-            <span>Leave Credits Monitor &amp; History ({leaveApplicationsList.length})</span>
+            <span>Leave Credits Monitor &amp; History ({syncedLeaveApplications.length})</span>
           </button>
         </div>
         <span className="text-[11px] text-slate-400 px-2">
@@ -1022,7 +1063,7 @@ export default function LeaveManagementSection({
           canEdit={canEdit}
           employeeRoster={employeeRoster}
           personnelList={personnelList}
-          leaveApplicationsList={leaveApplicationsList}
+          leaveApplicationsList={syncedLeaveApplications}
           onPrintForm={(app) => setPrintableApp(app)}
           onQuickDecision={handleQuickDecision}
           onInspectEmployee={(empKey) => {

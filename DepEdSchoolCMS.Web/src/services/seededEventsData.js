@@ -32,7 +32,7 @@ export const seededDistrictEvents = [
       },
       {
         schoolId: '502792',
-        name: 'AVIGUETERO, RONNEL MISLANG',
+        name: 'MUPAS, RONALD SAMBO',
         role: 'Non-Teaching Staff',
         acknowledgedAt: '2026-12-10T10:05:00Z'
       }

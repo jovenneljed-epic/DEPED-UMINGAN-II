@@ -334,23 +334,31 @@ public static class SeedData
         // 4. Synchronize Official 30 Schools of UMINGAN DISTRICT II & Remove Dummy Schools
         RealSchoolsSeed.EnsureRealSchoolsSynced(db);
 
-        // 4B. Enrich Don Montano CIS (502792) detailed profile if placeholder
+        // 4B. Enrich Don Montano CIS (502792) detailed profile & sync exact Plantilla counts (27 Teaching / 16 Non-Teaching)
         var donMontano = db.DistrictSchools.FirstOrDefault(s => s.SchoolId == "502792");
-        if (donMontano is not null && string.IsNullOrWhiteSpace(donMontano.Motto))
+        if (donMontano is not null)
         {
-            donMontano.Motto = "Excellence in Service, Integrity in Character";
-            donMontano.Bio = "Leading the charge in digital transformation, curriculum innovation, learner equity, and child-friendly educational environments across UMINGAN DISTRICT II.";
-            donMontano.Contact = "09171148527";
-            donMontano.Address = "Don Montano, Umingan, Pangasinan";
-            donMontano.GradeLevels = "Kindergarten to Grade 9, ALS";
-            donMontano.TotalEnrollment = 582;
-            donMontano.TeachingCount = 25;
-            donMontano.NonTeachingCount = 8;
-            donMontano.OtherPersonnelCount = 10;
-            donMontano.ClassroomsCount = 18;
-            donMontano.Facilities = "E-Classroom (DCP), Science Lab, Covered Gym, Reading Center, Gulayan sa Paaralan";
-            donMontano.Programs = "ALS (Elementary & JHS), Catch-up Fridays, Early Language Literacy, Reading Remediation";
-            donMontano.SpecialCurricular = "Special Program in Journalism (SPJ), Science Class, Scouting";
+            var tCount = db.Personnel.Count(p => p.SchoolId == "502792" && p.PersonnelType == "Teaching");
+            var ntCount = db.Personnel.Count(p => p.SchoolId == "502792" && p.PersonnelType != "Teaching");
+            if (tCount + ntCount > 0)
+            {
+                donMontano.TeachingCount = tCount;
+                donMontano.NonTeachingCount = ntCount;
+                donMontano.OtherPersonnelCount = 0;
+            }
+            if (string.IsNullOrWhiteSpace(donMontano.Motto))
+            {
+                donMontano.Motto = "Excellence in Service, Integrity in Character";
+                donMontano.Bio = "Leading the charge in digital transformation, curriculum innovation, learner equity, and child-friendly educational environments across UMINGAN DISTRICT II.";
+                donMontano.Contact = "09171148527";
+                donMontano.Address = "Don Montano, Umingan, Pangasinan";
+                donMontano.GradeLevels = "Kindergarten to Grade 9, ALS";
+                donMontano.TotalEnrollment = 582;
+                donMontano.ClassroomsCount = 18;
+                donMontano.Facilities = "E-Classroom (DCP), Science Lab, Covered Gym, Reading Center, Gulayan sa Paaralan";
+                donMontano.Programs = "ALS (Elementary & JHS), Catch-up Fridays, Early Language Literacy, Reading Remediation";
+                donMontano.SpecialCurricular = "Special Program in Journalism (SPJ), Science Class, Scouting";
+            }
             db.SaveChanges();
         }
 
@@ -1306,7 +1314,7 @@ public static class SeedData
                     PostedBy = "Dr. Ruby Almonte Balignasay, PSDS",
                     PostedRole = "Public Schools District Supervisor",
                     IsPinned = true,
-                    AcknowledgementsJson = "[{\"schoolId\":\"502792\",\"name\":\"Dr. Armando Villa De Guzman\",\"role\":\"School Head\",\"acknowledgedAt\":\"2026-12-10T09:15:00Z\"},{\"schoolId\":\"502792\",\"name\":\"AVIGUETERO, RONNEL MISLANG\",\"role\":\"Non-Teaching Staff\",\"acknowledgedAt\":\"2026-12-10T10:05:00Z\"}]"
+                    AcknowledgementsJson = "[{\"schoolId\":\"502792\",\"name\":\"Dr. Armando Villa De Guzman\",\"role\":\"School Head\",\"acknowledgedAt\":\"2026-12-10T09:15:00Z\"},{\"schoolId\":\"502792\",\"name\":\"MUPAS, RONALD SAMBO\",\"role\":\"Non-Teaching Staff\",\"acknowledgedAt\":\"2026-12-10T10:05:00Z\"}]"
                 },
                 new DistrictProgramEvent
                 {

@@ -5009,7 +5009,14 @@ function App() {
                   </div>
                   <div className="glass-card p-3 rounded-xl">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Personnel</span>
-                    <span className="text-xs font-black text-white">{selectedSchool.teaching_count || 0} Teaching / {selectedSchool.non_teaching_count || 0} Non-Teaching</span>
+                    <span className="text-xs font-black text-white">
+                      {schoolPersonnelList.length > 0
+                        ? schoolPersonnelList.filter(p => p.personnelType === 'Teaching').length
+                        : (selectedSchool.teaching_count || 0)} Teaching /{' '}
+                      {schoolPersonnelList.length > 0
+                        ? schoolPersonnelList.filter(p => p.personnelType !== 'Teaching').length
+                        : (selectedSchool.non_teaching_count || 0)} Non-Teaching
+                    </span>
                   </div>
                   <div className="glass-card p-3 rounded-xl">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Classrooms</span>

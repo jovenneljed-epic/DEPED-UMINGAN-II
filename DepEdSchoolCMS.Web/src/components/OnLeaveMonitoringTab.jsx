@@ -118,8 +118,8 @@ export default function OnLeaveMonitoringTab({
             String(e.displayName || '').toUpperCase().includes(String(app.lastName || '___').toUpperCase())
           );
 
-        const group = app.personnelGroup || rosterMatch?.personnelGroup || 'Non-Teaching';
-        const position = app.position || rosterMatch?.position || 'School Personnel';
+        const group = rosterMatch?.personnelGroup || app.personnelGroup || 'Non-Teaching';
+        const position = rosterMatch?.position || app.position || 'School Personnel';
         const mon = getLeaveMonitorStatus(app, monitorDate);
         const meta = getLeaveTypeMeta(app.leaveType);
 
