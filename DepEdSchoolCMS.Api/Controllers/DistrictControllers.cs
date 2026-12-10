@@ -579,6 +579,106 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
         return Ok(rec);
     }
 
+    [HttpGet("{schoolId}/leave-balances")]
+    public async Task<ActionResult<IEnumerable<SchoolLeaveBalance>>> GetLeaveBalances(string schoolId)
+    {
+        return await db.LeaveBalances
+            .Where(b => b.SchoolId == schoolId)
+            .OrderBy(b => b.EmployeeName)
+            .ToListAsync();
+    }
+
+    [HttpPost("{schoolId}/leave-balances")]
+    public async Task<IActionResult> UpsertLeaveBalance(string schoolId, [FromBody] SchoolLeaveBalance input)
+    {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
+        var empKey = (input.EmployeeKey ?? input.EmployeeName ?? "").Trim().ToUpperInvariant();
+        if (string.IsNullOrWhiteSpace(empKey)) return BadRequest(new { message = "Employee Name / Key is required." });
+
+        var existing = input.Id > 0
+            ? await db.LeaveBalances.FirstOrDefaultAsync(b => b.Id == input.Id && b.SchoolId == schoolId)
+            : await db.LeaveBalances.FirstOrDefaultAsync(b => b.SchoolId == schoolId && b.EmployeeKey.ToUpper() == empKey);
+
+        if (existing is not null)
+        {
+            input.Id = existing.Id;
+            input.SchoolId = schoolId;
+            input.EmployeeKey = empKey;
+            if (string.IsNullOrWhiteSpace(input.EmployeeName)) input.EmployeeName = empKey;
+            input.UpdatedAt = DateTime.UtcNow;
+            db.Entry(existing).CurrentValues.SetValues(input);
+            await db.SaveChangesAsync();
+            return Ok(existing);
+        }
+
+        input.Id = 0;
+        input.SchoolId = schoolId;
+        input.EmployeeKey = empKey;
+        if (string.IsNullOrWhiteSpace(input.EmployeeName)) input.EmployeeName = empKey;
+        input.UpdatedAt = DateTime.UtcNow;
+        db.LeaveBalances.Add(input);
+        await db.SaveChangesAsync();
+        return Ok(input);
+    }
+
+    [HttpPost("{schoolId}/leave-balances/accrue-monthly")]
+    public async Task<IActionResult> AccrueMonthlyCredits(string schoolId, [FromQuery] string? month)
+    {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
+        var targetMonth = string.IsNullOrWhiteSpace(month) ? DateTime.UtcNow.ToString("yyyy-MM") : month.Trim();
+        var todayStr = DateTime.UtcNow.ToString("yyyy-MM-dd");
+
+        var balances = await db.LeaveBalances
+            .Where(b => b.SchoolId == schoolId && b.PersonnelGroup == "Non-Teaching")
+            .ToListAsync();
+
+        int updated = 0;
+        foreach (var bal in balances)
+        {
+            if (string.Equals(bal.LastAccrualMonth, targetMonth, StringComparison.OrdinalIgnoreCase)) continue;
+            bal.VlEarned += 1.25m;
+            bal.SlEarned += 1.25m;
+            bal.LastAccrualMonth = targetMonth;
+            bal.AsOfDate = todayStr;
+            bal.UpdatedAt = DateTime.UtcNow;
+            updated++;
+        }
+        if (updated > 0) await db.SaveChangesAsync();
+        return Ok(new { accruedCount = updated, targetMonth, balances = await db.LeaveBalances.Where(b => b.SchoolId == schoolId).OrderBy(b => b.EmployeeName).ToListAsync() });
+    }
+
+    [HttpGet("{schoolId}/leave-applications")]
+    public async Task<ActionResult<IEnumerable<SchoolLeaveApplication>>> GetLeaveApplications(string schoolId)
+    {
+        return await db.LeaveApplications
+            .Where(a => a.SchoolId == schoolId)
+            .OrderByDescending(a => a.DateOfFiling)
+            .ThenByDescending(a => a.Id)
+            .ToListAsync();
+    }
+
+    [HttpPost("{schoolId}/leave-applications")]
+    public async Task<IActionResult> AddLeaveApplication(string schoolId, [FromBody] SchoolLeaveApplication input)
+    {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
+        input.Id = 0;
+        input.SchoolId = schoolId;
+        if (string.IsNullOrWhiteSpace(input.EmployeeKey))
+        {
+            var mi = string.IsNullOrWhiteSpace(input.MiddleName) ? "" : $" {input.MiddleName.Trim()}";
+            input.EmployeeKey = $"{input.LastName.Trim()}, {input.FirstName.Trim()}{mi}".Trim().ToUpperInvariant();
+        }
+        else
+        {
+            input.EmployeeKey = input.EmployeeKey.Trim().ToUpperInvariant();
+        }
+        input.CreatedAt = DateTime.UtcNow;
+        input.UpdatedAt = DateTime.UtcNow;
+        db.LeaveApplications.Add(input);
+        await db.SaveChangesAsync();
+        return Ok(input);
+    }
+
     [HttpPost("{schoolId}/files")]
     public async Task<IActionResult> AddFile(string schoolId, [FromBody] SchoolFileItem f)
     {
@@ -1031,6 +1131,65 @@ public class ServiceRecordsController(SchoolCmsDbContext db) : ControllerBase
         if (parent is not null) parent.UpdatedAt = DateTime.UtcNow;
 
         db.ServiceRecordEntries.Remove(entry);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+}
+
+[ApiController]
+[Route("api/leave-applications")]
+public class LeaveApplicationsController(SchoolCmsDbContext db) : ControllerBase
+{
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] SchoolLeaveApplication input)
+    {
+        var rec = await db.LeaveApplications.FindAsync(id);
+        if (rec is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, rec.SchoolId, out _) is { } authErr) return authErr;
+
+        input.Id = id;
+        input.SchoolId = rec.SchoolId;
+        input.CreatedAt = rec.CreatedAt;
+        input.UpdatedAt = DateTime.UtcNow;
+        if (string.IsNullOrWhiteSpace(input.EmployeeKey))
+        {
+            var mi = string.IsNullOrWhiteSpace(input.MiddleName) ? "" : $" {input.MiddleName.Trim()}";
+            input.EmployeeKey = $"{input.LastName.Trim()}, {input.FirstName.Trim()}{mi}".Trim().ToUpperInvariant();
+        }
+        else
+        {
+            input.EmployeeKey = input.EmployeeKey.Trim().ToUpperInvariant();
+        }
+        db.Entry(rec).CurrentValues.SetValues(input);
+        await db.SaveChangesAsync();
+        return Ok(rec);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var rec = await db.LeaveApplications.FindAsync(id);
+        if (rec is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, rec.SchoolId, out _) is { } authErr) return authErr;
+
+        db.LeaveApplications.Remove(rec);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+}
+
+[ApiController]
+[Route("api/leave-balances")]
+public class LeaveBalancesController(SchoolCmsDbContext db) : ControllerBase
+{
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var rec = await db.LeaveBalances.FindAsync(id);
+        if (rec is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, rec.SchoolId, out _) is { } authErr) return authErr;
+
+        db.LeaveBalances.Remove(rec);
         await db.SaveChangesAsync();
         return NoContent();
     }

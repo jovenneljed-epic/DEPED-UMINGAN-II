@@ -1,6 +1,16 @@
 import axios from 'axios';
 import seededData from './seededData.json';
+import { seededLeaveBalances, seededLeaveApplications } from './seededLeaveData';
 import {
+  LEAVE_SQL_MIGRATION,
+  isLeaveUsingCloudBridge,
+  sbGetLeaveBalances,
+  sbSaveLeaveBalance,
+  sbDeleteLeaveBalance,
+  sbAccrueMonthlyLeaveCredits,
+  sbGetLeaveApplications,
+  sbSaveLeaveApplication,
+  sbDeleteLeaveApplication,
   SupabaseFallbackError,
   probeSupabaseStatus,
   ensureSupabaseSeeded,
@@ -1791,8 +1801,8 @@ function normalizeSchoolFile(f) {
   };
 }
 
-export const getSchoolFiles = async (schoolId, params = {}) =>
-  withBackendFallback({
+export const getSchoolFiles = async (schoolId, params = {}) => {
+  const list = await withBackendFallback({
     apiCall: async () => (await client.get(`/schools/${schoolId}/files`, { params })).data.map(normalizeSchoolFile),
     supabaseCall: async () => (await sbGetFiles(schoolId)).map(normalizeSchoolFile),
     offlineCall: () => {
@@ -1800,9 +1810,11 @@ export const getSchoolFiles = async (schoolId, params = {}) =>
       return store.filter((f) => getRecordSchoolId(f) === schoolId).map(normalizeSchoolFile);
     }
   });
+  return (list || []).filter((f) => !String(f.category || '').startsWith('__SYS_'));
+};
 
-export const getAllDistrictGalleryFiles = async (category = 'Photo Documentation') =>
-  withBackendFallback({
+export const getAllDistrictGalleryFiles = async (category = 'Photo Documentation') => {
+  const list = await withBackendFallback({
     apiCall: async () => (await client.get('/school-files', { params: { category } })).data.map(normalizeSchoolFile),
     supabaseCall: async () => (await sbGetAllFiles(category)).map(normalizeSchoolFile),
     offlineCall: () => {
@@ -1812,6 +1824,8 @@ export const getAllDistrictGalleryFiles = async (category = 'Photo Documentation
         .map(normalizeSchoolFile);
     }
   });
+  return (list || []).filter((f) => !String(f.category || '').startsWith('__SYS_'));
+};
 
 export const saveSchoolFile = async (schoolId, data) =>
   saveScopedRecord({
@@ -2110,5 +2124,267 @@ export const deleteServiceRecordEntry = async (entryId) =>
         updatedAt: new Date().toISOString()
       };
       setStore('serviceRecords', store);
+    }
+  });
+
+// ==========================================
+// 16. DEPED AUTOMATED LEAVE MANAGEMENT & CS FORM NO. 6 API
+// ==========================================
+export { LEAVE_SQL_MIGRATION };
+export const getLeaveStorageStatus = () => ({
+  mode: _activeDataMode,
+  cloudBridge: isLeaveUsingCloudBridge()
+});
+
+const normalizeLeaveBalance = (b) => ({
+  id: b.id,
+  schoolId: getRecordSchoolId(b),
+  personnelId: b.personnelId ?? b.PersonnelId ?? null,
+  employeeKey: b.employeeKey || b.EmployeeKey || b.employeeName || b.EmployeeName || '',
+  employeeName: b.employeeName || b.EmployeeName || b.employeeKey || '',
+  position: b.position || b.Position || '',
+  personnelGroup: b.personnelGroup || b.PersonnelGroup || 'Non-Teaching',
+  monthlySalary: Number(b.monthlySalary ?? b.MonthlySalary ?? 0),
+  vlEarned: Number(b.vlEarned ?? b.VlEarned ?? 0),
+  slEarned: Number(b.slEarned ?? b.SlEarned ?? 0),
+  serviceCredits: Number(b.serviceCredits ?? b.ServiceCredits ?? 0),
+  wellnessQuota: Number(b.wellnessQuota ?? b.WellnessQuota ?? 5),
+  splQuota: Number(b.splQuota ?? b.SplQuota ?? 3),
+  forcedLeaveQuota: Number(b.forcedLeaveQuota ?? b.ForcedLeaveQuota ?? 5),
+  calamityQuota: Number(b.calamityQuota ?? b.CalamityQuota ?? 5),
+  asOfDate: b.asOfDate || b.AsOfDate || '',
+  lastAccrualMonth: b.lastAccrualMonth || b.LastAccrualMonth || '',
+  remarks: b.remarks || b.Remarks || '',
+  updatedAt: b.updatedAt || b.UpdatedAt || new Date().toISOString()
+});
+
+const normalizeLeaveApplication = (a) => ({
+  id: a.id,
+  schoolId: getRecordSchoolId(a),
+  personnelId: a.personnelId ?? a.PersonnelId ?? null,
+  employeeKey: a.employeeKey || a.EmployeeKey || '',
+  officeDepartment: a.officeDepartment || a.OfficeDepartment || '',
+  lastName: a.lastName || a.LastName || '',
+  firstName: a.firstName || a.FirstName || '',
+  middleName: a.middleName || a.MiddleName || '',
+  dateOfFiling: a.dateOfFiling || a.DateOfFiling || '',
+  position: a.position || a.Position || '',
+  salary: Number(a.salary ?? a.Salary ?? 0),
+  personnelGroup: a.personnelGroup || a.PersonnelGroup || 'Non-Teaching',
+  leaveType: a.leaveType || a.LeaveType || 'Vacation Leave',
+  leaveDetailsType: a.leaveDetailsType || a.LeaveDetailsType || 'Within the Philippines',
+  leaveDetailsSpecify: a.leaveDetailsSpecify || a.LeaveDetailsSpecify || '',
+  workingDaysApplied: Number(a.workingDaysApplied ?? a.WorkingDaysApplied ?? 1),
+  inclusiveDates: a.inclusiveDates || a.InclusiveDates || '',
+  commutation: a.commutation || a.Commutation || 'Not Requested',
+  certAsOfDate: a.certAsOfDate || a.CertAsOfDate || '',
+  vlTotalEarned: Number(a.vlTotalEarned ?? a.VlTotalEarned ?? 0),
+  vlLessThisApp: Number(a.vlLessThisApp ?? a.VlLessThisApp ?? 0),
+  vlBalance: Number(a.vlBalance ?? a.VlBalance ?? 0),
+  slTotalEarned: Number(a.slTotalEarned ?? a.SlTotalEarned ?? 0),
+  slLessThisApp: Number(a.slLessThisApp ?? a.SlLessThisApp ?? 0),
+  slBalance: Number(a.slBalance ?? a.SlBalance ?? 0),
+  recommendation: a.recommendation || a.Recommendation || 'For approval',
+  disapprovalReason: a.disapprovalReason || a.DisapprovalReason || '',
+  approvedDaysWithPay: Number(a.approvedDaysWithPay ?? a.ApprovedDaysWithPay ?? 0),
+  approvedDaysWithoutPay: Number(a.approvedDaysWithoutPay ?? a.ApprovedDaysWithoutPay ?? 0),
+  approvedOthersSpecify: a.approvedOthersSpecify || a.ApprovedOthersSpecify || '',
+  status: a.status || a.Status || 'Pending',
+  certifyingOfficerName: a.certifyingOfficerName || a.CertifyingOfficerName || '',
+  certifyingOfficerTitle: a.certifyingOfficerTitle || a.CertifyingOfficerTitle || 'Administrative Officer II',
+  recommendingOfficerName: a.recommendingOfficerName || a.RecommendingOfficerName || '',
+  recommendingOfficerTitle: a.recommendingOfficerTitle || a.RecommendingOfficerTitle || 'Principal III',
+  approvingOfficerName: a.approvingOfficerName || a.ApprovingOfficerName || '',
+  approvingOfficerTitle: a.approvingOfficerTitle || a.ApprovingOfficerTitle || 'Assistant Schools Division Superintendent',
+  createdAt: a.createdAt || a.CreatedAt || new Date().toISOString(),
+  updatedAt: a.updatedAt || a.UpdatedAt || new Date().toISOString()
+});
+
+export const getSchoolLeaveBalances = async (schoolId) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/leave-balances`)).data.map(normalizeLeaveBalance),
+    supabaseCall: async () => (await sbGetLeaveBalances(schoolId)).map(normalizeLeaveBalance),
+    offlineCall: () => {
+      const store = getStore('leaveBalances', seededLeaveBalances || []);
+      return store.filter((b) => getRecordSchoolId(b) === String(schoolId)).map(normalizeLeaveBalance);
+    }
+  });
+
+export const saveSchoolLeaveBalance = async (schoolId, data) => {
+  const empKey = String(data.employeeKey || data.employeeName || '').trim().toUpperCase();
+  const payload = {
+    ...data,
+    schoolId: String(schoolId),
+    employeeKey: empKey,
+    employeeName: String(data.employeeName || empKey).trim(),
+    vlEarned: Number(data.vlEarned ?? 0),
+    slEarned: Number(data.slEarned ?? 0),
+    serviceCredits: Number(data.serviceCredits ?? 0),
+    wellnessQuota: Number(data.wellnessQuota ?? 5),
+    splQuota: Number(data.splQuota ?? 3),
+    forcedLeaveQuota: Number(data.forcedLeaveQuota ?? 5),
+    calamityQuota: Number(data.calamityQuota ?? 5),
+    monthlySalary: Number(data.monthlySalary ?? 0)
+  };
+  return withBackendFallback({
+    fallbackMessage: 'Failed to save leave credit balance.',
+    apiCall: async () => normalizeLeaveBalance((await client.post(`/schools/${schoolId}/leave-balances`, payload)).data),
+    supabaseCall: async () => {
+      requireSchoolAccess(schoolId);
+      return normalizeLeaveBalance(await sbSaveLeaveBalance(schoolId, payload));
+    },
+    offlineCall: () => {
+      requireSchoolAccess(schoolId);
+      const store = getStore('leaveBalances', seededLeaveBalances || []);
+      const idx = payload.id
+        ? store.findIndex((b) => b.id === payload.id)
+        : store.findIndex((b) => getRecordSchoolId(b) === String(schoolId) && String(b.employeeKey || '').toUpperCase() === empKey);
+      if (idx >= 0) {
+        store[idx] = { ...store[idx], ...payload, id: store[idx].id, updatedAt: new Date().toISOString() };
+        setStore('leaveBalances', store);
+        return normalizeLeaveBalance(store[idx]);
+      }
+      const created = { ...payload, id: Date.now(), updatedAt: new Date().toISOString() };
+      store.push(created);
+      setStore('leaveBalances', store);
+      return normalizeLeaveBalance(created);
+    }
+  });
+};
+
+export const accrueMonthlyLeaveCredits = async (schoolId, targetMonth) => {
+  const month = targetMonth || new Date().toISOString().substring(0, 7);
+  return withBackendFallback({
+    fallbackMessage: 'Failed to run monthly leave accrual.',
+    apiCall: async () => {
+      const res = await client.post(`/schools/${schoolId}/leave-balances/accrue-monthly`, null, { params: { month } });
+      return { ...res.data, balances: (res.data.balances || []).map(normalizeLeaveBalance) };
+    },
+    supabaseCall: async () => {
+      requireSchoolAccess(schoolId);
+      const res = await sbAccrueMonthlyLeaveCredits(schoolId, month);
+      return { ...res, balances: (res.balances || []).map(normalizeLeaveBalance) };
+    },
+    offlineCall: () => {
+      requireSchoolAccess(schoolId);
+      const store = getStore('leaveBalances', seededLeaveBalances || []);
+      let accruedCount = 0;
+      const today = new Date().toISOString().substring(0, 10);
+      const updated = store.map((b) => {
+        if (getRecordSchoolId(b) === String(schoolId) && b.personnelGroup === 'Non-Teaching' && b.lastAccrualMonth !== month) {
+          accruedCount += 1;
+          return {
+            ...b,
+            vlEarned: Number((Number(b.vlEarned || 0) + 1.25).toFixed(3)),
+            slEarned: Number((Number(b.slEarned || 0) + 1.25).toFixed(3)),
+            lastAccrualMonth: month,
+            asOfDate: today
+          };
+        }
+        return b;
+      });
+      setStore('leaveBalances', updated);
+      return {
+        accruedCount,
+        targetMonth: month,
+        balances: updated.filter((b) => getRecordSchoolId(b) === String(schoolId)).map(normalizeLeaveBalance)
+      };
+    }
+  });
+};
+
+export const deleteSchoolLeaveBalance = async (schoolId, id) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to delete leave ledger.',
+    apiCall: () => client.delete(`/leave-balances/${id}`),
+    supabaseCall: async () => {
+      requireSchoolAccess(schoolId);
+      await sbDeleteLeaveBalance(id);
+    },
+    offlineCall: () => {
+      requireSchoolAccess(schoolId);
+      const store = getStore('leaveBalances', seededLeaveBalances || []).filter((b) => b.id !== id);
+      setStore('leaveBalances', store);
+    }
+  });
+
+export const getSchoolLeaveApplications = async (schoolId) =>
+  withBackendFallback({
+    apiCall: async () => (await client.get(`/schools/${schoolId}/leave-applications`)).data.map(normalizeLeaveApplication),
+    supabaseCall: async () => (await sbGetLeaveApplications(schoolId)).map(normalizeLeaveApplication),
+    offlineCall: () => {
+      const store = getStore('leaveApplications', seededLeaveApplications || []);
+      return store
+        .filter((a) => getRecordSchoolId(a) === String(schoolId))
+        .sort((a, b) => String(b.dateOfFiling || '').localeCompare(String(a.dateOfFiling || '')) || Number(b.id) - Number(a.id))
+        .map(normalizeLeaveApplication);
+    }
+  });
+
+export const saveSchoolLeaveApplication = async (schoolId, data) => {
+  const empKey = String(
+    data.employeeKey ||
+      `${String(data.lastName || '').trim()}, ${String(data.firstName || '').trim()}${data.middleName ? ' ' + String(data.middleName).trim() : ''}`
+  )
+    .trim()
+    .toUpperCase();
+  const payload = {
+    ...data,
+    schoolId: String(schoolId),
+    employeeKey: empKey,
+    workingDaysApplied: Number(data.workingDaysApplied ?? 1),
+    salary: Number(data.salary ?? 0),
+    vlTotalEarned: Number(data.vlTotalEarned ?? 0),
+    vlLessThisApp: Number(data.vlLessThisApp ?? 0),
+    vlBalance: Number(data.vlBalance ?? 0),
+    slTotalEarned: Number(data.slTotalEarned ?? 0),
+    slLessThisApp: Number(data.slLessThisApp ?? 0),
+    slBalance: Number(data.slBalance ?? 0),
+    approvedDaysWithPay: Number(data.approvedDaysWithPay ?? 0),
+    approvedDaysWithoutPay: Number(data.approvedDaysWithoutPay ?? 0)
+  };
+  return withBackendFallback({
+    fallbackMessage: 'Failed to save leave application.',
+    apiCall: async () => {
+      if (data.id) {
+        return normalizeLeaveApplication((await client.put(`/leave-applications/${data.id}`, payload)).data);
+      }
+      return normalizeLeaveApplication((await client.post(`/schools/${schoolId}/leave-applications`, payload)).data);
+    },
+    supabaseCall: async () => {
+      requireSchoolAccess(schoolId);
+      return normalizeLeaveApplication(await sbSaveLeaveApplication(schoolId, payload));
+    },
+    offlineCall: () => {
+      requireSchoolAccess(schoolId);
+      const store = getStore('leaveApplications', seededLeaveApplications || []);
+      if (data.id) {
+        const idx = store.findIndex((a) => a.id === data.id);
+        if (idx >= 0) {
+          store[idx] = { ...store[idx], ...payload, id: data.id, updatedAt: new Date().toISOString() };
+          setStore('leaveApplications', store);
+          return normalizeLeaveApplication(store[idx]);
+        }
+      }
+      const created = { ...payload, id: Date.now(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      store.unshift(created);
+      setStore('leaveApplications', store);
+      return normalizeLeaveApplication(created);
+    }
+  });
+};
+
+export const deleteSchoolLeaveApplication = async (schoolId, id) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to delete leave application.',
+    apiCall: () => client.delete(`/leave-applications/${id}`),
+    supabaseCall: async () => {
+      requireSchoolAccess(schoolId);
+      await sbDeleteLeaveApplication(id);
+    },
+    offlineCall: () => {
+      requireSchoolAccess(schoolId);
+      const store = getStore('leaveApplications', seededLeaveApplications || []).filter((a) => a.id !== id);
+      setStore('leaveApplications', store);
     }
   });

@@ -57,9 +57,12 @@ import {
   deleteSchoolServiceRecord,
   saveServiceRecordEntry,
   deleteServiceRecordEntry,
+  getSchoolLeaveBalances,
+  getSchoolLeaveApplications,
   getDataSourceStatus,
   syncSeedToSupabase
 } from './services/api';
+import LeaveManagementSection from './components/LeaveManagementSection';
 
 function App() {
   const [isVerified, setIsVerified] = useState(() => {
@@ -388,6 +391,9 @@ function App() {
   });
   const [showServiceEntryModal, setShowServiceEntryModal] = useState(false);
   const [serviceEntryTargetRecordId, setServiceEntryTargetRecordId] = useState(null);
+  const [schoolLeaveBalancesList, setSchoolLeaveBalancesList] = useState([]);
+  const [schoolLeaveApplicationsList, setSchoolLeaveApplicationsList] = useState([]);
+  const [selectedLeaveEmployeeKey, setSelectedLeaveEmployeeKey] = useState('');
   const [serviceEntryForm, setServiceEntryForm] = useState({
     id: null,
     sortOrder: 1,
@@ -460,6 +466,9 @@ function App() {
       setSchoolFilesList([]);
       setSchoolServiceRecordsList([]);
       setSelectedServiceRecordId(null);
+      setSchoolLeaveBalancesList([]);
+      setSchoolLeaveApplicationsList([]);
+      setSelectedLeaveEmployeeKey('');
       setStaffAccountsList([]);
       fetchPerSchoolData(activeSchoolId);
     }
@@ -602,7 +611,7 @@ function App() {
   async function fetchPerSchoolData(schoolId) {
     if (!schoolId) return;
     try {
-      const [personnel, sections, trends, movements, learners, inventory, mooe, health, files, serviceRecords] = await Promise.all([
+      const [personnel, sections, trends, movements, learners, inventory, mooe, health, files, serviceRecords, leaveBalances, leaveApplications] = await Promise.all([
         getSchoolPersonnel(schoolId),
         getSchoolSections(schoolId),
         getSchoolEnrollmentTrends(schoolId),
@@ -612,7 +621,9 @@ function App() {
         getSchoolMooe(schoolId),
         getSchoolHealth(schoolId),
         getSchoolFiles(schoolId),
-        getSchoolServiceRecords(schoolId)
+        getSchoolServiceRecords(schoolId),
+        getSchoolLeaveBalances(schoolId),
+        getSchoolLeaveApplications(schoolId)
       ]);
       setSchoolPersonnelList(personnel || []);
       setSchoolSectionsList(sections || []);
@@ -624,6 +635,8 @@ function App() {
       setSchoolHealthList(health || []);
       setSchoolFilesList(files || []);
       setSchoolServiceRecordsList(serviceRecords || []);
+      setSchoolLeaveBalancesList(leaveBalances || []);
+      setSchoolLeaveApplicationsList(leaveApplications || []);
       if (serviceRecords && serviceRecords.length > 0) {
         setSelectedServiceRecordId((prev) =>
           prev && serviceRecords.some((r) => r.id === prev) ? prev : serviceRecords[0].id
@@ -2095,6 +2108,17 @@ function App() {
     } else {
       showToast(`No Service Record encoded yet for ${person.fullName}. School staff may create one after signing in.`, 'info');
     }
+  };
+
+  const handleOpenLeaveForPersonnel = (person, targetMode = 'public') => {
+    const key = String(person?.fullName || '').trim().toUpperCase();
+    setSelectedLeaveEmployeeKey(key);
+    if (targetMode === 'workspace') {
+      setSchoolTab('leave');
+    } else {
+      setPublicSchoolTab('leave');
+    }
+    showToast(`Opened Automated Leave & CS Form 6 history for ${key}`, 'info');
   };
 
   const handleSaveServiceRecordHeader = async (e) => {
@@ -4799,6 +4823,12 @@ function App() {
                     📜 Service Records ({schoolServiceRecordsList.length})
                   </button>
                   <button
+                    onClick={() => setPublicSchoolTab('leave')}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'leave' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                  >
+                    🏖️ Leave &amp; CS Form 6 ({schoolLeaveApplicationsList.length})
+                  </button>
+                  <button
                     onClick={() => setPublicSchoolTab('learners')}
                     className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'learners' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
                   >
@@ -5174,6 +5204,13 @@ function App() {
                                   >
                                     📜 SR
                                   </button>
+                                  <button
+                                    onClick={() => handleOpenLeaveForPersonnel(p, 'public')}
+                                    className="bg-purple-600/25 hover:bg-purple-600 text-purple-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-purple-500/40 transition"
+                                    title="Track leave credits & file CS Form No. 6"
+                                  >
+                                    🏖️ Leave
+                                  </button>
                                   {canEditSchool(selectedSchool.school_id) && (
                                     <>
                                       <button
@@ -5202,6 +5239,22 @@ function App() {
 
               {/* TAB 2.2: OFFICIAL DEPED SERVICE RECORD SYSTEM */}
               {publicSchoolTab === 'servicerecords' && renderServiceRecordsSection(selectedSchool, canEditSchool(selectedSchool.school_id))}
+
+              {/* TAB 2.3: AUTOMATED LEAVE CREDITS & CS FORM NO. 6 HISTORY */}
+              {publicSchoolTab === 'leave' && (
+                <LeaveManagementSection
+                  schoolCtx={selectedSchool}
+                  canEdit={canEditSchool(selectedSchool.school_id)}
+                  currentUser={currentUser}
+                  personnelList={schoolPersonnelList}
+                  leaveBalancesList={schoolLeaveBalancesList}
+                  leaveApplicationsList={schoolLeaveApplicationsList}
+                  selectedEmployeeKey={selectedLeaveEmployeeKey}
+                  setSelectedEmployeeKey={setSelectedLeaveEmployeeKey}
+                  onReloadSchoolData={fetchPerSchoolData}
+                  showToast={showToast}
+                />
+              )}
 
               {/* TAB 2.5: LEARNERS LIS / SF1 MASTERLIST */}
               {publicSchoolTab === 'learners' && renderLearnersSection(selectedSchool, canEditSchool(selectedSchool.school_id))}
@@ -7802,6 +7855,7 @@ function App() {
                           <button onClick={() => setSchoolTab('profile')} className={`p-2 rounded-lg transition ${schoolTab === 'profile' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Profile (15 Ind)</button>
                           <button onClick={() => setSchoolTab('personnel')} className={`p-2 rounded-lg transition ${schoolTab === 'personnel' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>👥 Plantilla ({schoolPersonnelList.length})</button>
                           <button onClick={() => setSchoolTab('servicerecords')} className={`p-2 rounded-lg transition ${schoolTab === 'servicerecords' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>📜 Service Records ({schoolServiceRecordsList.length})</button>
+                          <button onClick={() => setSchoolTab('leave')} className={`p-2 rounded-lg transition ${schoolTab === 'leave' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>🏖️ Leave / CS Form 6 ({schoolLeaveApplicationsList.length})</button>
                           <button onClick={() => setSchoolTab('learners')} className={`p-2 rounded-lg transition ${schoolTab === 'learners' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>🧑‍🎓 Learners LIS ({schoolLearnersList.length})</button>
                           <button onClick={() => setSchoolTab('sections')} className={`p-2 rounded-lg transition ${schoolTab === 'sections' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>🏫 Sections ({schoolSectionsList.length})</button>
                           <button onClick={() => setSchoolTab('inventory')} className={`p-2 rounded-lg transition ${schoolTab === 'inventory' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>📦 Assets SF3 ({schoolInventoryList.length})</button>
@@ -8317,6 +8371,7 @@ function App() {
                                         </td>
                                         <td className="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
                                           <button onClick={() => handleOpenServiceRecordForPersonnel(p, 'workspace')} className="bg-emerald-600/25 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">📜 SR</button>
+                                          <button onClick={() => handleOpenLeaveForPersonnel(p, 'workspace')} className="bg-purple-600/25 text-purple-300 border border-purple-500/30 hover:bg-purple-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">🏖️ Leave</button>
                                           <button onClick={() => setSelectedPersonnelDetail(p)} className="bg-slate-800 text-slate-300 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">201 File</button>
                                           <button onClick={() => handleEditPersonnel(p)} className="bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500 hover:text-slate-950 px-2.5 py-1 rounded text-[10px] font-bold">Edit</button>
                                           <button onClick={() => handleDeletePersonnel(p.id)} className="bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">Delete</button>
@@ -8329,6 +8384,19 @@ function App() {
                           </div>
                         ) : schoolTab === 'servicerecords' ? (
                           renderServiceRecordsSection({ school_id: loggedInSchoolId, ...mySchoolData }, canEditSchool(loggedInSchoolId))
+                        ) : schoolTab === 'leave' ? (
+                          <LeaveManagementSection
+                            schoolCtx={{ school_id: loggedInSchoolId, ...mySchoolData }}
+                            canEdit={canEditSchool(loggedInSchoolId)}
+                            currentUser={currentUser}
+                            personnelList={schoolPersonnelList}
+                            leaveBalancesList={schoolLeaveBalancesList}
+                            leaveApplicationsList={schoolLeaveApplicationsList}
+                            selectedEmployeeKey={selectedLeaveEmployeeKey}
+                            setSelectedEmployeeKey={setSelectedLeaveEmployeeKey}
+                            onReloadSchoolData={fetchPerSchoolData}
+                            showToast={showToast}
+                          />
                         ) : schoolTab === 'learners' ? (
                           renderLearnersSection({ school_id: loggedInSchoolId, ...mySchoolData }, canEditSchool(loggedInSchoolId))
                         ) : schoolTab === 'sections' ? (

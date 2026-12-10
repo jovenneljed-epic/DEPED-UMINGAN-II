@@ -23,6 +23,8 @@ public class SchoolCmsDbContext : DbContext
     public DbSet<SchoolFileItem> SchoolFiles => Set<SchoolFileItem>();
     public DbSet<SchoolServiceRecord> ServiceRecords => Set<SchoolServiceRecord>();
     public DbSet<ServiceRecordEntry> ServiceRecordEntries => Set<ServiceRecordEntry>();
+    public DbSet<SchoolLeaveBalance> LeaveBalances => Set<SchoolLeaveBalance>();
+    public DbSet<SchoolLeaveApplication> LeaveApplications => Set<SchoolLeaveApplication>();
 
     public DbSet<SchoolPost> SchoolPosts => Set<SchoolPost>();
     public DbSet<SchoolTeacher> SchoolTeachers => Set<SchoolTeacher>();
@@ -168,6 +170,70 @@ public static class SeedData
                 SeparationDate TEXT,
                 SeparationCause TEXT,
                 Remarks TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS LeaveBalances (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                SchoolId TEXT NOT NULL,
+                PersonnelId INTEGER,
+                EmployeeKey TEXT NOT NULL,
+                EmployeeName TEXT NOT NULL,
+                Position TEXT,
+                PersonnelGroup TEXT,
+                MonthlySalary REAL NOT NULL DEFAULT 0,
+                VlEarned REAL NOT NULL DEFAULT 15,
+                SlEarned REAL NOT NULL DEFAULT 15,
+                ServiceCredits REAL NOT NULL DEFAULT 0,
+                WellnessQuota REAL NOT NULL DEFAULT 5,
+                SplQuota REAL NOT NULL DEFAULT 3,
+                ForcedLeaveQuota REAL NOT NULL DEFAULT 5,
+                CalamityQuota REAL NOT NULL DEFAULT 5,
+                AsOfDate TEXT,
+                LastAccrualMonth TEXT,
+                Remarks TEXT,
+                UpdatedAt TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS LeaveApplications (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                SchoolId TEXT NOT NULL,
+                PersonnelId INTEGER,
+                EmployeeKey TEXT NOT NULL,
+                OfficeDepartment TEXT,
+                LastName TEXT,
+                FirstName TEXT,
+                MiddleName TEXT,
+                DateOfFiling TEXT,
+                Position TEXT,
+                Salary REAL NOT NULL DEFAULT 0,
+                PersonnelGroup TEXT,
+                LeaveType TEXT NOT NULL,
+                LeaveDetailsType TEXT,
+                LeaveDetailsSpecify TEXT,
+                WorkingDaysApplied REAL NOT NULL DEFAULT 1,
+                InclusiveDates TEXT,
+                Commutation TEXT,
+                CertAsOfDate TEXT,
+                VlTotalEarned REAL NOT NULL DEFAULT 0,
+                VlLessThisApp REAL NOT NULL DEFAULT 0,
+                VlBalance REAL NOT NULL DEFAULT 0,
+                SlTotalEarned REAL NOT NULL DEFAULT 0,
+                SlLessThisApp REAL NOT NULL DEFAULT 0,
+                SlBalance REAL NOT NULL DEFAULT 0,
+                Recommendation TEXT,
+                DisapprovalReason TEXT,
+                ApprovedDaysWithPay REAL NOT NULL DEFAULT 0,
+                ApprovedDaysWithoutPay REAL NOT NULL DEFAULT 0,
+                ApprovedOthersSpecify TEXT,
+                Status TEXT,
+                CertifyingOfficerName TEXT,
+                CertifyingOfficerTitle TEXT,
+                RecommendingOfficerName TEXT,
+                RecommendingOfficerTitle TEXT,
+                ApprovingOfficerName TEXT,
+                ApprovingOfficerTitle TEXT,
+                CreatedAt TEXT,
+                UpdatedAt TEXT
             );
         ");
 
@@ -1385,5 +1451,8 @@ public static class SeedData
                 }
             }
         }
+
+        // 14. Official DepEd / CSC Form No. 6 Leave Ledgers & Historical Applications
+        LeaveSeedData.Seed(db);
     }
 }

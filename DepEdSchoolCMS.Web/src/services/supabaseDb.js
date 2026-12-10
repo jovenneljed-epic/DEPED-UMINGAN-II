@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import seededData from './seededData.json';
+import { seededLeaveBalances, seededLeaveApplications } from './seededLeaveData';
 
 const isSchemaMissingError = (err) => {
   const msg = String(err?.message || '').toLowerCase();
@@ -525,6 +526,137 @@ const mapServiceRecordToDb = (r, sid) => ({
   certified_by_title: r.certifiedByTitle || '',
   noted_by_name: r.notedByName || '',
   noted_by_title: r.notedByTitle || '',
+  updated_at: new Date().toISOString()
+});
+
+const mapLeaveBalanceFromDb = (r) => ({
+  id: r.id,
+  schoolId: r.school_id,
+  personnelId: r.personnel_id || null,
+  employeeKey: r.employee_key || r.employee_name || '',
+  employeeName: r.employee_name || r.employee_key || '',
+  position: r.position || '',
+  personnelGroup: r.personnel_group || 'Non-Teaching',
+  monthlySalary: Number(r.monthly_salary ?? 0),
+  vlEarned: Number(r.vl_earned ?? 0),
+  slEarned: Number(r.sl_earned ?? 0),
+  serviceCredits: Number(r.service_credits ?? 0),
+  wellnessQuota: Number(r.wellness_quota ?? 5),
+  splQuota: Number(r.spl_quota ?? 3),
+  forcedLeaveQuota: Number(r.forced_leave_quota ?? 5),
+  calamityQuota: Number(r.calamity_quota ?? 5),
+  asOfDate: r.as_of_date || '',
+  lastAccrualMonth: r.last_accrual_month || '',
+  remarks: r.remarks || '',
+  updatedAt: r.updated_at || new Date().toISOString()
+});
+
+const mapLeaveBalanceToDb = (b, sid) => ({
+  school_id: String(sid || b.schoolId || ''),
+  personnel_id: b.personnelId ? parseInt(b.personnelId) : null,
+  employee_key: String(b.employeeKey || b.employeeName || '').trim().toUpperCase(),
+  employee_name: String(b.employeeName || b.employeeKey || '').trim(),
+  position: b.position || '',
+  personnel_group: b.personnelGroup || 'Non-Teaching',
+  monthly_salary: Number(b.monthlySalary ?? 0),
+  vl_earned: Number(b.vlEarned ?? 0),
+  sl_earned: Number(b.slEarned ?? 0),
+  service_credits: Number(b.serviceCredits ?? 0),
+  wellness_quota: Number(b.wellnessQuota ?? 5),
+  spl_quota: Number(b.splQuota ?? 3),
+  forced_leave_quota: Number(b.forcedLeaveQuota ?? 5),
+  calamity_quota: Number(b.calamityQuota ?? 5),
+  as_of_date: b.asOfDate || '',
+  last_accrual_month: b.lastAccrualMonth || '',
+  remarks: b.remarks || '',
+  updated_at: new Date().toISOString()
+});
+
+const mapLeaveAppFromDb = (r) => ({
+  id: r.id,
+  schoolId: r.school_id,
+  personnelId: r.personnel_id || null,
+  employeeKey: r.employee_key || '',
+  officeDepartment: r.office_department || '',
+  lastName: r.last_name || '',
+  firstName: r.first_name || '',
+  middleName: r.middle_name || '',
+  dateOfFiling: r.date_of_filing || '',
+  position: r.position || '',
+  salary: Number(r.salary ?? 0),
+  personnelGroup: r.personnel_group || 'Non-Teaching',
+  leaveType: r.leave_type || 'Vacation Leave',
+  leaveDetailsType: r.leave_details_type || 'Within the Philippines',
+  leaveDetailsSpecify: r.leave_details_specify || '',
+  workingDaysApplied: Number(r.working_days_applied ?? 1),
+  inclusiveDates: r.inclusive_dates || '',
+  commutation: r.commutation || 'Not Requested',
+  certAsOfDate: r.cert_as_of_date || '',
+  vlTotalEarned: Number(r.vl_total_earned ?? 0),
+  vlLessThisApp: Number(r.vl_less_this_app ?? 0),
+  vlBalance: Number(r.vl_balance ?? 0),
+  slTotalEarned: Number(r.sl_total_earned ?? 0),
+  slLessThisApp: Number(r.sl_less_this_app ?? 0),
+  slBalance: Number(r.sl_balance ?? 0),
+  recommendation: r.recommendation || 'For approval',
+  disapprovalReason: r.disapproval_reason || '',
+  approvedDaysWithPay: Number(r.approved_days_with_pay ?? 0),
+  approvedDaysWithoutPay: Number(r.approved_days_without_pay ?? 0),
+  approvedOthersSpecify: r.approved_others_specify || '',
+  status: r.status || 'Pending',
+  certifyingOfficerName: r.certifying_officer_name || '',
+  certifyingOfficerTitle: r.certifying_officer_title || 'Administrative Officer II',
+  recommendingOfficerName: r.recommending_officer_name || '',
+  recommendingOfficerTitle: r.recommending_officer_title || 'Principal III',
+  approvingOfficerName: r.approving_officer_name || '',
+  approving_officer_title: undefined,
+  approvingOfficerTitle: r.approving_officer_title || 'Assistant Schools Division Superintendent',
+  createdAt: r.created_at || new Date().toISOString(),
+  updatedAt: r.updated_at || new Date().toISOString()
+});
+
+const mapLeaveAppToDb = (a, sid) => ({
+  school_id: String(sid || a.schoolId || ''),
+  personnel_id: a.personnelId ? parseInt(a.personnelId) : null,
+  employee_key: String(
+    a.employeeKey ||
+      `${String(a.lastName || '').trim()}, ${String(a.firstName || '').trim()}${a.middleName ? ' ' + String(a.middleName).trim() : ''}`
+  )
+    .trim()
+    .toUpperCase(),
+  office_department: a.officeDepartment || '',
+  last_name: a.lastName || '',
+  first_name: a.firstName || '',
+  middle_name: a.middleName || '',
+  date_of_filing: a.dateOfFiling || '',
+  position: a.position || '',
+  salary: Number(a.salary ?? 0),
+  personnel_group: a.personnelGroup || 'Non-Teaching',
+  leave_type: a.leaveType || 'Vacation Leave',
+  leave_details_type: a.leaveDetailsType || 'Within the Philippines',
+  leave_details_specify: a.leaveDetailsSpecify || '',
+  working_days_applied: Number(a.workingDaysApplied ?? 1),
+  inclusive_dates: a.inclusiveDates || '',
+  commutation: a.commutation || 'Not Requested',
+  cert_as_of_date: a.certAsOfDate || '',
+  vl_total_earned: Number(a.vlTotalEarned ?? 0),
+  vl_less_this_app: Number(a.vlLessThisApp ?? 0),
+  vl_balance: Number(a.vlBalance ?? 0),
+  sl_total_earned: Number(a.slTotalEarned ?? 0),
+  sl_less_this_app: Number(a.slLessThisApp ?? 0),
+  sl_balance: Number(a.slBalance ?? 0),
+  recommendation: a.recommendation || 'For approval',
+  disapproval_reason: a.disapprovalReason || '',
+  approved_days_with_pay: Number(a.approvedDaysWithPay ?? 0),
+  approved_days_without_pay: Number(a.approvedDaysWithoutPay ?? 0),
+  approved_others_specify: a.approvedOthersSpecify || '',
+  status: a.status || 'Pending',
+  certifying_officer_name: a.certifyingOfficerName || '',
+  certifying_officer_title: a.certifyingOfficerTitle || 'Administrative Officer II',
+  recommending_officer_name: a.recommendingOfficerName || '',
+  recommending_officer_title: a.recommendingOfficerTitle || 'Principal III',
+  approving_officer_name: a.approvingOfficerName || '',
+  approving_officer_title: a.approvingOfficerTitle || 'Assistant Schools Division Superintendent',
   updated_at: new Date().toISOString()
 });
 
@@ -1318,13 +1450,18 @@ export const sbSaveMooe = (schoolId, data) => sbSaveScoped('mooe_disbursals', da
 export const sbGetHealth = (schoolId) => sbGetBySchool('health_records', schoolId, mapHealthFromDb, 'id', false);
 export const sbSaveHealth = (schoolId, data) => sbSaveScoped('health_records', data.id, mapHealthToDb(data, schoolId), mapHealthFromDb);
 
-export const sbGetFiles = (schoolId) => sbGetBySchool('school_files', schoolId, mapFileFromDb, 'id', false);
+export const sbGetFiles = async (schoolId) => {
+  const rows = await sbGetBySchool('school_files', schoolId, mapFileFromDb, 'id', false);
+  return rows.filter((f) => !String(f.category || '').startsWith('__SYS_'));
+};
 export const sbGetAllFiles = (category = 'Photo Documentation') =>
   requireReadyTable(async () => {
     let q = supabase.from('school_files').select('*').order('activity_date', { ascending: false }).order('id', { ascending: false });
     if (category && category !== 'ALL') q = q.eq('category', category);
     const data = assertSbOk(await q, 'Load gallery files');
-    return (data || []).map(mapFileFromDb);
+    return (data || [])
+      .map(mapFileFromDb)
+      .filter((f) => !String(f.category || '').startsWith('__SYS_'));
   });
 export const sbSaveFile = (schoolId, data) => sbSaveScoped('school_files', data.id, mapFileToDb(data, schoolId), mapFileFromDb);
 
@@ -1409,4 +1546,333 @@ export async function sbSaveServiceEntry(serviceRecordId, schoolId, entryData) {
     await supabase.from('service_records').update({ updated_at: new Date().toISOString() }).eq('id', serviceRecordId);
     return mapServiceEntryFromDb(saved);
   });
+}
+
+// ==========================================
+// DEPED LEAVE LEDGER & CS FORM NO. 6
+// (Uses native leave_balances/leave_applications tables, with transparent school_files cloud bridge fallback if SQL tables are not yet created)
+// ==========================================
+export const LEAVE_SQL_MIGRATION = `-- Run inside Supabase SQL Editor (Dashboard -> SQL -> New Query)
+CREATE TABLE IF NOT EXISTS public.leave_balances (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  school_id TEXT NOT NULL,
+  personnel_id BIGINT,
+  employee_key TEXT NOT NULL DEFAULT '',
+  employee_name TEXT NOT NULL DEFAULT '',
+  position TEXT DEFAULT '',
+  personnel_group TEXT DEFAULT 'Non-Teaching',
+  monthly_salary NUMERIC DEFAULT 0,
+  vl_earned NUMERIC DEFAULT 15,
+  sl_earned NUMERIC DEFAULT 15,
+  service_credits NUMERIC DEFAULT 0,
+  wellness_quota NUMERIC DEFAULT 5,
+  spl_quota NUMERIC DEFAULT 3,
+  forced_leave_quota NUMERIC DEFAULT 5,
+  calamity_quota NUMERIC DEFAULT 5,
+  as_of_date TEXT DEFAULT '',
+  last_accrual_month TEXT DEFAULT '',
+  remarks TEXT DEFAULT '',
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS public.leave_applications (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  school_id TEXT NOT NULL,
+  personnel_id BIGINT,
+  employee_key TEXT NOT NULL DEFAULT '',
+  office_department TEXT DEFAULT '',
+  last_name TEXT DEFAULT '',
+  first_name TEXT DEFAULT '',
+  middle_name TEXT DEFAULT '',
+  date_of_filing TEXT DEFAULT '',
+  position TEXT DEFAULT '',
+  salary NUMERIC DEFAULT 0,
+  personnel_group TEXT DEFAULT 'Non-Teaching',
+  leave_type TEXT NOT NULL DEFAULT 'Vacation Leave',
+  leave_details_type TEXT DEFAULT 'Within the Philippines',
+  leave_details_specify TEXT DEFAULT '',
+  working_days_applied NUMERIC DEFAULT 1,
+  inclusive_dates TEXT DEFAULT '',
+  commutation TEXT DEFAULT 'Not Requested',
+  cert_as_of_date TEXT DEFAULT '',
+  vl_total_earned NUMERIC DEFAULT 0,
+  vl_less_this_app NUMERIC DEFAULT 0,
+  vl_balance NUMERIC DEFAULT 0,
+  sl_total_earned NUMERIC DEFAULT 0,
+  sl_less_this_app NUMERIC DEFAULT 0,
+  sl_balance NUMERIC DEFAULT 0,
+  recommendation TEXT DEFAULT 'For approval',
+  disapproval_reason TEXT DEFAULT '',
+  approved_days_with_pay NUMERIC DEFAULT 0,
+  approved_days_without_pay NUMERIC DEFAULT 0,
+  approved_others_specify TEXT DEFAULT '',
+  status TEXT DEFAULT 'Pending',
+  certifying_officer_name TEXT DEFAULT '',
+  certifying_officer_title TEXT DEFAULT 'Administrative Officer II',
+  recommending_officer_name TEXT DEFAULT '',
+  recommending_officer_title TEXT DEFAULT 'Principal III',
+  approving_officer_name TEXT DEFAULT '',
+  approving_officer_title TEXT DEFAULT 'Assistant Schools Division Superintendent',
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+GRANT ALL ON TABLE public.leave_balances, public.leave_applications TO anon, authenticated;
+ALTER TABLE public.leave_balances ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.leave_applications ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "deped_cms_public_access" ON public.leave_balances FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "deped_cms_public_access" ON public.leave_applications FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+NOTIFY pgrst, 'reload schema';`;
+
+let _leaveBridgeActive = false;
+export const isLeaveUsingCloudBridge = () => _leaveBridgeActive;
+
+const BRIDGE_BAL_CATEGORY = '__SYS_LEAVE_BAL__';
+const BRIDGE_APP_CATEGORY = '__SYS_LEAVE_APP__';
+
+async function readBridgeLeaveRecords(schoolId, bridgeCategory) {
+  const { data, error } = await supabase
+    .from('school_files')
+    .select('*')
+    .eq('school_id', String(schoolId))
+    .eq('category', bridgeCategory)
+    .order('id', { ascending: false });
+  if (error) throw error;
+  return (data || [])
+    .map((row) => {
+      try {
+        const parsed = JSON.parse(row.description || '{}');
+        return { ...parsed, id: row.id, schoolId: row.school_id };
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+}
+
+async function seedBridgeIfEmpty(schoolId, bridgeCategory, seedRows, keyFn) {
+  if (String(schoolId) !== '502792' || !seedRows?.length) return [];
+  const existing = await readBridgeLeaveRecords(schoolId, bridgeCategory);
+  if (existing.length > 0) return existing;
+  const payload = seedRows.map((item) => ({
+    school_id: '502792',
+    category: bridgeCategory,
+    title: keyFn(item),
+    description: JSON.stringify(item),
+    school_year: 'SY 2026-2027',
+    activity_date: item.dateOfFiling || item.asOfDate || '2026-12-10',
+    file_type: 'json',
+    file_name: 'leave_record.json'
+  }));
+  const { data, error } = await supabase.from('school_files').insert(payload).select('*');
+  if (error) return [];
+  return (data || []).map((row) => ({ ...JSON.parse(row.description || '{}'), id: row.id, schoolId: row.school_id }));
+}
+
+export async function sbGetLeaveBalances(schoolId) {
+  if (!isSupabaseConfigured || !supabase) throw new SupabaseFallbackError('Supabase not configured');
+  const res = await supabase.from('leave_balances').select('*').eq('school_id', String(schoolId)).order('employee_name');
+  if (!res.error) {
+    _leaveBridgeActive = false;
+    if ((res.data || []).length === 0 && String(schoolId) === '502792') {
+      const seedPayload = seededLeaveBalances.map((b) => mapLeaveBalanceToDb(b, '502792'));
+      const inserted = await supabase.from('leave_balances').insert(seedPayload).select('*');
+      if (!inserted.error && inserted.data) return inserted.data.map(mapLeaveBalanceFromDb);
+    }
+    return (res.data || []).map(mapLeaveBalanceFromDb);
+  }
+  if (isSchemaMissingError(res.error)) {
+    _leaveBridgeActive = true;
+    const rows = await readBridgeLeaveRecords(schoolId, BRIDGE_BAL_CATEGORY);
+    if (rows.length === 0 && String(schoolId) === '502792') {
+      return seedBridgeIfEmpty(schoolId, BRIDGE_BAL_CATEGORY, seededLeaveBalances, (b) => b.employeeName);
+    }
+    return rows.sort((a, b) => String(a.employeeName || '').localeCompare(String(b.employeeName || '')));
+  }
+  assertSbOk(res, 'Load leave_balances');
+  return [];
+}
+
+export async function sbSaveLeaveBalance(schoolId, data) {
+  if (!isSupabaseConfigured || !supabase) throw new SupabaseFallbackError('Supabase not configured');
+  const empKey = String(data.employeeKey || data.employeeName || '').trim().toUpperCase();
+  if (!empKey) throw new Error('Employee Name / Key is required.');
+  const normalizedObj = { ...data, schoolId: String(schoolId), employeeKey: empKey, employeeName: data.employeeName || empKey, updatedAt: new Date().toISOString() };
+  const row = mapLeaveBalanceToDb(normalizedObj, schoolId);
+
+  const probe = data.id
+    ? await supabase.from('leave_balances').update(row).eq('id', data.id).select().single()
+    : await supabase.from('leave_balances').select('id').eq('school_id', String(schoolId)).eq('employee_key', empKey).maybeSingle();
+
+  if (!probe.error) {
+    _leaveBridgeActive = false;
+    if (data.id) return mapLeaveBalanceFromDb(probe.data);
+    if (probe.data?.id) {
+      const updated = assertSbOk(
+        await supabase.from('leave_balances').update(row).eq('id', probe.data.id).select().single(),
+        'Update leave_balances'
+      );
+      return mapLeaveBalanceFromDb(updated);
+    }
+    const inserted = assertSbOk(
+      await supabase.from('leave_balances').insert(row).select().single(),
+      'Insert leave_balances'
+    );
+    return mapLeaveBalanceFromDb(inserted);
+  }
+
+  if (isSchemaMissingError(probe.error)) {
+    _leaveBridgeActive = true;
+    const all = await readBridgeLeaveRecords(schoolId, BRIDGE_BAL_CATEGORY);
+    const existing = data.id
+      ? all.find((x) => x.id === data.id)
+      : all.find((x) => String(x.employeeKey || '').toUpperCase() === empKey);
+    const filePayload = {
+      school_id: String(schoolId),
+      category: BRIDGE_BAL_CATEGORY,
+      title: normalizedObj.employeeName,
+      description: JSON.stringify(normalizedObj),
+      school_year: 'SY 2026-2027',
+      activity_date: normalizedObj.asOfDate || new Date().toISOString().substring(0, 10),
+      file_type: 'json',
+      file_name: 'leave_balance.json'
+    };
+    if (existing?.id) {
+      const upd = assertSbOk(
+        await supabase.from('school_files').update(filePayload).eq('id', existing.id).select().single(),
+        'Update bridged leave balance'
+      );
+      return { ...normalizedObj, id: upd.id, schoolId: upd.school_id };
+    }
+    const ins = assertSbOk(
+      await supabase.from('school_files').insert(filePayload).select().single(),
+      'Insert bridged leave balance'
+    );
+    return { ...normalizedObj, id: ins.id, schoolId: ins.school_id };
+  }
+
+  assertSbOk(probe, 'Save leave balance');
+  return null;
+}
+
+export async function sbDeleteLeaveBalance(id) {
+  if (!isSupabaseConfigured || !supabase) throw new SupabaseFallbackError('Supabase not configured');
+  const res = await supabase.from('leave_balances').delete().eq('id', id);
+  if (!res.error) return;
+  if (isSchemaMissingError(res.error)) {
+    assertSbOk(await supabase.from('school_files').delete().eq('id', id).eq('category', BRIDGE_BAL_CATEGORY), 'Delete bridged leave balance');
+    return;
+  }
+  assertSbOk(res, 'Delete leave balance');
+}
+
+export async function sbAccrueMonthlyLeaveCredits(schoolId, targetMonth) {
+  const balances = await sbGetLeaveBalances(schoolId);
+  let accruedCount = 0;
+  const today = new Date().toISOString().substring(0, 10);
+  const updatedList = [];
+  for (const b of balances) {
+    if (b.personnelGroup === 'Non-Teaching' && b.lastAccrualMonth !== targetMonth) {
+      const saved = await sbSaveLeaveBalance(schoolId, {
+        ...b,
+        vlEarned: Number((Number(b.vlEarned || 0) + 1.25).toFixed(3)),
+        slEarned: Number((Number(b.slEarned || 0) + 1.25).toFixed(3)),
+        lastAccrualMonth: targetMonth,
+        asOfDate: today
+      });
+      updatedList.push(saved);
+      accruedCount += 1;
+    } else {
+      updatedList.push(b);
+    }
+  }
+  return { accruedCount, targetMonth, balances: updatedList };
+}
+
+export async function sbGetLeaveApplications(schoolId) {
+  if (!isSupabaseConfigured || !supabase) throw new SupabaseFallbackError('Supabase not configured');
+  const res = await supabase
+    .from('leave_applications')
+    .select('*')
+    .eq('school_id', String(schoolId))
+    .order('date_of_filing', { ascending: false })
+    .order('id', { ascending: false });
+  if (!res.error) {
+    _leaveBridgeActive = false;
+    if ((res.data || []).length === 0 && String(schoolId) === '502792') {
+      const seedPayload = seededLeaveApplications.map((a) => mapLeaveAppToDb(a, '502792'));
+      const inserted = await supabase.from('leave_applications').insert(seedPayload).select('*');
+      if (!inserted.error && inserted.data) return inserted.data.map(mapLeaveAppFromDb);
+    }
+    return (res.data || []).map(mapLeaveAppFromDb);
+  }
+  if (isSchemaMissingError(res.error)) {
+    _leaveBridgeActive = true;
+    const rows = await readBridgeLeaveRecords(schoolId, BRIDGE_APP_CATEGORY);
+    if (rows.length === 0 && String(schoolId) === '502792') {
+      return seedBridgeIfEmpty(schoolId, BRIDGE_APP_CATEGORY, seededLeaveApplications, (a) => `${a.lastName}, ${a.firstName} - ${a.leaveType}`);
+    }
+    return rows.sort((a, b) => String(b.dateOfFiling || '').localeCompare(String(a.dateOfFiling || '')) || Number(b.id) - Number(a.id));
+  }
+  assertSbOk(res, 'Load leave_applications');
+  return [];
+}
+
+export async function sbSaveLeaveApplication(schoolId, data) {
+  if (!isSupabaseConfigured || !supabase) throw new SupabaseFallbackError('Supabase not configured');
+  const empKey = String(
+    data.employeeKey ||
+      `${String(data.lastName || '').trim()}, ${String(data.firstName || '').trim()}${data.middleName ? ' ' + String(data.middleName).trim() : ''}`
+  )
+    .trim()
+    .toUpperCase();
+  const normalizedObj = { ...data, schoolId: String(schoolId), employeeKey: empKey, updatedAt: new Date().toISOString() };
+  const row = mapLeaveAppToDb(normalizedObj, schoolId);
+
+  const res = data.id
+    ? await supabase.from('leave_applications').update(row).eq('id', data.id).select().single()
+    : await supabase.from('leave_applications').insert(row).select().single();
+
+  if (!res.error) {
+    _leaveBridgeActive = false;
+    return mapLeaveAppFromDb(res.data);
+  }
+
+  if (isSchemaMissingError(res.error)) {
+    _leaveBridgeActive = true;
+    const filePayload = {
+      school_id: String(schoolId),
+      category: BRIDGE_APP_CATEGORY,
+      title: `${normalizedObj.employeeKey} | ${normalizedObj.leaveType}`,
+      description: JSON.stringify(normalizedObj),
+      school_year: 'SY 2026-2027',
+      activity_date: normalizedObj.dateOfFiling || new Date().toISOString().substring(0, 10),
+      file_type: 'json',
+      file_name: 'leave_application.json'
+    };
+    if (data.id) {
+      const upd = assertSbOk(
+        await supabase.from('school_files').update(filePayload).eq('id', data.id).select().single(),
+        'Update bridged leave application'
+      );
+      return { ...normalizedObj, id: upd.id, schoolId: upd.school_id };
+    }
+    const ins = assertSbOk(
+      await supabase.from('school_files').insert(filePayload).select().single(),
+      'Insert bridged leave application'
+    );
+    return { ...normalizedObj, id: ins.id, schoolId: ins.school_id };
+  }
+
+  assertSbOk(res, 'Save leave application');
+  return null;
+}
+
+export async function sbDeleteLeaveApplication(id) {
+  if (!isSupabaseConfigured || !supabase) throw new SupabaseFallbackError('Supabase not configured');
+  const res = await supabase.from('leave_applications').delete().eq('id', id);
+  if (!res.error) return;
+  if (isSchemaMissingError(res.error)) {
+    assertSbOk(await supabase.from('school_files').delete().eq('id', id).eq('category', BRIDGE_APP_CATEGORY), 'Delete bridged leave application');
+    return;
+  }
+  assertSbOk(res, 'Delete leave application');
 }

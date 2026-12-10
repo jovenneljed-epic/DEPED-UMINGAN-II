@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
+import { seededLeaveBalances, seededLeaveApplications } from '../src/services/seededLeaveData.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://ukhmrgbkrfawgszltzsr.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_uB7grQdiSm_z6PzMvXITdA_Kdih_GuP';
@@ -299,6 +300,47 @@ async function run() {
     file_size: f.fileSize || '', tags: f.tags || '', reference_number: f.referenceNumber || '',
     amount: f.amount ?? null, custodian_or_uploader: f.custodianOrUploader || ''
   }));
+
+  // Optional Leave Management tables (seed when SQL schema includes leave_balances & leave_applications)
+  const lbProbe = await supabase.from('leave_balances').select('id', { count: 'exact' }).limit(1);
+  if (!lbProbe.error) {
+    await seedTable('leave_balances', seededLeaveBalances, (b) => ({
+      school_id: String(b.schoolId), employee_key: b.employeeKey, employee_name: b.employeeName,
+      position: b.position || '', personnel_group: b.personnelGroup || 'Non-Teaching',
+      monthly_salary: b.monthlySalary || 0, vl_earned: b.vlEarned || 0, sl_earned: b.slEarned || 0,
+      service_credits: b.serviceCredits || 0, wellness_quota: b.wellnessQuota ?? 5,
+      spl_quota: b.splQuota ?? 3, forced_leave_quota: b.forcedLeaveQuota ?? 5,
+      calamity_quota: b.calamityQuota ?? 5, as_of_date: b.asOfDate || '',
+      last_accrual_month: b.lastAccrualMonth || '', remarks: b.remarks || ''
+    }));
+  } else {
+    console.log('leave_balances skipped (run supabase_setup.sql to enable native table)');
+  }
+
+  const laProbe = await supabase.from('leave_applications').select('id', { count: 'exact' }).limit(1);
+  if (!laProbe.error) {
+    await seedTable('leave_applications', seededLeaveApplications, (a) => ({
+      school_id: String(a.schoolId), employee_key: a.employeeKey, office_department: a.officeDepartment || '',
+      last_name: a.lastName || '', first_name: a.firstName || '', middle_name: a.middleName || '',
+      date_of_filing: a.dateOfFiling || '', position: a.position || '', salary: a.salary || 0,
+      personnel_group: a.personnelGroup || 'Non-Teaching', leave_type: a.leaveType || 'Vacation Leave',
+      leave_details_type: a.leaveDetailsType || 'Within the Philippines',
+      leave_details_specify: a.leaveDetailsSpecify || '', working_days_applied: a.workingDaysApplied || 1,
+      inclusive_dates: a.inclusiveDates || '', commutation: a.commutation || 'Not Requested',
+      cert_as_of_date: a.certAsOfDate || '', vl_total_earned: a.vlTotalEarned || 0,
+      vl_less_this_app: a.vlLessThisApp || 0, vl_balance: a.vlBalance || 0,
+      sl_total_earned: a.slTotalEarned || 0, sl_less_this_app: a.slLessThisApp || 0,
+      sl_balance: a.slBalance || 0, recommendation: a.recommendation || 'For approval',
+      disapproval_reason: a.disapprovalReason || '', approved_days_with_pay: a.approvedDaysWithPay || 0,
+      approved_days_without_pay: a.approvedDaysWithoutPay || 0,
+      approved_others_specify: a.approvedOthersSpecify || '', status: a.status || 'Approved',
+      certifying_officer_name: a.certifyingOfficerName || '', certifying_officer_title: a.certifyingOfficerTitle || '',
+      recommending_officer_name: a.recommendingOfficerName || '', recommending_officer_title: a.recommendingOfficerTitle || '',
+      approving_officer_name: a.approvingOfficerName || '', approving_officer_title: a.approvingOfficerTitle || ''
+    }));
+  } else {
+    console.log('leave_applications skipped (run supabase_setup.sql to enable native table)');
+  }
 
   console.log('\nDone! Supabase database is populated and ready for online use.');
 }

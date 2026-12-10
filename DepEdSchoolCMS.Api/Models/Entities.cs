@@ -141,6 +141,74 @@ public class ServiceRecordEntry
     public string Remarks { get; set; } = "";
 }
 
+// Per-Personnel Leave Credits & Entitlements Ledger (EO 292 / DO 53 s. 2003 / DO 002 s. 2026)
+public class SchoolLeaveBalance
+{
+    public int Id { get; set; }
+    public string SchoolId { get; set; } = "502792";
+    public int? PersonnelId { get; set; }
+    public string EmployeeKey { get; set; } = "";
+    public string EmployeeName { get; set; } = "";
+    public string Position { get; set; } = "";
+    public string PersonnelGroup { get; set; } = "Non-Teaching"; // Teaching | Non-Teaching
+    public decimal MonthlySalary { get; set; }
+    public decimal VlEarned { get; set; } = 15m;
+    public decimal SlEarned { get; set; } = 15m;
+    public decimal ServiceCredits { get; set; } = 0m;
+    public decimal WellnessQuota { get; set; } = 5m;
+    public decimal SplQuota { get; set; } = 3m;
+    public decimal ForcedLeaveQuota { get; set; } = 5m;
+    public decimal CalamityQuota { get; set; } = 5m;
+    public string AsOfDate { get; set; } = "";
+    public string LastAccrualMonth { get; set; } = "";
+    public string Remarks { get; set; } = "";
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
+// Official Civil Service Form No. 6 (Revised 2020, Annex A) - Application for Leave
+public class SchoolLeaveApplication
+{
+    public int Id { get; set; }
+    public string SchoolId { get; set; } = "502792";
+    public int? PersonnelId { get; set; }
+    public string EmployeeKey { get; set; } = "";
+    public string OfficeDepartment { get; set; } = "UMINGAN II / DON MONTANO INTEGRATED SCHOOL";
+    public string LastName { get; set; } = "";
+    public string FirstName { get; set; } = "";
+    public string MiddleName { get; set; } = "";
+    public string DateOfFiling { get; set; } = "";
+    public string Position { get; set; } = "";
+    public decimal Salary { get; set; }
+    public string PersonnelGroup { get; set; } = "Non-Teaching";
+    public string LeaveType { get; set; } = "Vacation Leave";
+    public string LeaveDetailsType { get; set; } = "Within the Philippines";
+    public string LeaveDetailsSpecify { get; set; } = "";
+    public decimal WorkingDaysApplied { get; set; } = 1m;
+    public string InclusiveDates { get; set; } = "";
+    public string Commutation { get; set; } = "Not Requested";
+    public string CertAsOfDate { get; set; } = "";
+    public decimal VlTotalEarned { get; set; }
+    public decimal VlLessThisApp { get; set; }
+    public decimal VlBalance { get; set; }
+    public decimal SlTotalEarned { get; set; }
+    public decimal SlLessThisApp { get; set; }
+    public decimal SlBalance { get; set; }
+    public string Recommendation { get; set; } = "For approval";
+    public string DisapprovalReason { get; set; } = "";
+    public decimal ApprovedDaysWithPay { get; set; }
+    public decimal ApprovedDaysWithoutPay { get; set; }
+    public string ApprovedOthersSpecify { get; set; } = "";
+    public string Status { get; set; } = "Pending"; // Pending | Recommended | Approved | Disapproved | Cancelled
+    public string CertifyingOfficerName { get; set; } = "";
+    public string CertifyingOfficerTitle { get; set; } = "Administrative Officer II";
+    public string RecommendingOfficerName { get; set; } = "";
+    public string RecommendingOfficerTitle { get; set; } = "Principal III";
+    public string ApprovingOfficerName { get; set; } = "";
+    public string ApprovingOfficerTitle { get; set; } = "Assistant Schools Division Superintendent";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
 // Class Sections & Enrollment Breakdown
 public class SchoolClassSection
 {
