@@ -4,12 +4,14 @@ import {
   classifyPersonnelLeaveGroup,
   computeEmployeeLeaveSummary,
   doesApplicationDeduct,
+  getLeaveMonitorStatus,
   getLeaveTypeMeta,
   resolveMonthlySalary,
   splitFullName,
   validateLeaveCompliance
 } from '../utils/depedLeaveRules';
 import ClickableLeaveFormTemplate from './ClickableLeaveFormTemplate';
+import OnLeaveMonitoringTab from './OnLeaveMonitoringTab';
 import {
   LEAVE_SQL_MIGRATION,
   accrueMonthlyLeaveCredits,
@@ -53,7 +55,7 @@ export default function LeaveManagementSection({
   const schoolName = schoolCtx?.name || `School ${activeSid}`;
   const defaultOffice = `UMINGAN II / ${schoolName.toUpperCase()}`;
 
-  const [leaveSubView, setLeaveSubView] = useState('template'); // 'template' | 'monitor'
+  const [leaveSubView, setLeaveSubView] = useState('template'); // 'template' | 'onleave' | 'monitor'
   const [rosterSearch, setRosterSearch] = useState('');
   const [historyScope, setHistoryScope] = useState('selected'); // 'selected' | 'all'
   const [historyYearFilter, setHistoryYearFilter] = useState('ALL');
@@ -841,6 +843,27 @@ export default function LeaveManagementSection({
           </button>
           <button
             type="button"
+            onClick={() => setLeaveSubView('onleave')}
+            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center gap-2 ${
+              leaveSubView === 'onleave'
+                ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20'
+                : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+            }`}
+          >
+            <span>🚦</span>
+            <span>
+              On-Leave Monitoring System (
+              {
+                (leaveApplicationsList || []).filter((a) => {
+                  const st = getLeaveMonitorStatus(a, new Date().toISOString().slice(0, 10));
+                  return !st.isCancelledOrDisapproved && (st.isOnDate || st.isUpcoming);
+                }).length
+              }
+              )
+            </span>
+          </button>
+          <button
+            type="button"
             onClick={() => setLeaveSubView('monitor')}
             className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center gap-2 ${
               leaveSubView === 'monitor'
@@ -855,7 +878,9 @@ export default function LeaveManagementSection({
         <span className="text-[11px] text-slate-400 px-2">
           {leaveSubView === 'template'
             ? 'Zero-typing interactive form — staff info & leave credits pre-fill automatically.'
-            : 'Track balances, monthly accruals (+1.25 VL/SL), and chronological filing records.'}
+            : leaveSubView === 'onleave'
+              ? 'Real-time attendance tracker, overlapping leave alerts & class reliever monitor.'
+              : 'Track balances, monthly accruals (+1.25 VL/SL), and chronological filing records.'}
         </span>
       </div>
 
@@ -972,7 +997,7 @@ export default function LeaveManagementSection({
       )}
 
       {/* Main Content Switcher */}
-      {leaveSubView === 'template' ? (
+      {leaveSubView === 'template' && (
         <ClickableLeaveFormTemplate
           canEdit={canEdit}
           employeeRoster={employeeRoster}
@@ -989,7 +1014,28 @@ export default function LeaveManagementSection({
           onOpenRequestLogin={onOpenLogin}
           onBackToHistory={() => setLeaveSubView('monitor')}
         />
-      ) : (
+      )}
+
+      {leaveSubView === 'onleave' && (
+        <OnLeaveMonitoringTab
+          schoolName={schoolName}
+          canEdit={canEdit}
+          employeeRoster={employeeRoster}
+          personnelList={personnelList}
+          leaveApplicationsList={leaveApplicationsList}
+          onPrintForm={(app) => setPrintableApp(app)}
+          onQuickDecision={handleQuickDecision}
+          onInspectEmployee={(empKey) => {
+            if (setSelectedEmployeeKey) setSelectedEmployeeKey(empKey);
+            setHistoryScope('selected');
+            setLeaveSubView('monitor');
+          }}
+          onOpenNewLeaveForm={() => openNewApplicationModal(myRosterEntry || activeEmployee)}
+          showToast={showToast}
+        />
+      )}
+
+      {leaveSubView === 'monitor' && (
         /* Main Split Grid: Left Employee Roster | Right Balance Cards + History */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* LEFT: Employee Roster & Live Credit Badges */}

@@ -517,3 +517,215 @@ export const validateLeaveCompliance = ({
 
   return { warnings, infos, meta };
 };
+
+const MONTH_NAME_MAP = {
+  january: 1, jan: 1,
+  february: 2, feb: 2,
+  march: 3, mar: 3,
+  april: 4, apr: 4,
+  may: 5,
+  june: 6, jun: 6,
+  july: 7, jul: 7,
+  august: 8, aug: 8,
+  september: 9, sept: 9, sep: 9,
+  october: 10, oct: 10,
+  november: 11, nov: 11,
+  december: 12, dec: 12
+};
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+export const toIsoDateString = (year, month, day) => {
+  const y = Number(year);
+  const m = Number(month);
+  const d = Number(day);
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return `${y}-${pad2(m)}-${pad2(d)}`;
+};
+
+const expandIsoRange = (startIso, endIso, guardLimit = 400) => {
+  if (!startIso || !endIso) return [];
+  const s = new Date(`${startIso}T00:00:00`);
+  const e = new Date(`${endIso}T00:00:00`);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime()) || e < s) return [];
+  const out = [];
+  const cur = new Date(s);
+  let guard = 0;
+  while (cur <= e && guard < guardLimit) {
+    out.push(toIsoDateString(cur.getFullYear(), cur.getMonth() + 1, cur.getDate()));
+    cur.setDate(cur.getDate() + 1);
+    guard += 1;
+  }
+  return out.filter(Boolean);
+};
+
+// Parse all real DepEd CS Form No. 6 inclusiveDates formats into sorted unique YYYY-MM-DD dates.
+// Handles:
+// - "2026-09-28" / "2026-09-28 to 2026-10-02" / "2026-12-21, 2026-12-22"
+// - "DECEMBER 23, 2026"
+// - "DECEMBER 21, 22, 28, 29, 2026"
+// - "JUNE 11 & 18, 2026" / "APRIL 6 & 7, 2026"
+// - "December 14 - 15, 2023" / "December 20 - 22, 2023"
+// - "September 20 - October 3, 2021"
+export const extractLeaveDatesFromText = (inclusiveDatesStr, fallbackYear = null) => {
+  const raw = String(inclusiveDatesStr || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
+  if (!raw) return [];
+
+  const found = new Set();
+
+  // 1. Extract explicit ISO ranges first: YYYY-MM-DD (to|-) YYYY-MM-DD
+  let remaining = raw.replace(/(\d{4}-\d{2}-\d{2})\s*(?:-|to)\s*(\d{4}-\d{2}-\d{2})/gi, (_, sIso, eIso) => {
+    expandIsoRange(sIso, eIso).forEach((d) => found.add(d));
+    return ' ';
+  });
+
+  // 2. Extract standalone ISO dates: YYYY-MM-DD
+  remaining = remaining.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (iso) => {
+    const [y, m, d] = iso.split('-');
+    const valid = toIsoDateString(y, m, d);
+    if (valid) found.add(valid);
+    return ' ';
+  });
+
+  // 3. Extract cross-month natural ranges like "September 20 - October 3, 2021"
+  const monthKeysRegex = Object.keys(MONTH_NAME_MAP).join('|');
+  const crossMonthRegex = new RegExp(
+    `\\b(${monthKeysRegex})\\.?\\s+(\\d{1,2})(?:\\s*,\\s*(\\d{4}))?\\s*(?:-|to)\\s*(${monthKeysRegex})\\.?\\s+(\\d{1,2})(?:\\s*,?\\s*(\\d{4}))?\\b`,
+    'gi'
+  );
+  const yearFallbackMatch = raw.match(/\b(19\d{2}|20\d{2})\b/);
+  const defaultYear = Number(fallbackYear) || (yearFallbackMatch ? Number(yearFallbackMatch[1]) : new Date().getFullYear());
+
+  remaining = remaining.replace(crossMonthRegex, (_, m1Str, d1, y1, m2Str, d2, y2) => {
+    const m1 = MONTH_NAME_MAP[m1Str.toLowerCase()];
+    const m2 = MONTH_NAME_MAP[m2Str.toLowerCase()];
+    const endYear = Number(y2) || Number(y1) || defaultYear;
+    const startYear = Number(y1) || (m1 > m2 ? endYear - 1 : endYear);
+    const sIso = toIsoDateString(startYear, m1, d1);
+    const eIso = toIsoDateString(endYear, m2, d2);
+    expandIsoRange(sIso, eIso).forEach((d) => found.add(d));
+    return ' ';
+  });
+
+  // 4. Extract same-month date groups/lists/ranges like "DECEMBER 21, 22, 28, 29, 2026" or "JUNE 11 & 18, 2026" or "December 14 - 15, 2023"
+  const singleMonthBlockRegex = new RegExp(
+    `\\b(${monthKeysRegex})\\.?\\s+([^;a-zA-Z]*?(?:\\b(?:19\\d{2}|20\\d{2})\\b)?)(?=(?:\\b(?:${monthKeysRegex})\\b)|$)`,
+    'gi'
+  );
+  remaining = remaining.replace(singleMonthBlockRegex, (fullMatch, mStr, body) => {
+    const mNum = MONTH_NAME_MAP[mStr.toLowerCase()];
+    if (!mNum) return fullMatch;
+
+    const cleanBody = String(body || '')
+      .replace(/&/g, ',')
+      .replace(/\band\b/gi, ',');
+    const yrs = cleanBody.match(/\b(19\d{2}|20\d{2})\b/g);
+    const yr = yrs && yrs.length > 0 ? Number(yrs[yrs.length - 1]) : defaultYear;
+
+    // Strip year before parsing day tokens so "2026" is not misread, keeping track of trailing year
+    const bodyWithoutYear = cleanBody.replace(/\b(19\d{2}|20\d{2})\b/g, '');
+
+    // Same-month ranges like "14 - 15" or "20 - 22"
+    const bodyAfterRanges = bodyWithoutYear.replace(/(\d{1,2})\s*(?:-|to)\s*(\d{1,2})/gi, (_, dStart, dEnd) => {
+      const sIso = toIsoDateString(yr, mNum, dStart);
+      const eIso = toIsoDateString(yr, mNum, dEnd);
+      expandIsoRange(sIso, eIso).forEach((d) => found.add(d));
+      return ' ';
+    });
+
+    // Individual day numbers like "21, 22, 28, 29" or "11, 18"
+    const dayMatches = bodyAfterRanges.match(/\b(\d{1,2})\b/g) || [];
+    dayMatches.forEach((dStr) => {
+      const iso = toIsoDateString(yr, mNum, dStr);
+      if (iso) found.add(iso);
+    });
+
+    return ' ';
+  });
+
+  // 5. Fallback for numeric MM/DD/YYYY
+  remaining.replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (_, m, d, y) => {
+    const iso = toIsoDateString(y, m, d);
+    if (iso) found.add(iso);
+    return ' ';
+  });
+
+  return Array.from(found).sort();
+};
+
+// Given a sorted array of YYYY-MM-DD leave dates, calculate the next regular duty day (skipping Sat/Sun)
+export const computeReturnToDutyDate = (sortedDates = []) => {
+  if (!Array.isArray(sortedDates) || sortedDates.length === 0) return '';
+  const lastIso = sortedDates[sortedDates.length - 1];
+  const dt = new Date(`${lastIso}T00:00:00`);
+  if (Number.isNaN(dt.getTime())) return '';
+  dt.setDate(dt.getDate() + 1);
+  while (dt.getDay() === 0 || dt.getDay() === 6) {
+    dt.setDate(dt.getDate() + 1);
+  }
+  return toIsoDateString(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()) || '';
+};
+
+export const getLeaveMonitorStatus = (app, refDateStr) => {
+  const ref = String(refDateStr || '').trim() || new Date().toISOString().slice(0, 10);
+  const filingYear = String(app?.dateOfFiling || '').slice(0, 4);
+  const dates = extractLeaveDatesFromText(app?.inclusiveDates, /^\d{4}$/.test(filingYear) ? Number(filingYear) : null);
+
+  const statusNorm = String(app?.status || '').trim().toLowerCase();
+  const recNorm = String(app?.recommendation || '').trim().toLowerCase();
+  const isCancelledOrDisapproved =
+    statusNorm === 'disapproved' ||
+    statusNorm === 'cancelled' ||
+    statusNorm === 'rejected' ||
+    statusNorm === 'withdrawn' ||
+    recNorm === 'disapproval' ||
+    recNorm === 'disapproved';
+  const isPending = !isCancelledOrDisapproved && (statusNorm === 'pending' || recNorm === 'pending');
+
+  if (dates.length === 0) {
+    return {
+      dates: [],
+      startDate: '',
+      endDate: '',
+      returnToDutyDate: '',
+      state: isCancelledOrDisapproved ? 'disapproved' : 'unparsed',
+      isCancelledOrDisapproved,
+      isPending,
+      isOnDate: false,
+      isUpcoming: false,
+      isCompleted: false
+    };
+  }
+
+  const startDate = dates[0];
+  const endDate = dates[dates.length - 1];
+  const returnToDutyDate = computeReturnToDutyDate(dates);
+  const isOnDate = dates.includes(ref);
+  const isUpcoming = !isOnDate && dates.some((d) => d > ref);
+  const isCompleted = !isOnDate && !isUpcoming && endDate < ref;
+
+  let state = 'completed';
+  if (isCancelledOrDisapproved) {
+    state = 'disapproved';
+  } else if (isOnDate) {
+    state = isPending ? 'pending-today' : 'on-leave';
+  } else if (isUpcoming) {
+    state = isPending ? 'pending-upcoming' : 'scheduled';
+  }
+
+  return {
+    dates,
+    startDate,
+    endDate,
+    returnToDutyDate,
+    state,
+    isCancelledOrDisapproved,
+    isPending,
+    isOnDate,
+    isUpcoming,
+    isCompleted
+  };
+};
