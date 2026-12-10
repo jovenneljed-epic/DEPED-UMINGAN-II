@@ -123,6 +123,17 @@ async function run() {
     console.log('Seeded school_personnel:', ins.data.length);
   } else {
     console.log('school_personnel already has rows:', pCount);
+    const existingP = await supabase.from('school_personnel').select('id, school_id, full_name, employee_number');
+    if (existingP.error) throw existingP.error;
+    for (const orig of seeded.personnel || []) {
+      const match = (existingP.data || []).find(
+        (x) =>
+          String(x.school_id) === String(orig.schoolId) &&
+          ((orig.employeeNumber && String(x.employee_number) === String(orig.employeeNumber)) ||
+            String(x.full_name || '').toLowerCase() === String(orig.fullName || '').toLowerCase())
+      );
+      if (match) personnelIdMap.set(orig.id, match.id);
+    }
   }
 
   // 3. users
@@ -145,6 +156,7 @@ async function run() {
       if (!em || existingEmails.has(em)) continue;
       existingEmails.add(em);
       toInsert.push({
+        username: em,
         email: em,
         password: u.password,
         password_hash: u.password,
@@ -152,7 +164,8 @@ async function run() {
         school_id: u.schoolId || '',
         name: u.name,
         full_name: u.name,
-        is_verified: true
+        is_verified: true,
+        is_active: true
       });
     }
     if (toInsert.length > 0) {

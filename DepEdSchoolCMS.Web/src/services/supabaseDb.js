@@ -658,6 +658,7 @@ export async function ensureSupabaseSeeded(defaultUsers = [], force = false) {
         if (!em || existingEmails.has(em)) continue;
         existingEmails.add(em);
         uniqueNewUsers.push({
+          username: em,
           email: em,
           password: u.password,
           password_hash: u.password,
@@ -665,7 +666,8 @@ export async function ensureSupabaseSeeded(defaultUsers = [], force = false) {
           school_id: u.schoolId || '',
           name: u.name || em,
           full_name: u.name || em,
-          is_verified: true
+          is_verified: true,
+          is_active: true
         });
       }
       if (uniqueNewUsers.length > 0) {
@@ -889,6 +891,7 @@ export async function sbSyncPersonnelUser(person, explicitPassword = null) {
       .eq('id', matched.id);
   } else {
     await supabase.from('users').insert({
+      username: email,
       email,
       password: pwd,
       password_hash: pwd,
@@ -896,7 +899,8 @@ export async function sbSyncPersonnelUser(person, explicitPassword = null) {
       school_id: sid,
       name: person.fullName || email,
       full_name: person.fullName || email,
-      is_verified: true
+      is_verified: true,
+      is_active: true
     });
   }
 }
@@ -985,6 +989,7 @@ export async function sbSaveSchool(schoolData, isAdminActor) {
       const cleanEmail = cleanStr(schoolData.loginEmail).toLowerCase();
       const uRes = await supabase.from('users').select('id').ilike('email', cleanEmail).limit(1);
       const uRow = {
+        username: cleanEmail,
         email: cleanEmail,
         password: schoolData.loginPassword,
         password_hash: schoolData.loginPassword,
@@ -992,7 +997,8 @@ export async function sbSaveSchool(schoolData, isAdminActor) {
         school_id: sid,
         name: dbRow.principal || `School Head (${sid})`,
         full_name: dbRow.principal || `School Head (${sid})`,
-        is_verified: true
+        is_verified: true,
+        is_active: true
       };
       if (uRes.data?.[0]) {
         await supabase.from('users').update(uRow).eq('id', uRes.data[0].id);

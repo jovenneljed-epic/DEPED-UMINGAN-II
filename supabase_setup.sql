@@ -28,6 +28,12 @@ BEGIN
   ) THEN
     EXECUTE 'ALTER TABLE public.users ALTER COLUMN password_hash DROP NOT NULL';
   END IF;
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'username'
+  ) THEN
+    EXECUTE 'ALTER TABLE public.users ALTER COLUMN username DROP NOT NULL';
+  END IF;
 END $$;
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower
