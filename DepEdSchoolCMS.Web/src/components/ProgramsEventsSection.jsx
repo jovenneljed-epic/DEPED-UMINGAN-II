@@ -365,14 +365,14 @@ export default function ProgramsEventsSection({
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="bg-rose-500/15 text-rose-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-rose-500/30 uppercase tracking-widest">
-              📢 Early-Warning Programs, Events &amp; Advisories Hub
+              🔔 Notifications, Advisories &amp; Updates Hub
             </span>
             <span className="text-[11px] font-mono text-emerald-300 font-bold bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
               {schoolsDirectory.length} Connected Schools • Real-Time Dispatch
             </span>
           </div>
           <h2 className="text-2xl md:text-3xl font-black text-white">
-            UMINGAN DISTRICT II Coordination &amp; Early Notice System
+            UMINGAN DISTRICT II Notifications &amp; Updates System
           </h2>
           <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
             Centralized rapid-alert board so <strong>School Heads</strong>, <strong>Teaching Personnel</strong>, and <strong>Non-Teaching Staff</strong> receive district memos, deadlines, ManCom schedules, and school activities at the earliest time — with 1-click Messenger/GC blast &amp; read-receipt confirmation.
@@ -716,7 +716,7 @@ export default function ProgramsEventsSection({
       <div className="space-y-4">
         {filteredEvents.length === 0 ? (
           <div className="glass-card p-10 rounded-2xl text-center text-xs text-slate-400 italic">
-            No programs, events, or early advisories match the selected filters.
+            No notifications, advisories, or updates match the selected filters.
           </div>
         ) : (
           filteredEvents.map((ev) => {

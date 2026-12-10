@@ -4359,7 +4359,7 @@ function App() {
             <button onClick={() => { setHomeFeedFilter('news'); setSchoolTab('news'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'news' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>News</button>
             <button onClick={() => { setHomeFeedFilter('announcements'); setSchoolTab('announcements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'announcements' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Announcements</button>
             <button onClick={() => { setCurrentTab('events'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap flex items-center gap-1.5 ${currentTab === 'events' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>
-              <span>📅 Programs &amp; Events</span>
+              <span>🔔 Notifications &amp; Updates</span>
               {districtEventsList.length > 0 && (
                 <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-full ${currentTab === 'events' ? 'bg-slate-950 text-amber-300' : 'bg-rose-600 text-white'}`}>
                   {districtEventsList.length}
