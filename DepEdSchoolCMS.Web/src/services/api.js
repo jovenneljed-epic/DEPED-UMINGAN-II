@@ -1583,3 +1583,243 @@ export const deleteSchoolFile = async (id) =>
     deletePath: `/school-files/${id}`,
     id
   });
+
+// ==========================================
+// 15. DEPED SERVICE RECORD SYSTEM API (CSC FORM 211)
+// ==========================================
+
+function normalizeServiceRecordEntry(e) {
+  if (!e) return null;
+  return {
+    id: e.id || e.Id,
+    serviceRecordId: e.serviceRecordId || e.ServiceRecordId,
+    schoolId: e.schoolId || e.SchoolId || '',
+    sortOrder: e.sortOrder ?? e.SortOrder ?? 1,
+    dateFrom: e.dateFrom || e.DateFrom || '',
+    dateTo: e.dateTo || e.DateTo || '',
+    designation: e.designation || e.Designation || '',
+    status: e.status || e.Status || '',
+    salary: e.salary !== undefined && e.salary !== null ? String(e.salary) : (e.Salary !== undefined && e.Salary !== null ? String(e.Salary) : ''),
+    officeEntityDiv: e.officeEntityDiv || e.OfficeEntityDiv || '',
+    leaveAbsWop: e.leaveAbsWop || e.LeaveAbsWop || 'None',
+    separationDate: e.separationDate || e.SeparationDate || 'None',
+    separationCause: e.separationCause || e.SeparationCause || 'None',
+    remarks: e.remarks || e.Remarks || ''
+  };
+}
+
+function normalizeServiceRecord(r) {
+  if (!r) return null;
+  const rawEntries = r.entries || r.Entries || [];
+  return {
+    id: r.id || r.Id,
+    schoolId: r.schoolId || r.SchoolId || '',
+    personnelId: r.personnelId ?? r.PersonnelId ?? null,
+    employeeName: r.employeeName || r.EmployeeName || '',
+    maidenName: r.maidenName || r.MaidenName || '',
+    birthDate: r.birthDate || r.BirthDate || '',
+    birthPlace: r.birthPlace || r.BirthPlace || '',
+    firstDayOfService: r.firstDayOfService || r.FirstDayOfService || '',
+    tin: r.tin || r.Tin || '',
+    gsisBpNumber: r.gsisBpNumber || r.GsisBpNumber || '',
+    employeeNumber: r.employeeNumber || r.EmployeeNumber || '',
+    certifiedCorrectName: r.certifiedCorrectName || r.CertifiedCorrectName || '',
+    certifiedCorrectTitle: r.certifiedCorrectTitle || r.CertifiedCorrectTitle || '',
+    certifiedByName: r.certifiedByName || r.CertifiedByName || '',
+    certifiedByTitle: r.certifiedByTitle || r.CertifiedByTitle || '',
+    notedByName: r.notedByName || r.NotedByName || '',
+    notedByTitle: r.notedByTitle || r.NotedByTitle || '',
+    updatedAt: r.updatedAt || r.UpdatedAt || new Date().toISOString(),
+    entries: rawEntries
+      .map(normalizeServiceRecordEntry)
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || (a.id || 0) - (b.id || 0))
+  };
+}
+
+export const getSchoolServiceRecords = async (schoolId) => {
+  try {
+    const res = await client.get(`/schools/${schoolId}/service-records`);
+    return res.data.map(normalizeServiceRecord);
+  } catch {
+    const store = getStore('serviceRecords', seededData.serviceRecords || []);
+    return store
+      .filter((r) => String(getRecordSchoolId(r)) === String(schoolId))
+      .map(normalizeServiceRecord)
+      .sort((a, b) => (a.employeeName || '').localeCompare(b.employeeName || ''));
+  }
+};
+
+export const saveSchoolServiceRecord = async (schoolId, data) => {
+  const payload = {
+    schoolId,
+    personnelId: data.personnelId ? parseInt(data.personnelId) : null,
+    employeeName: (data.employeeName || '').trim(),
+    maidenName: (data.maidenName || '').trim(),
+    birthDate: (data.birthDate || '').trim(),
+    birthPlace: (data.birthPlace || '').trim(),
+    firstDayOfService: (data.firstDayOfService || '').trim(),
+    tin: (data.tin || '').trim(),
+    gsisBpNumber: (data.gsisBpNumber || '').trim(),
+    employeeNumber: (data.employeeNumber || '').trim(),
+    certifiedCorrectName: (data.certifiedCorrectName || '').trim(),
+    certifiedCorrectTitle: (data.certifiedCorrectTitle || '').trim(),
+    certifiedByName: (data.certifiedByName || '').trim(),
+    certifiedByTitle: (data.certifiedByTitle || '').trim(),
+    notedByName: (data.notedByName || '').trim(),
+    notedByTitle: (data.notedByTitle || '').trim(),
+    entries: Array.isArray(data.entries) ? data.entries.map((e, idx) => ({
+      schoolId,
+      sortOrder: parseInt(e.sortOrder) || idx + 1,
+      dateFrom: (e.dateFrom || '').trim(),
+      dateTo: (e.dateTo || '').trim(),
+      designation: (e.designation || '').trim(),
+      status: (e.status || '').trim(),
+      salary: e.salary !== undefined && e.salary !== null ? String(e.salary).trim() : '',
+      officeEntityDiv: (e.officeEntityDiv || '').trim(),
+      leaveAbsWop: (e.leaveAbsWop || 'None').trim(),
+      separationDate: (e.separationDate || 'None').trim(),
+      separationCause: (e.separationCause || 'None').trim(),
+      remarks: (e.remarks || '').trim()
+    })) : []
+  };
+
+  try {
+    if (data.id) {
+      const res = await client.put(`/service-records/${data.id}`, payload);
+      return normalizeServiceRecord(res.data);
+    } else {
+      const res = await client.post(`/schools/${schoolId}/service-records`, payload);
+      return normalizeServiceRecord(res.data);
+    }
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save service record.');
+    const store = getStore('serviceRecords', seededData.serviceRecords || []);
+    if (data.id) {
+      const idx = store.findIndex((r) => r.id === data.id);
+      if (idx < 0) throw new Error('Service record not found.');
+      const existingSchoolId = getRecordSchoolId(store[idx]);
+      requireSchoolAccess(existingSchoolId);
+      const updated = {
+        ...store[idx],
+        ...payload,
+        schoolId: existingSchoolId,
+        id: data.id,
+        updatedAt: new Date().toISOString(),
+        entries: store[idx].entries || payload.entries || []
+      };
+      store[idx] = updated;
+      setStore('serviceRecords', store);
+      return normalizeServiceRecord(updated);
+    } else {
+      requireSchoolAccess(schoolId);
+      const newId = Date.now();
+      const created = {
+        ...payload,
+        id: newId,
+        schoolId,
+        updatedAt: new Date().toISOString(),
+        entries: (payload.entries || []).map((e, i) => ({
+          ...e,
+          id: newId + i + 1,
+          serviceRecordId: newId,
+          schoolId
+        }))
+      };
+      store.push(created);
+      setStore('serviceRecords', store);
+      return normalizeServiceRecord(created);
+    }
+  }
+};
+
+export const deleteSchoolServiceRecord = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'serviceRecords',
+    defaultData: seededData.serviceRecords || [],
+    deletePath: `/service-records/${id}`,
+    id
+  });
+
+export const saveServiceRecordEntry = async (serviceRecordId, schoolId, entryData) => {
+  const payload = {
+    serviceRecordId,
+    schoolId,
+    sortOrder: parseInt(entryData.sortOrder) || 0,
+    dateFrom: (entryData.dateFrom || '').trim(),
+    dateTo: (entryData.dateTo || '').trim(),
+    designation: (entryData.designation || '').trim(),
+    status: (entryData.status || '').trim(),
+    salary: entryData.salary !== undefined && entryData.salary !== null ? String(entryData.salary).trim() : '',
+    officeEntityDiv: (entryData.officeEntityDiv || '').trim(),
+    leaveAbsWop: (entryData.leaveAbsWop || 'None').trim(),
+    separationDate: (entryData.separationDate || 'None').trim(),
+    separationCause: (entryData.separationCause || 'None').trim(),
+    remarks: (entryData.remarks || '').trim()
+  };
+
+  try {
+    if (entryData.id) {
+      const res = await client.put(`/service-records/entries/${entryData.id}`, payload);
+      return normalizeServiceRecordEntry(res.data);
+    } else {
+      const res = await client.post(`/service-records/${serviceRecordId}/entries`, payload);
+      return normalizeServiceRecordEntry(res.data);
+    }
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save service record entry.');
+    const store = getStore('serviceRecords', seededData.serviceRecords || []);
+    const recIdx = store.findIndex((r) => r.id === serviceRecordId);
+    if (recIdx < 0) throw new Error('Parent service record not found.');
+    const recSchoolId = getRecordSchoolId(store[recIdx]);
+    requireSchoolAccess(recSchoolId);
+
+    const existingEntries = Array.isArray(store[recIdx].entries) ? [...store[recIdx].entries] : [];
+    if (entryData.id) {
+      const eIdx = existingEntries.findIndex((e) => e.id === entryData.id);
+      if (eIdx < 0) throw new Error('Service record entry not found.');
+      const updatedEntry = {
+        ...existingEntries[eIdx],
+        ...payload,
+        id: entryData.id,
+        serviceRecordId,
+        schoolId: recSchoolId,
+        sortOrder: payload.sortOrder > 0 ? payload.sortOrder : existingEntries[eIdx].sortOrder
+      };
+      existingEntries[eIdx] = updatedEntry;
+      store[recIdx] = { ...store[recIdx], entries: existingEntries, updatedAt: new Date().toISOString() };
+      setStore('serviceRecords', store);
+      return normalizeServiceRecordEntry(updatedEntry);
+    } else {
+      const maxOrder = existingEntries.reduce((m, e) => Math.max(m, e.sortOrder || 0), 0);
+      const createdEntry = {
+        ...payload,
+        id: Date.now(),
+        serviceRecordId,
+        schoolId: recSchoolId,
+        sortOrder: payload.sortOrder > 0 ? payload.sortOrder : maxOrder + 1
+      };
+      existingEntries.push(createdEntry);
+      store[recIdx] = { ...store[recIdx], entries: existingEntries, updatedAt: new Date().toISOString() };
+      setStore('serviceRecords', store);
+      return normalizeServiceRecordEntry(createdEntry);
+    }
+  }
+};
+
+export const deleteServiceRecordEntry = async (entryId) => {
+  try {
+    await client.delete(`/service-records/entries/${entryId}`);
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete service record entry.');
+    const store = getStore('serviceRecords', seededData.serviceRecords || []);
+    const recIdx = store.findIndex((r) => (r.entries || []).some((e) => e.id === entryId));
+    if (recIdx < 0) return;
+    requireSchoolAccess(getRecordSchoolId(store[recIdx]));
+    store[recIdx] = {
+      ...store[recIdx],
+      entries: (store[recIdx].entries || []).filter((e) => e.id !== entryId),
+      updatedAt: new Date().toISOString()
+    };
+    setStore('serviceRecords', store);
+  }
+};

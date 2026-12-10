@@ -528,6 +528,57 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
         return await q.OrderByDescending(f => f.ActivityDate).ThenByDescending(f => f.CreatedAt).ToListAsync();
     }
 
+    [HttpGet("{schoolId}/service-records")]
+    public async Task<ActionResult<IEnumerable<SchoolServiceRecord>>> GetServiceRecords(string schoolId)
+    {
+        var records = await db.ServiceRecords
+            .Where(r => r.SchoolId == schoolId)
+            .OrderBy(r => r.EmployeeName)
+            .ToListAsync();
+        var entries = await db.ServiceRecordEntries
+            .Where(e => e.SchoolId == schoolId)
+            .OrderBy(e => e.SortOrder)
+            .ThenBy(e => e.Id)
+            .ToListAsync();
+        var byRecord = entries.GroupBy(e => e.ServiceRecordId).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var rec in records)
+        {
+            rec.Entries = byRecord.TryGetValue(rec.Id, out var list) ? list : new List<ServiceRecordEntry>();
+        }
+        return Ok(records);
+    }
+
+    [HttpPost("{schoolId}/service-records")]
+    public async Task<IActionResult> AddServiceRecord(string schoolId, [FromBody] SchoolServiceRecord rec)
+    {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
+        var initialEntries = rec.Entries ?? new List<ServiceRecordEntry>();
+        rec.Id = 0;
+        rec.SchoolId = schoolId;
+        rec.UpdatedAt = DateTime.UtcNow;
+        db.ServiceRecords.Add(rec);
+        await db.SaveChangesAsync();
+
+        int sortOrder = 1;
+        foreach (var entry in initialEntries)
+        {
+            entry.Id = 0;
+            entry.ServiceRecordId = rec.Id;
+            entry.SchoolId = schoolId;
+            entry.SortOrder = entry.SortOrder > 0 ? entry.SortOrder : sortOrder;
+            sortOrder++;
+            db.ServiceRecordEntries.Add(entry);
+        }
+        await db.SaveChangesAsync();
+
+        rec.Entries = await db.ServiceRecordEntries
+            .Where(e => e.ServiceRecordId == rec.Id)
+            .OrderBy(e => e.SortOrder)
+            .ThenBy(e => e.Id)
+            .ToListAsync();
+        return Ok(rec);
+    }
+
     [HttpPost("{schoolId}/files")]
     public async Task<IActionResult> AddFile(string schoolId, [FromBody] SchoolFileItem f)
     {
@@ -858,6 +909,117 @@ public class PersonnelController(SchoolCmsDbContext db) : ControllerBase
         if (linkedUsers.Count > 0) db.Users.RemoveRange(linkedUsers);
 
         db.Personnel.Remove(p);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+}
+
+[ApiController]
+[Route("api/service-records")]
+public class ServiceRecordsController(SchoolCmsDbContext db) : ControllerBase
+{
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<SchoolServiceRecord>> GetById(int id)
+    {
+        var rec = await db.ServiceRecords.FindAsync(id);
+        if (rec is null) return NotFound();
+        rec.Entries = await db.ServiceRecordEntries
+            .Where(e => e.ServiceRecordId == id)
+            .OrderBy(e => e.SortOrder)
+            .ThenBy(e => e.Id)
+            .ToListAsync();
+        return Ok(rec);
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] SchoolServiceRecord input)
+    {
+        var rec = await db.ServiceRecords.FindAsync(id);
+        if (rec is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, rec.SchoolId, out _) is { } authErr) return authErr;
+
+        input.Id = id;
+        input.SchoolId = rec.SchoolId;
+        input.UpdatedAt = DateTime.UtcNow;
+        db.Entry(rec).CurrentValues.SetValues(input);
+        await db.SaveChangesAsync();
+
+        rec.Entries = await db.ServiceRecordEntries
+            .Where(e => e.ServiceRecordId == id)
+            .OrderBy(e => e.SortOrder)
+            .ThenBy(e => e.Id)
+            .ToListAsync();
+        return Ok(rec);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var rec = await db.ServiceRecords.FindAsync(id);
+        if (rec is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, rec.SchoolId, out _) is { } authErr) return authErr;
+
+        var entries = await db.ServiceRecordEntries.Where(e => e.ServiceRecordId == id).ToListAsync();
+        if (entries.Count > 0) db.ServiceRecordEntries.RemoveRange(entries);
+        db.ServiceRecords.Remove(rec);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPost("{id:int}/entries")]
+    public async Task<IActionResult> AddEntry(int id, [FromBody] ServiceRecordEntry entry)
+    {
+        var rec = await db.ServiceRecords.FindAsync(id);
+        if (rec is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, rec.SchoolId, out _) is { } authErr) return authErr;
+
+        var maxOrder = await db.ServiceRecordEntries
+            .Where(e => e.ServiceRecordId == id)
+            .Select(e => (int?)e.SortOrder)
+            .MaxAsync() ?? 0;
+
+        entry.Id = 0;
+        entry.ServiceRecordId = id;
+        entry.SchoolId = rec.SchoolId;
+        if (entry.SortOrder <= 0) entry.SortOrder = maxOrder + 1;
+
+        rec.UpdatedAt = DateTime.UtcNow;
+        db.ServiceRecordEntries.Add(entry);
+        await db.SaveChangesAsync();
+        return Ok(entry);
+    }
+
+    [HttpPut("entries/{entryId:int}")]
+    public async Task<IActionResult> UpdateEntry(int entryId, [FromBody] ServiceRecordEntry input)
+    {
+        var entry = await db.ServiceRecordEntries.FindAsync(entryId);
+        if (entry is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, entry.SchoolId, out _) is { } authErr) return authErr;
+
+        input.Id = entryId;
+        input.ServiceRecordId = entry.ServiceRecordId;
+        input.SchoolId = entry.SchoolId;
+        if (input.SortOrder <= 0) input.SortOrder = entry.SortOrder;
+        db.Entry(entry).CurrentValues.SetValues(input);
+
+        var parent = await db.ServiceRecords.FindAsync(entry.ServiceRecordId);
+        if (parent is not null) parent.UpdatedAt = DateTime.UtcNow;
+
+        await db.SaveChangesAsync();
+        return Ok(entry);
+    }
+
+    [HttpDelete("entries/{entryId:int}")]
+    public async Task<IActionResult> DeleteEntry(int entryId)
+    {
+        var entry = await db.ServiceRecordEntries.FindAsync(entryId);
+        if (entry is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, entry.SchoolId, out _) is { } authErr) return authErr;
+
+        var parent = await db.ServiceRecords.FindAsync(entry.ServiceRecordId);
+        if (parent is not null) parent.UpdatedAt = DateTime.UtcNow;
+
+        db.ServiceRecordEntries.Remove(entry);
         await db.SaveChangesAsync();
         return NoContent();
     }

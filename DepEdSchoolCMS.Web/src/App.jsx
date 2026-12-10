@@ -50,7 +50,12 @@ import {
   deleteSchoolHealth,
   getSchoolFiles,
   saveSchoolFile,
-  deleteSchoolFile
+  deleteSchoolFile,
+  getSchoolServiceRecords,
+  saveSchoolServiceRecord,
+  deleteSchoolServiceRecord,
+  saveServiceRecordEntry,
+  deleteServiceRecordEntry
 } from './services/api';
 
 function App() {
@@ -338,6 +343,47 @@ function App() {
   const [staffCredentialSearch, setStaffCredentialSearch] = useState('');
   const [staffNewPasswords, setStaffNewPasswords] = useState({});
 
+  // Per-School DepEd Service Record System State (CSC Form 211)
+  const [schoolServiceRecordsList, setSchoolServiceRecordsList] = useState([]);
+  const [selectedServiceRecordId, setSelectedServiceRecordId] = useState(null);
+  const [serviceRecordSearch, setServiceRecordSearch] = useState('');
+  const [expandDittoRows, setExpandDittoRows] = useState(true);
+  const [showServiceRecordModal, setShowServiceRecordModal] = useState(false);
+  const [serviceRecordForm, setServiceRecordForm] = useState({
+    id: null,
+    personnelId: '',
+    employeeName: '',
+    maidenName: '',
+    birthDate: '',
+    birthPlace: 'Umingan, Pangasinan',
+    firstDayOfService: '',
+    tin: '',
+    gsisBpNumber: '',
+    employeeNumber: '',
+    certifiedCorrectName: '',
+    certifiedCorrectTitle: 'School Principal III',
+    certifiedByName: '',
+    certifiedByTitle: '',
+    notedByName: 'ARVIN R. PURISIMA',
+    notedByTitle: 'Administrative Officer V'
+  });
+  const [showServiceEntryModal, setShowServiceEntryModal] = useState(false);
+  const [serviceEntryTargetRecordId, setServiceEntryTargetRecordId] = useState(null);
+  const [serviceEntryForm, setServiceEntryForm] = useState({
+    id: null,
+    sortOrder: 1,
+    dateFrom: '',
+    dateTo: 'PRESENT',
+    designation: 'Teacher I',
+    status: 'Permanent',
+    salary: '',
+    officeEntityDiv: '',
+    leaveAbsWop: 'None',
+    separationDate: 'None',
+    separationCause: 'None',
+    remarks: ''
+  });
+
   useEffect(() => {
     fetchDistrictSchoolsFromDatabase();
     fetchAllDistrictPosts();
@@ -362,6 +408,8 @@ function App() {
       setSchoolMooeList([]);
       setSchoolHealthList([]);
       setSchoolFilesList([]);
+      setSchoolServiceRecordsList([]);
+      setSelectedServiceRecordId(null);
       setStaffAccountsList([]);
       fetchPerSchoolData(activeSchoolId);
     }
@@ -495,7 +543,7 @@ function App() {
   async function fetchPerSchoolData(schoolId) {
     if (!schoolId) return;
     try {
-      const [personnel, sections, trends, movements, learners, inventory, mooe, health, files] = await Promise.all([
+      const [personnel, sections, trends, movements, learners, inventory, mooe, health, files, serviceRecords] = await Promise.all([
         getSchoolPersonnel(schoolId),
         getSchoolSections(schoolId),
         getSchoolEnrollmentTrends(schoolId),
@@ -504,7 +552,8 @@ function App() {
         getSchoolInventory(schoolId),
         getSchoolMooe(schoolId),
         getSchoolHealth(schoolId),
-        getSchoolFiles(schoolId)
+        getSchoolFiles(schoolId),
+        getSchoolServiceRecords(schoolId)
       ]);
       setSchoolPersonnelList(personnel || []);
       setSchoolSectionsList(sections || []);
@@ -515,6 +564,14 @@ function App() {
       setSchoolMooeList(mooe || []);
       setSchoolHealthList(health || []);
       setSchoolFilesList(files || []);
+      setSchoolServiceRecordsList(serviceRecords || []);
+      if (serviceRecords && serviceRecords.length > 0) {
+        setSelectedServiceRecordId((prev) =>
+          prev && serviceRecords.some((r) => r.id === prev) ? prev : serviceRecords[0].id
+        );
+      } else {
+        setSelectedServiceRecordId(null);
+      }
     } catch (err) {
       console.warn('Failed to load per-school data:', err);
     }
@@ -550,6 +607,8 @@ function App() {
     setShowMooeModal(false);
     setShowHealthModal(false);
     setShowFileModal(false);
+    setShowServiceRecordModal(false);
+    setShowServiceEntryModal(false);
     setShowStaffCredentialsModal(false);
     setStaffAccountsList([]);
     showToast('Signed out of portal.', 'success');
@@ -1374,6 +1433,907 @@ function App() {
     showToast('Post deleted.', 'success');
     await fetchModuleItems(sid, schoolTab);
     await fetchAllDistrictPosts();
+  };
+
+  // ==========================================
+  // DEPED SERVICE RECORD SYSTEM HELPERS & VIEW
+  // ==========================================
+  const isDittoValue = (val) => {
+    const v = String(val || '').trim().toLowerCase();
+    return v === '-do-' || v === '−do−' || v === 'do' || v === '`';
+  };
+
+  const resolveServiceRecordRows = (entries = []) => {
+    let lastDesig = '';
+    let lastStatus = '';
+    let lastOffice = '';
+    let lastLeave = 'None';
+    let lastSepDate = 'None';
+    let lastSepCause = 'None';
+    let lastRemarks = '';
+    return entries.map((e) => {
+      const desig = isDittoValue(e.designation) ? lastDesig : (e.designation || '');
+      const status = isDittoValue(e.status) ? lastStatus : (e.status || '');
+      const office = isDittoValue(e.officeEntityDiv) ? lastOffice : (e.officeEntityDiv || '');
+      const leave = isDittoValue(e.leaveAbsWop) ? lastLeave : (e.leaveAbsWop || 'None');
+      const sepDate = isDittoValue(e.separationDate) ? lastSepDate : (e.separationDate || 'None');
+      const sepCause = isDittoValue(e.separationCause) ? lastSepCause : (e.separationCause || 'None');
+      const remarks = isDittoValue(e.remarks) ? lastRemarks : (e.remarks || '');
+      if (desig) lastDesig = desig;
+      if (status) lastStatus = status;
+      if (office) lastOffice = office;
+      if (leave) lastLeave = leave;
+      if (sepDate) lastSepDate = sepDate;
+      if (sepCause) lastSepCause = sepCause;
+      if (e.remarks && !isDittoValue(e.remarks)) lastRemarks = e.remarks;
+      return {
+        ...e,
+        resolvedDesignation: desig || e.designation || '-',
+        resolvedStatus: status || e.status || '-',
+        resolvedOfficeEntityDiv: office || e.officeEntityDiv || '-',
+        resolvedLeaveAbsWop: leave || e.leaveAbsWop || 'None',
+        resolvedSeparationDate: sepDate || e.separationDate || 'None',
+        resolvedSeparationCause: sepCause || e.separationCause || 'None',
+        resolvedRemarks: remarks || e.remarks || 'None'
+      };
+    });
+  };
+
+  const formatAnnualSalary = (val) => {
+    const s = String(val || '').trim();
+    if (!s || s === '-' || s.toLowerCase() === 'none') return s || '—';
+    const num = Number(s.replace(/,/g, ''));
+    if (!Number.isFinite(num) || num <= 0) return s;
+    return `₱${num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+  };
+
+  const findPersonnelServiceRecord = (person) => {
+    if (!person || !schoolServiceRecordsList.length) return null;
+    const byId = schoolServiceRecordsList.find((r) => r.personnelId && r.personnelId === person.id);
+    if (byId) return byId;
+    const emp = String(person.employeeNumber || '').trim();
+    if (emp) {
+      const byEmp = schoolServiceRecordsList.find((r) => String(r.employeeNumber || '').trim() === emp);
+      if (byEmp) return byEmp;
+    }
+    const clean = (str) => String(str || '').toUpperCase().replace(/[,.\s]+/g, ' ').trim();
+    const target = clean(person.fullName);
+    if (!target) return null;
+    return schoolServiceRecordsList.find((r) => {
+      const en = clean(r.employeeName);
+      const mn = clean(r.maidenName);
+      return en === target || mn === target;
+    }) || null;
+  };
+
+  const openCreateServiceRecordModal = (prefillPersonnel = null) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    const schoolObj = schoolsDirectory.find((s) => String(s.school_id) === String(sid)) || selectedSchool;
+    setServiceRecordForm({
+      id: null,
+      personnelId: prefillPersonnel?.id || '',
+      employeeName: prefillPersonnel?.fullName || '',
+      maidenName: '',
+      birthDate: prefillPersonnel?.dateOfBirth ? String(prefillPersonnel.dateOfBirth).substring(0, 10) : '',
+      birthPlace: 'Umingan, Pangasinan',
+      firstDayOfService: prefillPersonnel?.firstDayOfService || prefillPersonnel?.dateOfOriginalAppointment || '',
+      tin: prefillPersonnel?.tin || '',
+      gsisBpNumber: prefillPersonnel?.gsisBpn || '',
+      employeeNumber: prefillPersonnel?.employeeNumber || '',
+      certifiedCorrectName: schoolObj?.principal ? schoolObj.principal.split(',')[0].trim() : 'ARMANDO V. DE GUZMAN, PhD, MTh',
+      certifiedCorrectTitle: 'School Principal III',
+      certifiedByName: '',
+      certifiedByTitle: '',
+      notedByName: 'ARVIN R. PURISIMA',
+      notedByTitle: 'Administrative Officer V'
+    });
+    setShowServiceRecordModal(true);
+  };
+
+  const openEditServiceRecordModal = (rec) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    setServiceRecordForm({
+      id: rec.id,
+      personnelId: rec.personnelId || '',
+      employeeName: rec.employeeName || '',
+      maidenName: rec.maidenName || '',
+      birthDate: rec.birthDate || '',
+      birthPlace: rec.birthPlace || '',
+      firstDayOfService: rec.firstDayOfService || '',
+      tin: rec.tin || '',
+      gsisBpNumber: rec.gsisBpNumber || '',
+      employeeNumber: rec.employeeNumber || '',
+      certifiedCorrectName: rec.certifiedCorrectName || '',
+      certifiedCorrectTitle: rec.certifiedCorrectTitle || '',
+      certifiedByName: rec.certifiedByName || '',
+      certifiedByTitle: rec.certifiedByTitle || '',
+      notedByName: rec.notedByName || '',
+      notedByTitle: rec.notedByTitle || ''
+    });
+    setShowServiceRecordModal(true);
+  };
+
+  const handleOpenServiceRecordForPersonnel = (person, targetMode = 'public') => {
+    const existing = findPersonnelServiceRecord(person);
+    if (targetMode === 'workspace') {
+      setSchoolTab('servicerecords');
+    } else {
+      setPublicSchoolTab('servicerecords');
+    }
+    if (existing) {
+      setSelectedServiceRecordId(existing.id);
+      setServiceRecordSearch('');
+      showToast(`Opened Service Record for ${existing.employeeName}`, 'success');
+    } else if (canEditSchool(selectedSchool?.school_id || loggedInSchoolId)) {
+      openCreateServiceRecordModal(person);
+    } else {
+      showToast(`No Service Record encoded yet for ${person.fullName}. School staff may create one after signing in.`, 'info');
+    }
+  };
+
+  const handleSaveServiceRecordHeader = async (e) => {
+    e.preventDefault();
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    try {
+      let initialEntries = [];
+      if (!serviceRecordForm.id && serviceRecordForm.personnelId) {
+        const matched = schoolPersonnelList.find((p) => String(p.id) === String(serviceRecordForm.personnelId));
+        if (matched) {
+          const schoolObj = schoolsDirectory.find((s) => String(s.school_id) === String(sid)) || selectedSchool;
+          initialEntries = [{
+            sortOrder: 1,
+            dateFrom: serviceRecordForm.firstDayOfService || new Date().toISOString().substring(0, 10),
+            dateTo: 'PRESENT',
+            designation: matched.plantillaPosition || 'Teacher I',
+            status: matched.employmentStatus || 'Permanent',
+            salary: matched.monthlySalary ? String(Math.round(Number(matched.monthlySalary) * 12)) : '',
+            officeEntityDiv: `${schoolObj?.name || sid}/ ${schoolObj?.zone || 'Umingan District II'}`,
+            leaveAbsWop: 'None',
+            separationDate: 'None',
+            separationCause: 'None',
+            remarks: `SG ${matched.salaryGrade || 11} Step ${matched.stepIncrement || 1}`
+          }];
+        }
+      }
+      const saved = await saveSchoolServiceRecord(sid, { ...serviceRecordForm, entries: initialEntries });
+      setShowServiceRecordModal(false);
+      await fetchPerSchoolData(sid);
+      if (saved?.id) setSelectedServiceRecordId(saved.id);
+      showToast(serviceRecordForm.id ? 'Service Record profile updated!' : 'New Service Record initialized!', 'success');
+    } catch (err) {
+      showToast(err.message || 'Failed to save Service Record.', 'error');
+    }
+  };
+
+  const handleDeleteServiceRecord = async (rec) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    if (!window.confirm(`Delete the entire Service Record of ${rec.employeeName}? All service lines for this employee will be removed.`)) return;
+    try {
+      await deleteSchoolServiceRecord(rec.id);
+      showToast('Service Record deleted.', 'success');
+      setSelectedServiceRecordId(null);
+      await fetchPerSchoolData(sid);
+    } catch (err) {
+      showToast(err.message || 'Failed to delete Service Record.', 'error');
+    }
+  };
+
+  const openServiceEntryModal = (rec, entry = null, duplicateFrom = null) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    const resolvedList = resolveServiceRecordRows(rec.entries || []);
+    const lastResolved = resolvedList[resolvedList.length - 1];
+    setServiceEntryTargetRecordId(rec.id);
+
+    if (entry) {
+      setServiceEntryForm({
+        id: entry.id,
+        sortOrder: entry.sortOrder || 1,
+        dateFrom: entry.dateFrom || '',
+        dateTo: entry.dateTo || '',
+        designation: entry.designation || '',
+        status: entry.status || '',
+        salary: entry.salary || '',
+        officeEntityDiv: entry.officeEntityDiv || '',
+        leaveAbsWop: entry.leaveAbsWop || 'None',
+        separationDate: entry.separationDate || 'None',
+        separationCause: entry.separationCause || 'None',
+        remarks: entry.remarks || ''
+      });
+    } else if (duplicateFrom) {
+      const resolvedDup = resolvedList.find((x) => x.id === duplicateFrom.id) || duplicateFrom;
+      setServiceEntryForm({
+        id: null,
+        sortOrder: (rec.entries?.length || 0) + 1,
+        dateFrom: '01/01/2026',
+        dateTo: 'PRESENT',
+        designation: resolvedDup.resolvedDesignation || duplicateFrom.designation || '-do-',
+        status: resolvedDup.resolvedStatus || duplicateFrom.status || 'Permanent',
+        salary: duplicateFrom.salary || '',
+        officeEntityDiv: resolvedDup.resolvedOfficeEntityDiv || duplicateFrom.officeEntityDiv || '',
+        leaveAbsWop: 'None',
+        separationDate: 'None',
+        separationCause: 'None',
+        remarks: ''
+      });
+    } else {
+      setServiceEntryForm({
+        id: null,
+        sortOrder: (rec.entries?.length || 0) + 1,
+        dateFrom: '',
+        dateTo: 'PRESENT',
+        designation: lastResolved ? lastResolved.resolvedDesignation : 'Teacher I',
+        status: lastResolved ? lastResolved.resolvedStatus : 'Permanent',
+        salary: lastResolved ? lastResolved.salary : '',
+        officeEntityDiv: lastResolved ? lastResolved.resolvedOfficeEntityDiv : `${selectedSchool?.name || 'School'}/ Umingan District II`,
+        leaveAbsWop: 'None',
+        separationDate: 'None',
+        separationCause: 'None',
+        remarks: ''
+      });
+    }
+    setShowServiceEntryModal(true);
+  };
+
+  const handleSaveServiceEntry = async (e) => {
+    e.preventDefault();
+    const sid = getAuthorizedSchoolId();
+    if (!sid || !serviceEntryTargetRecordId) return;
+    try {
+      await saveServiceRecordEntry(serviceEntryTargetRecordId, sid, serviceEntryForm);
+      setShowServiceEntryModal(false);
+      await fetchPerSchoolData(sid);
+      setSelectedServiceRecordId(serviceEntryTargetRecordId);
+      showToast(serviceEntryForm.id ? 'Service line updated!' : 'New service line added!', 'success');
+    } catch (err) {
+      showToast(err.message || 'Failed to save service record entry.', 'error');
+    }
+  };
+
+  const handleDeleteServiceEntry = async (entryId, recId) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    if (!window.confirm('Remove this service appointment line?')) return;
+    try {
+      await deleteServiceRecordEntry(entryId);
+      await fetchPerSchoolData(sid);
+      setSelectedServiceRecordId(recId);
+      showToast('Service appointment line removed.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Failed to delete service line.', 'error');
+    }
+  };
+
+  const exportServiceRecordCsv = (rec) => {
+    const esc = (v) => {
+      const s = String(v ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [
+      ['Republic of the Philippines', '', '', '', '', '', '', '', '', ''],
+      ['Department of Education — REGION I', '', '', '', '', '', '', '', '', ''],
+      ['SCHOOLS DIVISION OFFICE OF PANGASINAN II', '', '', '', '', '', '', '', '', ''],
+      ['BINALONAN, PANGASINAN', '', '', '', '', '', '', '', '', ''],
+      ['S E R V I C E   R E C O R D', '', '', '', '', '', '', '', '', ''],
+      [],
+      ['NAME:', rec.employeeName, '', '', rec.maidenName || 'N/A', '', '', '', '', ''],
+      ['BIRTHDATE:', rec.birthDate, '', '', 'TAX ID #:', rec.tin, '', '', '', ''],
+      ['PLACE:', rec.birthPlace, '', '', 'GSIS BP #:', rec.gsisBpNumber, '', '', '', ''],
+      ['FIRST DAY OF SERVICE:', rec.firstDayOfService, '', '', 'EMPLOYEE #:', rec.employeeNumber, '', '', '', ''],
+      [],
+      ['FROM', 'TO', 'Designation', 'Status', 'Salary', 'OFFICE/ENTITY/DIV. STA./PLACE/BRANCH OF ASSIGNMENT', 'LEAVE ABS. W/O PAY', 'SEPARATION Date', 'SEPARATION Cause', 'REMARKS']
+    ];
+    (rec.entries || []).forEach((row) => {
+      lines.push([
+        row.dateFrom,
+        row.dateTo,
+        row.designation,
+        row.status,
+        row.salary,
+        row.officeEntityDiv,
+        row.leaveAbsWop,
+        row.separationDate,
+        row.separationCause,
+        row.remarks
+      ]);
+    });
+    lines.push(['xxx NOTHING FOLLOWS xxx']);
+    lines.push([]);
+    lines.push(['CERTIFIED CORRECT:', rec.certifiedCorrectName || rec.certifiedByName || '', rec.certifiedCorrectTitle || rec.certifiedByTitle || '', '', 'NOTED:', rec.notedByName || '', rec.notedByTitle || '']);
+    const csv = lines.map((r) => r.map(esc).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Service_Record_${(rec.employeeName || 'Employee').replace(/[^A-Za-z0-9_-]+/g, '_')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const printServiceRecord = (rec) => {
+    const win = window.open('', '_blank', 'width=1000,height=800');
+    if (!win) {
+      showToast('Pop-up blocked. Please allow pop-ups to print the Service Record.', 'error');
+      return;
+    }
+    const escHtml = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    const rowsHtml = (rec.entries || []).map((r) => `
+      <tr>
+        <td>${escHtml(r.dateFrom)}</td>
+        <td>${escHtml(r.dateTo)}</td>
+        <td>${escHtml(r.designation)}</td>
+        <td>${escHtml(r.status)}</td>
+        <td style="text-align:right;font-family:monospace;">${escHtml(r.salary)}</td>
+        <td>${escHtml(r.officeEntityDiv)}</td>
+        <td>${escHtml(r.leaveAbsWop)}</td>
+        <td>${escHtml(r.separationDate)}</td>
+        <td>${escHtml(r.separationCause)}</td>
+        <td>${escHtml(r.remarks)}</td>
+      </tr>`).join('');
+
+    win.document.write(`<!doctype html><html><head><title>Service Record - ${escHtml(rec.employeeName)}</title>
+      <style>
+        body { font-family: Arial, sans-serif; color: #111; margin: 24px; font-size: 11px; }
+        .hdr { text-align: center; line-height: 1.35; margin-bottom: 12px; }
+        .title { font-size: 16px; font-weight: bold; letter-spacing: 5px; margin: 10px 0 14px; text-decoration: underline; }
+        .meta { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        .meta td { padding: 3px 6px; font-size: 11px; }
+        .lbl { font-weight: bold; width: 145px; }
+        .val { border-bottom: 1px solid #333; font-weight: bold; }
+        .cert-txt { font-size: 10.5px; text-indent: 28px; margin: 10px 0; line-height: 1.45; text-align: justify; }
+        table.sr { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        table.sr th, table.sr td { border: 1px solid #333; padding: 3px 5px; font-size: 10px; }
+        table.sr th { background: #f1f5f9; text-align: center; font-weight: bold; }
+        .nothing { text-align: center; font-weight: bold; margin: 6px 0 18px; letter-spacing: 2px; font-size: 10px; }
+        .sigs { display: flex; justify-content: space-between; margin-top: 28px; gap: 24px; }
+        .sig-box { flex: 1; text-align: center; }
+        .sig-name { font-weight: bold; margin-top: 26px; text-decoration: underline; }
+        @media print { body { margin: 12px; } }
+      </style></head><body>
+      <div class="hdr">
+        <div>Republic of the Philippines</div>
+        <div><strong>Department of Education</strong></div>
+        <div>REGION I</div>
+        <div><strong>SCHOOLS DIVISION OFFICE OF PANGASINAN II</strong></div>
+        <div>Binalonan, Pangasinan</div>
+        <div class="title">S E R V I C E &nbsp;&nbsp; R E C O R D</div>
+      </div>
+      <table class="meta">
+        <tr>
+          <td class="lbl">NAME:</td><td class="val">${escHtml(rec.employeeName)}</td>
+          <td class="lbl">MAIDEN NAME:</td><td class="val">${escHtml(rec.maidenName || 'N/A')}</td>
+        </tr>
+        <tr>
+          <td class="lbl">BIRTHDATE:</td><td class="val">${escHtml(rec.birthDate)}</td>
+          <td class="lbl">TAX ID #:</td><td class="val">${escHtml(rec.tin)}</td>
+        </tr>
+        <tr>
+          <td class="lbl">BIRTHPLACE:</td><td class="val">${escHtml(rec.birthPlace)}</td>
+          <td class="lbl">GSIS BP #:</td><td class="val">${escHtml(rec.gsisBpNumber || 'N/A')}</td>
+        </tr>
+        <tr>
+          <td class="lbl">FIRST DAY OF SERVICE:</td><td class="val">${escHtml(rec.firstDayOfService || 'N/A')}</td>
+          <td class="lbl">EMPLOYEE #:</td><td class="val">${escHtml(rec.employeeNumber || 'N/A')}</td>
+        </tr>
+      </table>
+      <p class="cert-txt">This is to certify that the employee named herein above actually rendered services in this office as shown by the service record below, each line of which is supported by appointment and other papers actually issued by this office and approved by the authorities concerned.</p>
+      <table class="sr">
+        <thead>
+          <tr>
+            <th colspan="2">SERVICE<br/>(Inclusive Dates)</th>
+            <th colspan="3">RECORD OF APPOINTMENT</th>
+            <th>OFFICE / ENTITY / DIV.<br/>STA. / PLACE / BRANCH</th>
+            <th>LEAVE ABS.<br/>W/O PAY</th>
+            <th colspan="2">SEPARATION</th>
+            <th>REMARKS</th>
+          </tr>
+          <tr>
+            <th>FROM</th><th>TO</th><th>Designation</th><th>Status</th><th>Salary</th>
+            <th>OF ASSIGNMENT</th><th></th><th>Date</th><th>Cause</th><th></th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="nothing">xxx NOTHING FOLLOWS xxx</div>
+      <div class="sigs">
+        ${(rec.certifiedCorrectName || rec.certifiedByName) ? `<div class="sig-box"><div><strong>${rec.certifiedByName ? 'CERTIFIED BY:' : 'CERTIFIED CORRECT:'}</strong></div><div class="sig-name">${escHtml(rec.certifiedCorrectName || rec.certifiedByName)}</div><div>${escHtml(rec.certifiedCorrectTitle || rec.certifiedByTitle)}</div></div>` : ''}
+        ${rec.notedByName ? `<div class="sig-box"><div><strong>NOTED:</strong></div><div class="sig-name">${escHtml(rec.notedByName)}</div><div>${escHtml(rec.notedByTitle)}</div></div>` : ''}
+      </div>
+      </body></html>`);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 250);
+  };
+
+  const renderServiceRecordsSection = (schoolCtx, canEdit = false) => {
+    const activeSid = schoolCtx?.school_id || selectedSchool?.school_id || loggedInSchoolId || '502792';
+    const q = serviceRecordSearch.trim().toLowerCase();
+    const filteredRecords = schoolServiceRecordsList.filter((r) => {
+      if (!q) return true;
+      return (
+        (r.employeeName || '').toLowerCase().includes(q) ||
+        (r.maidenName || '').toLowerCase().includes(q) ||
+        (r.employeeNumber || '').toLowerCase().includes(q) ||
+        (r.tin || '').toLowerCase().includes(q) ||
+        (r.gsisBpNumber || '').toLowerCase().includes(q) ||
+        (r.entries || []).some((e) =>
+          (e.designation || '').toLowerCase().includes(q) ||
+          (e.officeEntityDiv || '').toLowerCase().includes(q)
+        )
+      );
+    });
+
+    const activeRecord =
+      filteredRecords.find((r) => r.id === selectedServiceRecordId) ||
+      schoolServiceRecordsList.find((r) => r.id === selectedServiceRecordId) ||
+      filteredRecords[0] ||
+      null;
+
+    // Match logged-in personnel's own service record inside this school
+    const userEmpNo = String(currentUser?.employeeNumber || '').trim();
+    const cleanUsr = String(currentUser?.name || '').toUpperCase().replace(/[,.\s]+/g, ' ').trim();
+    const myOwnServiceRecord = canEdit
+      ? schoolServiceRecordsList.find((r) =>
+          (userEmpNo && String(r.employeeNumber || '').trim() === userEmpNo) ||
+          (cleanUsr && (
+            String(r.employeeName || '').toUpperCase().replace(/[,.\s]+/g, ' ').trim() === cleanUsr ||
+            String(r.maidenName || '').toUpperCase().replace(/[,.\s]+/g, ' ').trim() === cleanUsr
+          ))
+        ) || null
+      : null;
+
+    const myMatchedPlantilla = canEdit
+      ? schoolPersonnelList.find((p) =>
+          (userEmpNo && String(p.employeeNumber || '').trim() === userEmpNo) ||
+          (cleanUsr && String(p.fullName || '').toUpperCase().replace(/[,.\s]+/g, ' ').trim() === cleanUsr)
+        ) || null
+      : null;
+
+    const resolvedActiveRows = activeRecord ? resolveServiceRecordRows(activeRecord.entries || []) : [];
+    const latestEntry = resolvedActiveRows.length > 0 ? resolvedActiveRows[resolvedActiveRows.length - 1] : null;
+    const plantillaWithoutSr = schoolPersonnelList.filter((p) => !findPersonnelServiceRecord(p));
+
+    return (
+      <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                CSC Form 211 • DepEd Service Record System
+              </span>
+              <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+                School ID: {activeSid} • {schoolServiceRecordsList.length} Personnel Records
+              </span>
+            </div>
+            <h3 className="text-xl md:text-2xl font-black text-white mt-1.5 flex items-center gap-2">
+              <span>📜</span>
+              <span>Official Personnel Service Records</span>
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5 max-w-3xl leading-relaxed">
+              Verified appointment history, NBC/EO salary steps, station transfers, and signatories — strictly isolated to {schoolCtx?.name || `School ${activeSid}`}.
+            </p>
+          </div>
+
+          {canEdit && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openCreateServiceRecordModal()}
+                className="bg-amber-400 text-slate-950 hover:bg-amber-300 font-black px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-400/20 flex items-center gap-1.5 transition transform active:scale-95"
+              >
+                <span>+</span>
+                <span>Create Service Record</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* My Service Record Quick-Access Banner (for signed-in school personnel) */}
+        {canEdit && (myOwnServiceRecord || myMatchedPlantilla) && (
+          <div className="bg-gradient-to-r from-emerald-950/70 via-blue-950/70 to-slate-900/90 border border-emerald-500/40 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
+            <div className="space-y-1">
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300">
+                👤 Signed-In Personnel Self-Service
+              </span>
+              <h4 className="text-sm font-black text-white">
+                {myOwnServiceRecord?.employeeName || myMatchedPlantilla?.fullName || currentUser?.name}
+              </h4>
+              <p className="text-xs text-slate-300">
+                {myOwnServiceRecord
+                  ? `First Day: ${myOwnServiceRecord.firstDayOfService || 'N/A'} • ${(myOwnServiceRecord.entries || []).length} appointment line(s) • Emp #${myOwnServiceRecord.employeeNumber || 'N/A'}`
+                  : `Plantilla: ${myMatchedPlantilla?.plantillaPosition || 'Staff'} • No Service Record initialized yet.`}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {myOwnServiceRecord ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedServiceRecordId(myOwnServiceRecord.id);
+                      setServiceRecordSearch('');
+                    }}
+                    className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs uppercase transition"
+                  >
+                    👁️ View My Service Record
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openServiceEntryModal(myOwnServiceRecord)}
+                    className="bg-blue-600 hover:bg-blue-500 text-white font-black px-3.5 py-2 rounded-xl text-xs uppercase transition"
+                  >
+                    + Add Service Line
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditServiceRecordModal(myOwnServiceRecord)}
+                    className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold px-3.5 py-2 rounded-xl text-xs uppercase transition"
+                  >
+                    ✏️ Update My Profile / IDs
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openCreateServiceRecordModal(myMatchedPlantilla)}
+                  className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs uppercase transition"
+                >
+                  ✨ Initialize My Service Record
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Master-Detail Split Layout */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          {/* LEFT: Search & Employee List */}
+          <div className="xl:col-span-4 space-y-3 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-black uppercase text-amber-300 tracking-wider">
+                School Roster ({filteredRecords.length})
+              </span>
+              {canEdit && plantillaWithoutSr.length > 0 && (
+                <span className="text-[10px] font-mono text-slate-400">
+                  {plantillaWithoutSr.length} without SR
+                </span>
+              )}
+            </div>
+            <input
+              type="text"
+              value={serviceRecordSearch}
+              onChange={(e) => setServiceRecordSearch(e.target.value)}
+              placeholder="Search name, Emp #, TIN, GSIS, station..."
+              className="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+            />
+
+            <div className="max-h-[460px] overflow-y-auto space-y-1.5 pr-1">
+              {filteredRecords.length === 0 ? (
+                <div className="p-6 text-center text-xs text-slate-400 space-y-2">
+                  <p>No Service Records found for {schoolCtx?.name || `School ${activeSid}`}.</p>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => openCreateServiceRecordModal()}
+                      className="bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-[11px] uppercase"
+                    >
+                      + Create First Record
+                    </button>
+                  )}
+                </div>
+              ) : (
+                filteredRecords.map((rec) => {
+                  const isActive = activeRecord?.id === rec.id;
+                  const rows = resolveServiceRecordRows(rec.entries || []);
+                  const last = rows[rows.length - 1];
+                  return (
+                    <button
+                      key={rec.id}
+                      type="button"
+                      onClick={() => setSelectedServiceRecordId(rec.id)}
+                      className={`w-full text-left p-3 rounded-xl border transition ${
+                        isActive
+                          ? 'bg-amber-400/15 border-amber-400 shadow-md'
+                          : 'bg-slate-950/60 border-slate-800 hover:border-slate-600'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="font-black text-xs text-white leading-snug">{rec.employeeName}</div>
+                        <span className="text-[10px] font-mono bg-slate-900 text-amber-300 px-2 py-0.5 rounded border border-slate-700 shrink-0">
+                          {(rec.entries || []).length} rows
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-400 font-mono mt-1 flex flex-wrap gap-x-2">
+                        <span>Emp #{rec.employeeNumber || 'N/A'}</span>
+                        {last && <span className="text-emerald-400">• {last.resolvedDesignation}</span>}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Quick-Initialize Unencoded Plantilla Staff */}
+            {canEdit && plantillaWithoutSr.length > 0 && (
+              <div className="pt-3 border-t border-slate-800 space-y-2">
+                <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                  Plantilla Staff Not Yet Encoded ({plantillaWithoutSr.length})
+                </div>
+                <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
+                  {plantillaWithoutSr.map((p) => (
+                    <div key={p.id} className="flex items-center justify-between gap-2 bg-slate-950/50 px-2.5 py-1.5 rounded-lg border border-slate-800/80 text-[11px]">
+                      <span className="text-slate-300 truncate">{p.fullName}</span>
+                      <button
+                        type="button"
+                        onClick={() => openCreateServiceRecordModal(p)}
+                        className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2 py-0.5 rounded text-[10px] font-bold shrink-0"
+                      >
+                        + Encode
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* RIGHT: Official DepEd Service Record Viewer & Editor */}
+          <div className="xl:col-span-8 space-y-4">
+            {!activeRecord ? (
+              <div className="glass-card p-10 rounded-2xl border border-slate-800 text-center space-y-3">
+                <div className="text-3xl">📜</div>
+                <h4 className="text-base font-black text-white">Select or Create a Service Record</h4>
+                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                  Choose any personnel on the left to inspect or print their CSC/DepEd Service Record, or create a new record for staff in {schoolCtx?.name || `School ${activeSid}`}.
+                </p>
+              </div>
+            ) : (
+              <div className="glass-card p-5 md:p-6 rounded-2xl border border-slate-800 space-y-5">
+                {/* Official CSC / DepEd Header & Action Controls */}
+                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-slate-800 pb-4">
+                  <div>
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300">
+                      Republic of the Philippines • Department of Education • Region I • SDO Pangasinan II
+                    </div>
+                    <h4 className="text-lg md:text-xl font-black text-white mt-1">{activeRecord.employeeName}</h4>
+                    {activeRecord.maidenName && activeRecord.maidenName !== 'N/A' && (
+                      <p className="text-xs text-slate-300 mt-0.5">
+                        Maiden Name: <span className="font-semibold text-amber-200">{activeRecord.maidenName}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setExpandDittoRows((prev) => !prev)}
+                      className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                    >
+                      {expandDittoRows ? '📄 Show Raw (-do-)' : '✨ Expand (-do-)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => printServiceRecord(activeRecord)}
+                      className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white border border-blue-500/40 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                    >
+                      🖨️ Print Form
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => exportServiceRecordCsv(activeRecord)}
+                      className="bg-emerald-600/25 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                    >
+                      📥 Export CSV
+                    </button>
+                    {canEdit && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => openEditServiceRecordModal(activeRecord)}
+                          className="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                        >
+                          ✏️ Edit Header
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openServiceEntryModal(activeRecord)}
+                          className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] uppercase transition shadow"
+                        >
+                          + Add Service Line
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteServiceRecord(activeRecord)}
+                          className="bg-rose-900/30 hover:bg-rose-700 text-rose-300 hover:text-white border border-rose-600/40 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition"
+                          title="Delete Service Record"
+                        >
+                          🗑️
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Employee Metadata & Gov Identifiers */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Birthdate</span>
+                    <span className="font-mono font-bold text-white">{activeRecord.birthDate || 'N/A'}</span>
+                  </div>
+                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Birthplace</span>
+                    <span className="font-semibold text-white">{activeRecord.birthPlace || 'N/A'}</span>
+                  </div>
+                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">First Day of Service</span>
+                    <span className="font-semibold text-amber-300">{activeRecord.firstDayOfService || 'N/A'}</span>
+                  </div>
+                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Employee #</span>
+                    <span className="font-mono font-bold text-emerald-300">{activeRecord.employeeNumber || 'N/A'}</span>
+                  </div>
+                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Tax ID # (TIN)</span>
+                    <span className="font-mono font-bold text-white">{activeRecord.tin || 'N/A'}</span>
+                  </div>
+                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">GSIS BP #</span>
+                    <span className="font-mono font-bold text-white">{activeRecord.gsisBpNumber || 'N/A'}</span>
+                  </div>
+                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Latest Designation</span>
+                    <span className="font-bold text-amber-300">{latestEntry?.resolvedDesignation || 'N/A'}</span>
+                  </div>
+                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Latest Annual Salary</span>
+                    <span className="font-mono font-black text-emerald-400">{formatAnnualSalary(latestEntry?.salary)}</span>
+                  </div>
+                </div>
+
+                {/* Certification Blurb */}
+                <div className="bg-slate-900/60 border border-slate-800 rounded-xl px-4 py-3 text-[11px] text-slate-300 italic leading-relaxed">
+                  "This is to certify that the employee named herein above actually rendered services in this office as shown by the service record below, each line of which is supported by appointment and other papers actually issued by this office and approved by the authorities concerned."
+                </div>
+
+                {/* Accessible Scrollable Service Record Table */}
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`Service record table for ${activeRecord.employeeName}`}
+                  className="overflow-auto max-h-[500px] rounded-xl border border-slate-800 shadow-inner"
+                >
+                  <table className="w-full text-left text-[11px] text-slate-200 border-collapse">
+                    <thead className="sticky top-0 z-10 bg-slate-900 text-[10px] font-black uppercase text-amber-300 border-b border-slate-700">
+                      <tr>
+                        <th className="py-2.5 px-2.5 border-r border-slate-800">From</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-800">To</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-800">Designation</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-800">Status</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-800 text-right">Annual Salary</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-800">Office / Entity / Station</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-800">LWOP</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-800">Sep. Date / Cause</th>
+                        <th className="py-2.5 px-2.5">Remarks</th>
+                        {canEdit && <th className="py-2.5 px-2.5 text-center border-l border-slate-800">Actions</th>}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70 bg-slate-950/60">
+                      {resolvedActiveRows.length === 0 ? (
+                        <tr>
+                          <td colSpan={canEdit ? 10 : 9} className="py-6 text-center text-slate-400">
+                            No appointment lines recorded yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        resolvedActiveRows.map((row) => {
+                          const sepSummary =
+                            expandDittoRows
+                              ? `${row.resolvedSeparationDate}${row.resolvedSeparationCause && row.resolvedSeparationCause !== 'None' ? ` (${row.resolvedSeparationCause})` : ''}`
+                              : `${row.separationDate || ''}${row.separationCause && row.separationCause !== 'None' && row.separationCause !== '-do-' ? ` / ${row.separationCause}` : ''}`;
+                          return (
+                            <tr key={row.id} className="hover:bg-slate-900/70 transition">
+                              <td className="py-2 px-2.5 font-mono whitespace-nowrap border-r border-slate-800/50">{row.dateFrom}</td>
+                              <td className={`py-2 px-2.5 font-mono whitespace-nowrap border-r border-slate-800/50 ${String(row.dateTo).toUpperCase() === 'PRESENT' ? 'text-emerald-400 font-black' : ''}`}>
+                                {row.dateTo}
+                              </td>
+                              <td className="py-2 px-2.5 font-bold text-amber-200 border-r border-slate-800/50">
+                                {expandDittoRows ? row.resolvedDesignation : row.designation}
+                              </td>
+                              <td className="py-2 px-2.5 border-r border-slate-800/50">
+                                {expandDittoRows ? row.resolvedStatus : row.status}
+                              </td>
+                              <td className="py-2 px-2.5 font-mono font-bold text-emerald-400 text-right whitespace-nowrap border-r border-slate-800/50">
+                                {formatAnnualSalary(row.salary)}
+                              </td>
+                              <td className="py-2 px-2.5 border-r border-slate-800/50">
+                                {expandDittoRows ? row.resolvedOfficeEntityDiv : row.officeEntityDiv}
+                              </td>
+                              <td className="py-2 px-2.5 font-mono border-r border-slate-800/50">
+                                {expandDittoRows ? row.resolvedLeaveAbsWop : row.leaveAbsWop}
+                              </td>
+                              <td className="py-2 px-2.5 border-r border-slate-800/50">
+                                {sepSummary || 'None'}
+                              </td>
+                              <td className="py-2 px-2.5 text-slate-300">
+                                {expandDittoRows ? row.resolvedRemarks : row.remarks}
+                              </td>
+                              {canEdit && (
+                                <td className="py-2 px-2.5 text-center border-l border-slate-800/50 whitespace-nowrap">
+                                  <div className="inline-flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => openServiceEntryModal(activeRecord, row)}
+                                      className="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 px-1.5 py-0.5 rounded text-[10px] font-bold"
+                                      title="Edit line"
+                                    >
+                                      ✏️
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => openServiceEntryModal(activeRecord, null, row)}
+                                      className="bg-blue-600/25 hover:bg-blue-600 text-blue-200 hover:text-white px-1.5 py-0.5 rounded text-[10px] font-bold"
+                                      title="Add new row based on this line"
+                                    >
+                                      ⎘
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteServiceEntry(row.id, activeRecord.id)}
+                                      className="bg-rose-900/30 hover:bg-rose-700 text-rose-300 hover:text-white px-1.5 py-0.5 rounded text-[10px] font-bold"
+                                      title="Delete line"
+                                    >
+                                      🗑️
+                                    </button>
+                                  </div>
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Signatories Footer */}
+                <div className="space-y-3 pt-2">
+                  <div className="text-center font-mono text-[10px] text-slate-500 tracking-widest uppercase">
+                    xxx NOTHING FOLLOWS xxx
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    {(activeRecord.certifiedCorrectName || activeRecord.certifiedByName) && (
+                      <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+                        <span className="text-[10px] font-black uppercase text-amber-400 block">
+                          {activeRecord.certifiedByName ? 'Certified By' : 'Certified Correct'}
+                        </span>
+                        <div className="font-bold text-white mt-1">{activeRecord.certifiedCorrectName || activeRecord.certifiedByName}</div>
+                        <div className="text-[11px] text-slate-400">{activeRecord.certifiedCorrectTitle || activeRecord.certifiedByTitle}</div>
+                      </div>
+                    )}
+                    {activeRecord.notedByName && (
+                      <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+                        <span className="text-[10px] font-black uppercase text-blue-400 block">Noted By</span>
+                        <div className="font-bold text-white mt-1">{activeRecord.notedByName}</div>
+                        <div className="text-[11px] text-slate-400">{activeRecord.notedByTitle}</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
   };
 
   const renderSchoolFileVault = (canEdit = false) => {
@@ -3266,6 +4226,12 @@ function App() {
                     👥 Plantilla ({schoolPersonnelList.length})
                   </button>
                   <button
+                    onClick={() => setPublicSchoolTab('servicerecords')}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'servicerecords' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                  >
+                    📜 Service Records ({schoolServiceRecordsList.length})
+                  </button>
+                  <button
                     onClick={() => setPublicSchoolTab('learners')}
                     className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'learners' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
                   >
@@ -3628,6 +4594,13 @@ function App() {
                                   >
                                     View 201 📂
                                   </button>
+                                  <button
+                                    onClick={() => handleOpenServiceRecordForPersonnel(p, 'public')}
+                                    className="bg-emerald-600/25 hover:bg-emerald-600 text-emerald-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-500/40 transition"
+                                    title="View or update Service Record"
+                                  >
+                                    📜 SR
+                                  </button>
                                   {canEditSchool(selectedSchool.school_id) && (
                                     <>
                                       <button
@@ -3653,6 +4626,9 @@ function App() {
                   </div>
                 </div>
               )}
+
+              {/* TAB 2.2: OFFICIAL DEPED SERVICE RECORD SYSTEM */}
+              {publicSchoolTab === 'servicerecords' && renderServiceRecordsSection(selectedSchool, canEditSchool(selectedSchool.school_id))}
 
               {/* TAB 2.5: LEARNERS LIS / SF1 MASTERLIST */}
               {publicSchoolTab === 'learners' && renderLearnersSection(selectedSchool, canEditSchool(selectedSchool.school_id))}
@@ -3945,7 +4921,18 @@ function App() {
                 )}
               </div>
 
-              <div className="flex justify-end">
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const person = selectedPersonnelDetail;
+                    setSelectedPersonnelDetail(null);
+                    handleOpenServiceRecordForPersonnel(person, currentTab === 'dashboard' ? 'workspace' : 'public');
+                  }}
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-5 py-2.5 rounded-xl text-xs uppercase shadow transition"
+                >
+                  📜 Open Service Record
+                </button>
                 <button
                   type="button"
                   onClick={() => setSelectedPersonnelDetail(null)}
@@ -5376,6 +6363,405 @@ function App() {
           </div>
         )}
 
+        {/* SERVICE RECORD HEADER & SIGNATORIES MODAL */}
+        {showServiceRecordModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-fadeIn">
+            <div className="glass-panel w-full max-w-3xl rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+                <div>
+                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                    CSC Form 211 • School ID: {selectedSchool?.school_id || loggedInSchoolId}
+                  </span>
+                  <h3 className="text-lg font-black text-white mt-1">
+                    {serviceRecordForm.id ? `Edit Service Record Header: ${serviceRecordForm.employeeName}` : 'Create Official DepEd Service Record'}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowServiceRecordModal(false)}
+                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1 rounded-lg text-xs font-bold"
+                >
+                  ✕ Close
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveServiceRecordHeader} className="space-y-4 text-xs">
+                {!serviceRecordForm.id && schoolPersonnelList.length > 0 && (
+                  <div className="bg-blue-950/40 border border-blue-800/60 p-3 rounded-xl space-y-1.5">
+                    <label className="block text-[10px] font-black uppercase text-blue-300">
+                      Quick Auto-Fill from School Plantilla (Optional)
+                    </label>
+                    <select
+                      value={serviceRecordForm.personnelId}
+                      onChange={(e) => {
+                        const pid = e.target.value;
+                        const p = schoolPersonnelList.find((x) => String(x.id) === String(pid));
+                        if (!p) {
+                          setServiceRecordForm((prev) => ({ ...prev, personnelId: '' }));
+                          return;
+                        }
+                        setServiceRecordForm((prev) => ({
+                          ...prev,
+                          personnelId: p.id,
+                          employeeName: p.fullName || prev.employeeName,
+                          birthDate: p.dateOfBirth ? String(p.dateOfBirth).substring(0, 10) : prev.birthDate,
+                          firstDayOfService: p.firstDayOfService || p.dateOfOriginalAppointment || prev.firstDayOfService,
+                          tin: p.tin || prev.tin,
+                          gsisBpNumber: p.gsisBpn || prev.gsisBpNumber,
+                          employeeNumber: p.employeeNumber || prev.employeeNumber
+                        }));
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    >
+                      <option value="">-- Select Personnel from Plantilla --</option>
+                      {schoolPersonnelList.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.fullName} ({p.plantillaPosition || 'Staff'} • Emp #{p.employeeNumber || 'N/A'})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Full Name (SURNAME, GIVEN MIDDLE) *</label>
+                    <input
+                      type="text"
+                      required
+                      value={serviceRecordForm.employeeName}
+                      onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, employeeName: e.target.value })}
+                      placeholder="DELA CRUZ, JUAN SANTOS"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Maiden Name (if married woman)</label>
+                    <input
+                      type="text"
+                      value={serviceRecordForm.maidenName}
+                      onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, maidenName: e.target.value })}
+                      placeholder="Leave blank if N/A"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Birthdate</label>
+                    <input
+                      type="text"
+                      value={serviceRecordForm.birthDate}
+                      onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, birthDate: e.target.value })}
+                      placeholder="e.g. June 4, 1963 or 1982-08-21"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Birthplace</label>
+                    <input
+                      type="text"
+                      value={serviceRecordForm.birthPlace}
+                      onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, birthPlace: e.target.value })}
+                      placeholder="Umingan, Pangasinan"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">First Day of Service</label>
+                    <input
+                      type="text"
+                      value={serviceRecordForm.firstDayOfService}
+                      onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, firstDayOfService: e.target.value })}
+                      placeholder="e.g. June 13, 1991"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tax ID # (TIN)</label>
+                    <input
+                      type="text"
+                      value={serviceRecordForm.tin}
+                      onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, tin: e.target.value })}
+                      placeholder="000-000-000"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">GSIS BP #</label>
+                    <input
+                      type="text"
+                      value={serviceRecordForm.gsisBpNumber}
+                      onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, gsisBpNumber: e.target.value })}
+                      placeholder="2000000000"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Employee #</label>
+                    <input
+                      type="text"
+                      value={serviceRecordForm.employeeNumber}
+                      onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, employeeNumber: e.target.value })}
+                      placeholder="4100000"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-800 space-y-3">
+                  <div className="text-[10px] font-black uppercase text-amber-300 tracking-wider">Official Signatories</div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Certified Correct (Name)</label>
+                      <input
+                        type="text"
+                        value={serviceRecordForm.certifiedCorrectName}
+                        onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, certifiedCorrectName: e.target.value })}
+                        placeholder="ARMANDO V. DE GUZMAN, PhD, MTh"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Certified Correct (Position / Title)</label>
+                      <input
+                        type="text"
+                        value={serviceRecordForm.certifiedCorrectTitle}
+                        onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, certifiedCorrectTitle: e.target.value })}
+                        placeholder="School Principal III"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Noted By (Name)</label>
+                      <input
+                        type="text"
+                        value={serviceRecordForm.notedByName}
+                        onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, notedByName: e.target.value })}
+                        placeholder="ARVIN R. PURISIMA"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Noted By (Position / Title)</label>
+                      <input
+                        type="text"
+                        value={serviceRecordForm.notedByTitle}
+                        onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, notedByTitle: e.target.value })}
+                        placeholder="Administrative Officer V"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setShowServiceRecordModal(false)}
+                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs uppercase hover:bg-slate-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2 rounded-xl text-xs uppercase shadow"
+                  >
+                    {serviceRecordForm.id ? 'Save Header Updates 💾' : 'Create Service Record 📜'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* SERVICE RECORD APPOINTMENT LINE MODAL */}
+        {showServiceEntryModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-fadeIn">
+            <div className="glass-panel w-full max-w-2xl rounded-2xl border-2 border-emerald-500 p-6 md:p-8 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+                <div>
+                  <span className="bg-emerald-500/10 text-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-500/20 uppercase tracking-widest">
+                    Service Appointment Entry
+                  </span>
+                  <h3 className="text-lg font-black text-white mt-1">
+                    {serviceEntryForm.id ? 'Update Service Appointment Line' : 'Add New Service Appointment Line'}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowServiceEntryModal(false)}
+                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1 rounded-lg text-xs font-bold"
+                >
+                  ✕ Close
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveServiceEntry} className="space-y-4 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Inclusive Date From *</label>
+                    <input
+                      type="text"
+                      required
+                      value={serviceEntryForm.dateFrom}
+                      onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, dateFrom: e.target.value })}
+                      placeholder="MM/DD/YYYY"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase">Inclusive Date To *</label>
+                      <button
+                        type="button"
+                        onClick={() => setServiceEntryForm({ ...serviceEntryForm, dateTo: 'PRESENT' })}
+                        className="text-[9px] font-black text-emerald-300 hover:underline uppercase"
+                      >
+                        Set PRESENT
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      value={serviceEntryForm.dateTo}
+                      onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, dateTo: e.target.value })}
+                      placeholder="MM/DD/YYYY or PRESENT"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Row Order</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={serviceEntryForm.sortOrder}
+                      onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, sortOrder: parseInt(e.target.value) || 1 })}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Designation *</label>
+                    <input
+                      type="text"
+                      required
+                      value={serviceEntryForm.designation}
+                      onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, designation: e.target.value })}
+                      placeholder="Teacher III, -do-, MT-I..."
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Status *</label>
+                    <input
+                      type="text"
+                      required
+                      value={serviceEntryForm.status}
+                      onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, status: e.target.value })}
+                      placeholder="Permanent, Substitute, -do-"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Annual Salary (₱)</label>
+                    <input
+                      type="text"
+                      value={serviceEntryForm.salary}
+                      onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, salary: e.target.value })}
+                      placeholder="433500"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-emerald-300 font-mono font-bold outline-none focus:border-emerald-400"
+                    />
+                    {Number(String(serviceEntryForm.salary || '').replace(/,/g, '')) > 0 && (
+                      <span className="text-[10px] text-slate-400 font-mono">
+                        ≈ ₱{(Number(String(serviceEntryForm.salary).replace(/,/g, '')) / 12).toLocaleString('en-US', { maximumFractionDigits: 2 })}/mo
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Office / Entity / Division — Station / Place of Assignment *</label>
+                  <input
+                    type="text"
+                    required
+                    value={serviceEntryForm.officeEntityDiv}
+                    onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, officeEntityDiv: e.target.value })}
+                    placeholder="Don Montano CIS/ Umingan II"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Leave Abs. W/O Pay</label>
+                    <input
+                      type="text"
+                      value={serviceEntryForm.leaveAbsWop}
+                      onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, leaveAbsWop: e.target.value })}
+                      placeholder="None or -do-"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Separation Date</label>
+                    <input
+                      type="text"
+                      value={serviceEntryForm.separationDate}
+                      onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, separationDate: e.target.value })}
+                      placeholder="None or -do-"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Separation Cause</label>
+                    <input
+                      type="text"
+                      value={serviceEntryForm.separationCause}
+                      onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, separationCause: e.target.value })}
+                      placeholder="None or End of Appnt."
+                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Remarks (SG / Step / NBC / EO / Promotion / Transfer)</label>
+                  <input
+                    type="text"
+                    value={serviceEntryForm.remarks}
+                    onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, remarks: e.target.value })}
+                    placeholder="SG 13 Step 2 | EO No. 64, s.2024"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setShowServiceEntryModal(false)}
+                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs uppercase hover:bg-slate-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs uppercase shadow"
+                  >
+                    {serviceEntryForm.id ? 'Update Appointment Line 💾' : 'Add Appointment Line 🚀'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
         {/* 7. PHOTO HD LIGHTBOX PREVIEW MODAL */}
         {selectedPhotoPreview && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-fadeIn">
@@ -5839,6 +7225,7 @@ function App() {
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5 text-center text-[10px] font-black uppercase bg-slate-950/80 p-2 rounded-xl border border-slate-800 mt-1">
                           <button onClick={() => setSchoolTab('profile')} className={`p-2 rounded-lg transition ${schoolTab === 'profile' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Profile (15 Ind)</button>
                           <button onClick={() => setSchoolTab('personnel')} className={`p-2 rounded-lg transition ${schoolTab === 'personnel' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>👥 Plantilla ({schoolPersonnelList.length})</button>
+                          <button onClick={() => setSchoolTab('servicerecords')} className={`p-2 rounded-lg transition ${schoolTab === 'servicerecords' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>📜 Service Records ({schoolServiceRecordsList.length})</button>
                           <button onClick={() => setSchoolTab('learners')} className={`p-2 rounded-lg transition ${schoolTab === 'learners' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>🧑‍🎓 Learners LIS ({schoolLearnersList.length})</button>
                           <button onClick={() => setSchoolTab('sections')} className={`p-2 rounded-lg transition ${schoolTab === 'sections' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>🏫 Sections ({schoolSectionsList.length})</button>
                           <button onClick={() => setSchoolTab('inventory')} className={`p-2 rounded-lg transition ${schoolTab === 'inventory' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>📦 Assets SF3 ({schoolInventoryList.length})</button>
@@ -6352,7 +7739,8 @@ function App() {
                                         <td className="py-3 px-3 font-mono font-bold text-emerald-400">
                                           ₱{Number(p.monthlySalary).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </td>
-                                        <td className="py-3 px-3 text-right space-x-1.5">
+                                        <td className="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+                                          <button onClick={() => handleOpenServiceRecordForPersonnel(p, 'workspace')} className="bg-emerald-600/25 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">📜 SR</button>
                                           <button onClick={() => setSelectedPersonnelDetail(p)} className="bg-slate-800 text-slate-300 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">201 File</button>
                                           <button onClick={() => handleEditPersonnel(p)} className="bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500 hover:text-slate-950 px-2.5 py-1 rounded text-[10px] font-bold">Edit</button>
                                           <button onClick={() => handleDeletePersonnel(p.id)} className="bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">Delete</button>
@@ -6363,6 +7751,8 @@ function App() {
                               </table>
                             </div>
                           </div>
+                        ) : schoolTab === 'servicerecords' ? (
+                          renderServiceRecordsSection({ school_id: loggedInSchoolId, ...mySchoolData }, canEditSchool(loggedInSchoolId))
                         ) : schoolTab === 'learners' ? (
                           renderLearnersSection({ school_id: loggedInSchoolId, ...mySchoolData }, canEditSchool(loggedInSchoolId))
                         ) : schoolTab === 'sections' ? (

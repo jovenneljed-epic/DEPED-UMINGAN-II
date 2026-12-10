@@ -97,6 +97,50 @@ public class SchoolPersonnel
     public string? LoginPassword { get; set; }
 }
 
+// Official CSC / DepEd Personnel Service Record Profile & Chronological Appointment Rows
+public class SchoolServiceRecord
+{
+    public int Id { get; set; }
+    public string SchoolId { get; set; } = "502792";
+    public int? PersonnelId { get; set; }
+    public string EmployeeName { get; set; } = "";
+    public string MaidenName { get; set; } = "";
+    public string BirthDate { get; set; } = "";
+    public string BirthPlace { get; set; } = "";
+    public string FirstDayOfService { get; set; } = "";
+    public string Tin { get; set; } = "";
+    public string GsisBpNumber { get; set; } = "";
+    public string EmployeeNumber { get; set; } = "";
+    public string CertifiedCorrectName { get; set; } = "";
+    public string CertifiedCorrectTitle { get; set; } = "";
+    public string CertifiedByName { get; set; } = "";
+    public string CertifiedByTitle { get; set; } = "";
+    public string NotedByName { get; set; } = "";
+    public string NotedByTitle { get; set; } = "";
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    [NotMapped]
+    public List<ServiceRecordEntry> Entries { get; set; } = new();
+}
+
+public class ServiceRecordEntry
+{
+    public int Id { get; set; }
+    public int ServiceRecordId { get; set; }
+    public string SchoolId { get; set; } = "502792";
+    public int SortOrder { get; set; }
+    public string DateFrom { get; set; } = "";
+    public string DateTo { get; set; } = "";
+    public string Designation { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string Salary { get; set; } = "";
+    public string OfficeEntityDiv { get; set; } = "";
+    public string LeaveAbsWop { get; set; } = "None";
+    public string SeparationDate { get; set; } = "None";
+    public string SeparationCause { get; set; } = "None";
+    public string Remarks { get; set; } = "";
+}
+
 // Class Sections & Enrollment Breakdown
 public class SchoolClassSection
 {

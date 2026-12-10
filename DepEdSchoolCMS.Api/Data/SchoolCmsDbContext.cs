@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using DepEdSchoolCMS.Api.Models;
 
@@ -20,6 +21,8 @@ public class SchoolCmsDbContext : DbContext
     public DbSet<SchoolMooeDisbursal> MooeDisbursals => Set<SchoolMooeDisbursal>();
     public DbSet<SchoolHealthRecord> HealthRecords => Set<SchoolHealthRecord>();
     public DbSet<SchoolFileItem> SchoolFiles => Set<SchoolFileItem>();
+    public DbSet<SchoolServiceRecord> ServiceRecords => Set<SchoolServiceRecord>();
+    public DbSet<ServiceRecordEntry> ServiceRecordEntries => Set<ServiceRecordEntry>();
 
     public DbSet<SchoolPost> SchoolPosts => Set<SchoolPost>();
     public DbSet<SchoolTeacher> SchoolTeachers => Set<SchoolTeacher>();
@@ -127,6 +130,44 @@ public static class SeedData
                 Amount REAL,
                 CustodianOrUploader TEXT,
                 CreatedAt TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS ServiceRecords (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                SchoolId TEXT NOT NULL,
+                PersonnelId INTEGER,
+                EmployeeName TEXT NOT NULL,
+                MaidenName TEXT,
+                BirthDate TEXT,
+                BirthPlace TEXT,
+                FirstDayOfService TEXT,
+                Tin TEXT,
+                GsisBpNumber TEXT,
+                EmployeeNumber TEXT,
+                CertifiedCorrectName TEXT,
+                CertifiedCorrectTitle TEXT,
+                CertifiedByName TEXT,
+                CertifiedByTitle TEXT,
+                NotedByName TEXT,
+                NotedByTitle TEXT,
+                UpdatedAt TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS ServiceRecordEntries (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ServiceRecordId INTEGER NOT NULL,
+                SchoolId TEXT NOT NULL,
+                SortOrder INTEGER NOT NULL DEFAULT 1,
+                DateFrom TEXT,
+                DateTo TEXT,
+                Designation TEXT,
+                Status TEXT,
+                Salary TEXT,
+                OfficeEntityDiv TEXT,
+                LeaveAbsWop TEXT,
+                SeparationDate TEXT,
+                SeparationCause TEXT,
+                Remarks TEXT
             );
         ");
 
@@ -1306,6 +1347,43 @@ public static class SeedData
                 }
             );
             db.SaveChanges();
+        }
+
+        // 13. Official CSC / DepEd Personnel Service Records (34 records, 406 service lines)
+        if (!db.ServiceRecords.Any())
+        {
+            var candidates = new[]
+            {
+                Path.Combine(AppContext.BaseDirectory, "Data", "serviceRecordsSeed.json"),
+                Path.Combine(Directory.GetCurrentDirectory(), "Data", "serviceRecordsSeed.json")
+            };
+            var seedPath = candidates.FirstOrDefault(File.Exists);
+            if (seedPath is not null)
+            {
+                var json = File.ReadAllText(seedPath);
+                var opts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                var seedRecords = JsonSerializer.Deserialize<List<SchoolServiceRecord>>(json, opts) ?? new();
+                foreach (var rec in seedRecords)
+                {
+                    var entries = rec.Entries ?? new();
+                    rec.Id = 0;
+                    rec.UpdatedAt = DateTime.UtcNow;
+                    db.ServiceRecords.Add(rec);
+                    db.SaveChanges();
+
+                    int order = 1;
+                    foreach (var entry in entries)
+                    {
+                        entry.Id = 0;
+                        entry.ServiceRecordId = rec.Id;
+                        entry.SchoolId = rec.SchoolId;
+                        if (entry.SortOrder <= 0) entry.SortOrder = order;
+                        order++;
+                        db.ServiceRecordEntries.Add(entry);
+                    }
+                    db.SaveChanges();
+                }
+            }
         }
     }
 }
