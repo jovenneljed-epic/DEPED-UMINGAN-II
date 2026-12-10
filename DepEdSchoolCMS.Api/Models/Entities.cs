@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace DepEdSchoolCMS.Api.Models;
 
 public class SchoolProfile
@@ -46,6 +48,11 @@ public class DistrictSchool
     public string Programs { get; set; } = "ALS (Elementary & JHS), Catch-up Fridays, Early Language Literacy, Reading Remediation";
     public string Classification { get; set; } = "Public Integrated School";
     public string SpecialCurricular { get; set; } = "Special Program in Journalism (SPJ), Science Class, Scouting";
+
+    [NotMapped]
+    public string? LoginEmail { get; set; }
+    [NotMapped]
+    public string? LoginPassword { get; set; }
 }
 
 // Full Personnel Itemization matching DepEd PSIPOP & Plantilla

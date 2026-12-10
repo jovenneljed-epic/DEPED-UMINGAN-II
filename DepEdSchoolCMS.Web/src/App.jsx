@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
   apiLogin,
+  apiLogout,
+  getStoredSession,
   getSchools,
   saveSchool,
   deleteSchool,
@@ -11,6 +13,7 @@ import {
   deletePsdsAchievement,
   getDocuments,
   saveDocument,
+  deleteDocument,
   getPosts,
   savePost,
   deletePost,
@@ -56,7 +59,7 @@ function App() {
 
   const [currentTab, setCurrentTab] = useState('home');
   const [adminSubTab, setAdminSubTab] = useState('schools');
-  const [currentUser, setCurrentUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(() => getStoredSession()?.user || null);
 
   // School Navigation State
   const [schoolTab, setSchoolTab] = useState('profile'); 
@@ -331,11 +334,43 @@ function App() {
   }, [selectedHubSchool, docCategory]);
 
   useEffect(() => {
-    const activeSchoolId = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
+    const activeSchoolId = selectedSchool?.school_id || currentUser?.school_id || currentUser?.schoolId;
     if (activeSchoolId) {
       fetchPerSchoolData(activeSchoolId);
     }
   }, [currentUser, selectedSchool]);
+
+  useEffect(() => {
+    const sid = currentUser?.school_id || currentUser?.schoolId;
+    if (sid && schoolsDirectory.length > 0 && !mySchoolData.name) {
+      const schoolRecord = schoolsDirectory.find(s => s.school_id === sid);
+      if (schoolRecord) {
+        setMySchoolData({
+          name: schoolRecord.name,
+          principal: schoolRecord.principal,
+          contact: schoolRecord.contact || '',
+          logoUrl: schoolRecord.logo_url || '',
+          coverUrl: schoolRecord.cover_url || '',
+          motto: schoolRecord.motto || '',
+          bio: schoolRecord.bio || '',
+          fbPageUrl: schoolRecord.fb_page_url || '',
+          twitterUrl: schoolRecord.twitter_url || '',
+          youtubeUrl: schoolRecord.youtube_url || '',
+          status: schoolRecord.status,
+          address: schoolRecord.address || '',
+          grade_levels: schoolRecord.grade_levels || '',
+          total_enrollment: schoolRecord.total_enrollment || 0,
+          teaching_count: schoolRecord.teaching_count || 0,
+          non_teaching_count: schoolRecord.non_teaching_count || 0,
+          classrooms_count: schoolRecord.classrooms_count || 0,
+          facilities: schoolRecord.facilities || '',
+          programs: schoolRecord.programs || '',
+          classification: schoolRecord.classification || 'Public Elementary',
+          special_curricular: schoolRecord.special_curricular || ''
+        });
+      }
+    }
+  }, [currentUser, schoolsDirectory]);
 
   useEffect(() => {
     const sid = currentUser?.school_id || currentUser?.schoolId;
@@ -458,9 +493,42 @@ function App() {
     }
   }
 
+  // Auth & School Ownership Helpers (enforced across all portals and handlers)
+  const loggedInSchoolId = currentUser?.school_id || currentUser?.schoolId || '';
+  const isSystemAdmin = currentUser?.role === 'System Administrator' || currentUser?.role === 'Superintendent';
+  const canEditSchool = (targetSchoolId) => {
+    if (!currentUser || isSystemAdmin || !targetSchoolId || !loggedInSchoolId) return false;
+    return String(loggedInSchoolId) === String(targetSchoolId);
+  };
+  const getAuthorizedSchoolId = () => {
+    const targetSchoolId = selectedSchool?.school_id || loggedInSchoolId;
+    if (!canEditSchool(targetSchoolId)) {
+      const msg = !currentUser
+        ? 'Login required: Please sign in with your school account to record or edit data.'
+        : isSystemAdmin
+          ? 'Read-only oversight: Only the logged-in school account can edit records inside its school.'
+          : `Access denied: You are signed in to School ID ${loggedInSchoolId} and can only edit your own school.`;
+      showToast(msg, 'error');
+      return null;
+    }
+    return targetSchoolId;
+  };
+  const handleLogout = () => {
+    apiLogout();
+    setCurrentUser(null);
+    setShowPersonnelModal(false);
+    setShowLearnerModal(false);
+    setShowSectionModal(false);
+    setShowInventoryModal(false);
+    setShowMooeModal(false);
+    setShowHealthModal(false);
+    setShowFileModal(false);
+    showToast('Signed out of portal.', 'success');
+  };
+
   const handleSavePersonnel = async (e) => {
     e.preventDefault();
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
+    const sid = getAuthorizedSchoolId();
     if (!sid) return;
     try {
       await saveSchoolPersonnel(sid, personnelForm);
@@ -510,8 +578,9 @@ function App() {
   };
 
   const handleDeletePersonnel = async (id) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     if (!window.confirm('Are you sure you want to remove this personnel record from the school database?')) return;
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
     try {
       await deleteSchoolPersonnel(id);
       showToast('Personnel record removed.', 'success');
@@ -522,6 +591,8 @@ function App() {
   };
 
   const handleEditPersonnel = (p) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     setPersonnelForm({
       id: p.id,
       itemNumber: p.itemNumber || '',
@@ -565,7 +636,7 @@ function App() {
   // Learner CRUD Handlers
   const handleSaveLearner = async (e) => {
     e.preventDefault();
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
+    const sid = getAuthorizedSchoolId();
     if (!sid) return;
     try {
       await saveSchoolLearner(sid, learnerForm);
@@ -599,8 +670,9 @@ function App() {
   };
 
   const handleDeleteLearner = async (id) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     if (!window.confirm('Are you sure you want to remove this learner from the school registry?')) return;
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
     try {
       await deleteSchoolLearner(id);
       showToast('Learner removed from registry.', 'success');
@@ -611,6 +683,8 @@ function App() {
   };
 
   const handleEditLearner = (l) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     setLearnerForm({
       id: l.id,
       lrn: l.lrn || '',
@@ -638,7 +712,7 @@ function App() {
   // Class Section CRUD Handlers
   const handleSaveSection = async (e) => {
     e.preventDefault();
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
+    const sid = getAuthorizedSchoolId();
     if (!sid) return;
     try {
       await saveSchoolSection(sid, sectionForm);
@@ -660,8 +734,9 @@ function App() {
   };
 
   const handleDeleteSection = async (id) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     if (!window.confirm('Are you sure you want to remove this section?')) return;
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
     try {
       await deleteSchoolSection(id);
       showToast('Section removed.', 'success');
@@ -672,6 +747,8 @@ function App() {
   };
 
   const handleEditSection = (s) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     setSectionForm({
       id: s.id,
       schoolYear: s.schoolYear || 'SY 2026-2027',
@@ -687,7 +764,7 @@ function App() {
   // Inventory Asset Handlers
   const handleSaveInventory = async (e) => {
     e.preventDefault();
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
+    const sid = getAuthorizedSchoolId();
     if (!sid) return;
     try {
       await saveSchoolInventory(sid, inventoryForm);
@@ -714,8 +791,9 @@ function App() {
   };
 
   const handleDeleteInventory = async (id) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     if (!window.confirm('Are you sure you want to remove this equipment from property records?')) return;
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
     try {
       await deleteSchoolInventory(id);
       showToast('Inventory item removed.', 'success');
@@ -726,6 +804,8 @@ function App() {
   };
 
   const handleEditInventory = (item) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     setInventoryForm({
       id: item.id,
       propertyNumber: item.propertyNumber || '',
@@ -746,7 +826,7 @@ function App() {
   // MOOE Disbursals Handlers
   const handleSaveMooe = async (e) => {
     e.preventDefault();
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
+    const sid = getAuthorizedSchoolId();
     if (!sid) return;
     try {
       await saveSchoolMooe(sid, mooeForm);
@@ -771,8 +851,9 @@ function App() {
   };
 
   const handleDeleteMooe = async (id) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     if (!window.confirm('Are you sure you want to remove this MOOE record?')) return;
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
     try {
       await deleteSchoolMooe(id);
       showToast('MOOE entry removed.', 'success');
@@ -783,6 +864,8 @@ function App() {
   };
 
   const handleEditMooe = (m) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     setMooeForm({
       id: m.id,
       monthPeriod: m.monthPeriod || '',
@@ -801,7 +884,7 @@ function App() {
   // Health & Nutrition Handlers
   const handleSaveHealth = async (e) => {
     e.preventDefault();
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
+    const sid = getAuthorizedSchoolId();
     if (!sid) return;
     try {
       await saveSchoolHealth(sid, healthForm);
@@ -814,8 +897,9 @@ function App() {
   };
 
   const handleDeleteHealth = async (id) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     if (!window.confirm('Are you sure you want to remove this health record?')) return;
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
     try {
       await deleteSchoolHealth(id);
       showToast('Health record removed.', 'success');
@@ -828,7 +912,7 @@ function App() {
   // School Files CRUD Handlers
   const handleSaveFile = async (e) => {
     e.preventDefault();
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
+    const sid = getAuthorizedSchoolId();
     if (!sid) return;
     try {
       await saveSchoolFile(sid, fileForm);
@@ -857,8 +941,9 @@ function App() {
   };
 
   const handleDeleteFile = async (id) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     if (!window.confirm('Are you sure you want to permanently delete this file record from the school archives?')) return;
-    const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id;
     try {
       await deleteSchoolFile(id);
       showToast('File removed from school archives.', 'success');
@@ -869,6 +954,8 @@ function App() {
   };
 
   const handleEditFile = (item) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     setFileForm({
       id: item.id,
       category: item.category || 'Photo Documentation',
@@ -1166,7 +1253,7 @@ function App() {
     await fetchAllDistrictPosts();
   };
 
-  const renderSchoolFileVault = (isPortal = false) => {
+  const renderSchoolFileVault = (canEdit = false) => {
     const photoFiles = schoolFilesList.filter(f => f.category === 'Photo Documentation');
     const bookkeepingFiles = schoolFilesList.filter(f => f.category === 'Bookkeeping & Finance');
     const reportFiles = schoolFilesList.filter(f => f.category === 'Accomplishment Reports');
@@ -1211,34 +1298,37 @@ function App() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                const sid = currentUser?.school_id || currentUser?.schoolId || selectedSchool?.school_id || '502792';
-                setFileForm({
-                  id: null,
-                  category: fileCategoryFilter === 'ALL' ? 'Photo Documentation' : fileCategoryFilter,
-                  title: '',
-                  description: '',
-                  schoolYear: 'SY 2026-2027',
-                  activityDate: new Date().toISOString().substring(0, 10),
-                  fileUrl: '',
-                  fileName: '',
-                  fileType: 'image',
-                  fileSize: '',
-                  tags: '',
-                  referenceNumber: `FILE-${sid}-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
-                  amount: '',
-                  custodianOrUploader: currentUser?.name || 'School Head / Document Custodian'
-                });
-                setShowFileModal(true);
-              }}
-              className="bg-amber-400 text-slate-950 hover:bg-amber-300 font-black px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-400/20 flex items-center gap-1.5 transition transform active:scale-95"
-            >
-              <span>+</span>
-              <span>Archive New Record / Photo</span>
-            </button>
-          </div>
+          {canEdit && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  const sid = getAuthorizedSchoolId();
+                  if (!sid) return;
+                  setFileForm({
+                    id: null,
+                    category: fileCategoryFilter === 'ALL' ? 'Photo Documentation' : fileCategoryFilter,
+                    title: '',
+                    description: '',
+                    schoolYear: 'SY 2026-2027',
+                    activityDate: new Date().toISOString().substring(0, 10),
+                    fileUrl: '',
+                    fileName: '',
+                    fileType: 'image',
+                    fileSize: '',
+                    tags: '',
+                    referenceNumber: `FILE-${sid}-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
+                    amount: '',
+                    custodianOrUploader: currentUser?.name || 'School Head / Document Custodian'
+                  });
+                  setShowFileModal(true);
+                }}
+                className="bg-amber-400 text-slate-950 hover:bg-amber-300 font-black px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-400/20 flex items-center gap-1.5 transition transform active:scale-95"
+              >
+                <span>+</span>
+                <span>Archive New Record / Photo</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* 4 Summary Metric Cards */}
@@ -1483,22 +1573,24 @@ function App() {
                             <span>⬇️ Download</span>
                           </a>
                         )}
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => handleEditFile(item)}
-                            className="text-slate-400 hover:text-amber-300 p-1 transition"
-                            title="Edit Record"
-                          >
-                            ✏️
-                          </button>
-                          <button
-                            onClick={() => handleDeleteFile(item.id)}
-                            className="text-slate-400 hover:text-red-400 p-1 transition"
-                            title="Delete Record"
-                          >
-                            🗑️
-                          </button>
-                        </div>
+                        {canEdit && (
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleEditFile(item)}
+                              className="text-slate-400 hover:text-amber-300 p-1 transition"
+                              title="Edit Record"
+                            >
+                              ✏️
+                            </button>
+                            <button
+                              onClick={() => handleDeleteFile(item.id)}
+                              className="text-slate-400 hover:text-red-400 p-1 transition"
+                              title="Delete Record"
+                            >
+                              🗑️
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -1534,7 +1626,7 @@ function App() {
                         <th className="py-3 px-3">Amount (₱)</th>
                         <th className="py-3 px-3">Custodian / Disbursing Officer</th>
                         <th className="py-3 px-3">Attachment</th>
-                        <th className="py-3 px-3 text-right">Actions</th>
+                        {canEdit && <th className="py-3 px-3 text-right">Actions</th>}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
@@ -1598,22 +1690,24 @@ function App() {
                               <span className="text-slate-500 text-[10px] italic">Archived</span>
                             )}
                           </td>
-                          <td className="py-3 px-3 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                onClick={() => handleEditFile(item)}
-                                className="bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 px-2 py-1 rounded text-[10px] font-bold transition"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                onClick={() => handleDeleteFile(item.id)}
-                                className="bg-red-400/10 hover:bg-red-400/20 text-red-400 px-2 py-1 rounded text-[10px] font-bold transition"
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          </td>
+                          {canEdit && (
+                            <td className="py-3 px-3 text-right whitespace-nowrap">
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  onClick={() => handleEditFile(item)}
+                                  className="bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 px-2 py-1 rounded text-[10px] font-bold transition"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteFile(item.id)}
+                                  className="bg-red-400/10 hover:bg-red-400/20 text-red-400 px-2 py-1 rounded text-[10px] font-bold transition"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
@@ -1687,22 +1781,24 @@ function App() {
                             <span className="text-[10px] text-slate-500 italic">Archived in School Record</span>
                           )}
 
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              onClick={() => handleEditFile(item)}
-                              className="text-slate-400 hover:text-amber-300 text-xs p-1 transition"
-                              title="Edit"
-                            >
-                              ✏️
-                            </button>
-                            <button
-                              onClick={() => handleDeleteFile(item.id)}
-                              className="text-slate-400 hover:text-red-400 text-xs p-1 transition"
-                              title="Delete"
-                            >
-                              🗑️
-                            </button>
-                          </div>
+                          {canEdit && (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                onClick={() => handleEditFile(item)}
+                                className="text-slate-400 hover:text-amber-300 text-xs p-1 transition"
+                                title="Edit"
+                              >
+                                ✏️
+                              </button>
+                              <button
+                                onClick={() => handleDeleteFile(item.id)}
+                                className="text-slate-400 hover:text-red-400 text-xs p-1 transition"
+                                title="Delete"
+                              >
+                                🗑️
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1716,7 +1812,840 @@ function App() {
     );
   };
 
-  const isSystemAdmin = currentUser?.role === 'System Administrator' || currentUser?.role === 'Superintendent';
+  const renderLearnersSection = (schoolCtx, canEdit = false) => {
+    const schoolSid = schoolCtx?.school_id || loggedInSchoolId;
+    return (
+      <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="bg-emerald-400/10 text-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-400/20 uppercase tracking-widest">
+                Learner Information System (LIS / SF1)
+              </span>
+              <span className="text-xs font-mono text-slate-400 font-bold">SY 2026-2027</span>
+            </div>
+            <h3 className="text-lg font-black text-white mt-1">
+              Learners Masterlist & SF1 Registry ({schoolLearnersList.length} Learners)
+            </h3>
+            <p className="text-xs text-slate-400">
+              Official 12-digit LRN directory, 4Ps beneficiary registry, nutritional baseline, and designated advisers.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {canEdit && (
+              <button
+                onClick={() => {
+                  const sid = getAuthorizedSchoolId();
+                  if (!sid) return;
+                  setLearnerForm({
+                    id: null,
+                    lrn: `${sid}${Math.floor(100000 + Math.random() * 900000)}`,
+                    fullName: '',
+                    lastName: '',
+                    firstName: '',
+                    middleName: '',
+                    sex: 'Male',
+                    birthDate: '2019-06-15',
+                    age: 7,
+                    gradeLevel: 'Grade 1',
+                    section: schoolSectionsList[0]?.sectionName || 'Simeon',
+                    adviser: schoolSectionsList[0]?.adviserTeacher || '',
+                    guardianName: '',
+                    guardianContact: '',
+                    address: schoolCtx?.address || 'Umingan, Pangasinan',
+                    is4PsBeneficiary: false,
+                    nutritionalStatus: 'Normal',
+                    enrollmentStatus: 'Enrolled',
+                    schoolYear: 'SY 2026-2027'
+                  });
+                  setShowLearnerModal(true);
+                }}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+              >
+                ➕ Record Learner (SF1)
+              </button>
+            )}
+            <div className="w-full md:w-60">
+              <input
+                type="text"
+                value={learnerSearch}
+                onChange={(e) => setLearnerSearch(e.target.value)}
+                placeholder="Search LRN, learner, guardian..."
+                className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white placeholder-slate-500 outline-none focus:border-amber-400 transition"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="glass-card p-4 rounded-xl border border-slate-800">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Enrolled Learners</span>
+            <span className="text-xl font-black text-white mt-1 block">{schoolLearnersList.length}</span>
+            <span className="text-[10px] text-emerald-400 font-bold">Official LIS Recorded</span>
+          </div>
+          <div className="glass-card p-4 rounded-xl border border-slate-800">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">4Ps Beneficiaries</span>
+            <span className="text-xl font-black text-amber-300 mt-1 block">
+              {schoolLearnersList.filter(l => l.is4PsBeneficiary).length}
+            </span>
+            <span className="text-[10px] text-amber-400 font-bold">
+              {schoolLearnersList.length > 0 ? ((schoolLearnersList.filter(l => l.is4PsBeneficiary).length / schoolLearnersList.length) * 100).toFixed(1) : 0}% Assistance Ratio
+            </span>
+          </div>
+          <div className="glass-card p-4 rounded-xl border border-slate-800">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Normal Nutritional Status</span>
+            <span className="text-xl font-black text-blue-400 mt-1 block">
+              {schoolLearnersList.filter(l => l.nutritionalStatus === 'Normal').length}
+            </span>
+            <span className="text-[10px] text-blue-300 font-bold">Healthy Baseline BMI</span>
+          </div>
+          <div className="glass-card p-4 rounded-xl border border-slate-800">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Wasted / Underweight</span>
+            <span className="text-xl font-black text-rose-400 mt-1 block">
+              {schoolLearnersList.filter(l => l.nutritionalStatus === 'Wasted' || l.nutritionalStatus === 'Severely Wasted').length}
+            </span>
+            <span className="text-[10px] text-rose-300 font-bold">SBFP Priority Feeding</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 text-xs">
+          {[
+            { key: 'ALL', label: `All Learners (${schoolLearnersList.length})` },
+            { key: '4PS', label: `4Ps Scholars (${schoolLearnersList.filter(l => l.is4PsBeneficiary).length})` },
+            { key: 'NORMAL', label: `Normal BMI (${schoolLearnersList.filter(l => l.nutritionalStatus === 'Normal').length})` },
+            { key: 'WASTED', label: `Wasted / Malnourished (${schoolLearnersList.filter(l => l.nutritionalStatus === 'Wasted' || l.nutritionalStatus === 'Severely Wasted').length})` }
+          ].map(f => (
+            <button
+              key={f.key}
+              onClick={() => setLearnerGradeFilter(f.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${learnerGradeFilter === f.key ? 'bg-emerald-500 text-slate-950 font-black shadow-md' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
+          <table className="w-full text-left text-xs text-slate-300">
+            <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+              <tr>
+                <th className="py-3 px-4">LRN (12-Digit)</th>
+                <th className="py-3 px-4">Learner Name</th>
+                <th className="py-3 px-4">Sex & Age</th>
+                <th className="py-3 px-4">Grade & Section</th>
+                <th className="py-3 px-4">4Ps Status</th>
+                <th className="py-3 px-4">Nutritional Status</th>
+                <th className="py-3 px-4">Parent / Guardian</th>
+                {canEdit && <th className="py-3 px-4 text-center">Actions</th>}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+              {schoolLearnersList
+                .filter(l => {
+                  const matchSearch = !learnerSearch ||
+                    (l.fullName && l.fullName.toLowerCase().includes(learnerSearch.toLowerCase())) ||
+                    (l.lrn && l.lrn.includes(learnerSearch)) ||
+                    (l.adviser && l.adviser.toLowerCase().includes(learnerSearch.toLowerCase())) ||
+                    (l.guardianName && l.guardianName.toLowerCase().includes(learnerSearch.toLowerCase()));
+                  const matchFilter =
+                    learnerGradeFilter === 'ALL' ||
+                    (learnerGradeFilter === '4PS' && l.is4PsBeneficiary) ||
+                    (learnerGradeFilter === 'NORMAL' && l.nutritionalStatus === 'Normal') ||
+                    (learnerGradeFilter === 'WASTED' && (l.nutritionalStatus === 'Wasted' || l.nutritionalStatus === 'Severely Wasted'));
+                  return matchSearch && matchFilter;
+                })
+                .map((l) => (
+                  <tr key={l.id} className="hover:bg-slate-900/60 transition">
+                    <td className="py-3 px-4 font-mono font-bold text-amber-300">{l.lrn}</td>
+                    <td className="py-3 px-4 font-bold text-white">
+                      <div>{l.fullName || `${l.lastName}, ${l.firstName} ${l.middleName || ''}`}</div>
+                      <div className="text-[10px] font-mono text-slate-400">{l.schoolYear}</div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${l.sex === 'Male' ? 'bg-blue-950 text-blue-300 border border-blue-800' : 'bg-pink-950 text-pink-300 border border-pink-800'}`}>
+                        {l.sex === 'Male' ? '♂ Boy' : '♀ Girl'}
+                      </span>
+                      <span className="ml-2 font-mono text-slate-300 text-[11px]">{l.age} yrs</span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-bold text-white">{l.gradeLevel} - {l.section}</div>
+                      <div className="text-[10px] text-slate-400">Adviser: {l.adviser || 'N/A'}</div>
+                    </td>
+                    <td className="py-3 px-4">
+                      {l.is4PsBeneficiary ? (
+                        <span className="bg-emerald-950 text-emerald-300 text-[10px] font-black px-2 py-0.5 rounded border border-emerald-800">★ 4Ps Scholar</span>
+                      ) : (
+                        <span className="bg-slate-800/80 text-slate-400 text-[10px] px-2 py-0.5 rounded">Non-4Ps</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        l.nutritionalStatus === 'Normal' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
+                        l.nutritionalStatus === 'Wasted' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
+                        l.nutritionalStatus === 'Severely Wasted' ? 'bg-rose-950 text-rose-300 border border-rose-800 animate-pulse' :
+                        'bg-purple-950 text-purple-300 border border-purple-800'
+                      }`}>
+                        {l.nutritionalStatus}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-slate-300">
+                      <div>{l.guardianName || 'N/A'}</div>
+                      <div className="text-[10px] font-mono text-slate-400">{l.guardianContact || 'No phone recorded'}</div>
+                    </td>
+                    {canEdit && (
+                      <td className="py-3 px-4 text-center">
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            onClick={() => handleEditLearner(l)}
+                            className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                          >
+                            ✏️ Edit
+                          </button>
+                          <button
+                            onClick={() => handleDeleteLearner(l.id)}
+                            className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                          >
+                            🗑️
+                          </button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  };
+
+  const renderSectionsSection = (canEdit = false) => (
+    <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
+      <div className="border-b border-slate-800 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="bg-blue-600/10 text-blue-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-500/20 uppercase tracking-widest">Learner Information System</span>
+            <span className="text-xs font-mono text-slate-400 font-bold">SY 2026-2027</span>
+          </div>
+          <h3 className="text-lg font-black text-white mt-1">Class Sections & Learner Enrollees Inventory ({schoolSectionsList.length} Sections)</h3>
+          <p className="text-xs text-slate-400">Grade level sections, section name classifications, gender breakdown, and designated class advisers.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {canEdit && (
+            <button
+              onClick={() => {
+                const sid = getAuthorizedSchoolId();
+                if (!sid) return;
+                setSectionForm({
+                  id: null,
+                  schoolYear: 'SY 2026-2027',
+                  gradeLevel: 'Grade 1',
+                  sectionName: '',
+                  maleCount: 15,
+                  femaleCount: 15,
+                  adviserTeacher: ''
+                });
+                setShowSectionModal(true);
+              }}
+              className="bg-blue-600 hover:bg-blue-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+            >
+              ➕ Record Class Section
+            </button>
+          )}
+          <div className="flex items-center gap-4 bg-slate-900 px-4 py-2 rounded-xl border border-slate-800 text-xs">
+            <div>
+              <span className="text-slate-400 block text-[10px] uppercase font-bold">Total Learners</span>
+              <span className="text-amber-300 font-mono font-black text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.totalCount, 0)}</span>
+            </div>
+            <div className="h-6 w-px bg-slate-700"></div>
+            <div>
+              <span className="text-blue-400 block text-[10px] uppercase font-bold">Male</span>
+              <span className="text-white font-mono font-bold text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.maleCount, 0)}</span>
+            </div>
+            <div className="h-6 w-px bg-slate-700"></div>
+            <div>
+              <span className="text-pink-400 block text-[10px] uppercase font-bold">Female</span>
+              <span className="text-white font-mono font-bold text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.femaleCount, 0)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {schoolSectionsList.map((sec) => (
+          <div key={sec.id} className="glass-card p-5 rounded-2xl border border-slate-800/80 hover-lift space-y-3 flex flex-col justify-between">
+            <div>
+              <div className="flex justify-between items-start">
+                <span className="bg-amber-400/10 text-amber-300 font-bold text-[10px] px-2.5 py-0.5 rounded uppercase border border-amber-400/20">
+                  {sec.gradeLevel}
+                </span>
+                <span className="text-[10px] font-mono text-slate-400 font-bold">{sec.roomNumber}</span>
+              </div>
+              <h4 className="text-base font-black text-white mt-2">Section {sec.sectionName}</h4>
+              <p className="text-xs text-slate-300 mt-1 flex items-center gap-1.5">
+                <span>👨‍🏫 Adviser:</span>
+                <span className="font-bold text-amber-300">{sec.adviserTeacher}</span>
+              </p>
+              <p className="text-[10px] text-slate-500 font-mono">Employee No: {sec.adviserEmployeeNo} • {sec.curriculumTrack}</p>
+            </div>
+
+            <div className="space-y-3">
+              <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800/60 space-y-2">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-bold text-blue-400">♂ {sec.maleCount} Boys</span>
+                  <span className="font-mono font-black text-white">{sec.totalCount} Learners</span>
+                  <span className="font-bold text-pink-400">♀ {sec.femaleCount} Girls</span>
+                </div>
+                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden flex">
+                  <div className="bg-blue-500 h-full" style={{ width: `${(sec.maleCount / (sec.totalCount || 1)) * 100}%` }}></div>
+                  <div className="bg-pink-500 h-full" style={{ width: `${(sec.femaleCount / (sec.totalCount || 1)) * 100}%` }}></div>
+                </div>
+              </div>
+
+              {canEdit && (
+                <div className="flex justify-end gap-2 pt-1 border-t border-slate-800/60">
+                  <button
+                    onClick={() => handleEditSection(sec)}
+                    className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                  >
+                    ✏️ Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteSection(sec.id)}
+                    className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderInventorySection = (canEdit = false) => (
+    <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+              School Form 3 / Property Custodianship
+            </span>
+            <span className="text-xs font-mono text-slate-400 font-bold">Physical Assets</span>
+          </div>
+          <h3 className="text-lg font-black text-white mt-1">
+            Physical Assets, Equipment & DCP Packages Inventory ({schoolInventoryList.length} Items)
+          </h3>
+          <p className="text-xs text-slate-400">
+            Official inventory of DepEd Computer Packages, science lab apparatus, student armchairs, and property custodian tagging.
+          </p>
+        </div>
+
+        {canEdit && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => {
+                const sid = getAuthorizedSchoolId();
+                if (!sid) return;
+                setInventoryForm({
+                  id: null,
+                  propertyNumber: `PROP-${sid}-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
+                  itemName: '',
+                  category: 'DCP IT Package / Computer',
+                  quantity: 1,
+                  unit: 'Units',
+                  condition: 'Serviceable',
+                  location: 'E-Classroom',
+                  sourceOfFund: 'DepEd Central DCP',
+                  dateAcquired: new Date().toISOString().substring(0, 10),
+                  estimatedValue: 25000,
+                  custodianPerson: schoolPersonnelList[0]?.fullName || ''
+                });
+                setShowInventoryModal(true);
+              }}
+              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+            >
+              ➕ Record Property Asset
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="glass-card p-4 rounded-xl border border-slate-800">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Equipment Count</span>
+          <span className="text-xl font-black text-white mt-1 block">
+            {schoolInventoryList.reduce((acc, i) => acc + (i.quantity || 1), 0)}
+          </span>
+          <span className="text-[10px] text-slate-500">{schoolInventoryList.length} Distinct Property Items</span>
+        </div>
+        <div className="glass-card p-4 rounded-xl border border-slate-800">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Estimated Valuation</span>
+          <span className="text-xl font-black text-amber-300 mt-1 block">
+            ₱{schoolInventoryList.reduce((acc, i) => acc + ((i.estimatedValue || 0) * (i.quantity || 1)), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
+          <span className="text-[10px] text-emerald-400 font-bold">Government Book Value</span>
+        </div>
+        <div className="glass-card p-4 rounded-xl border border-slate-800">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Serviceable Assets</span>
+          <span className="text-xl font-black text-emerald-400 mt-1 block">
+            {schoolInventoryList.filter(i => i.condition === 'Serviceable').length}
+          </span>
+          <span className="text-[10px] text-emerald-300 font-bold">Ready for Instructional Use</span>
+        </div>
+        <div className="glass-card p-4 rounded-xl border border-slate-800">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Needs Repair / Unserviceable</span>
+          <span className="text-xl font-black text-rose-400 mt-1 block">
+            {schoolInventoryList.filter(i => i.condition !== 'Serviceable').length}
+          </span>
+          <span className="text-[10px] text-rose-300 font-bold">Inspection Required</span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2 text-xs">
+        {[
+          { key: 'ALL', label: `All Property (${schoolInventoryList.length})` },
+          { key: 'DCP', label: 'DCP IT Packages' },
+          { key: 'FURNITURE', label: 'Classroom Furniture' },
+          { key: 'SCIENCE', label: 'Science Kits' },
+          { key: 'SERVICEABLE', label: 'Serviceable Only' }
+        ].map(f => (
+          <button
+            key={f.key}
+            onClick={() => setInventoryCategoryFilter(f.key)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${inventoryCategoryFilter === f.key ? 'bg-amber-400 text-slate-950 font-black shadow-md' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
+        <table className="w-full text-left text-xs text-slate-300">
+          <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+            <tr>
+              <th className="py-3 px-4">Property Number</th>
+              <th className="py-3 px-4">Item Name & Description</th>
+              <th className="py-3 px-4">Category & Location</th>
+              <th className="py-3 px-4">Quantity</th>
+              <th className="py-3 px-4">Condition</th>
+              <th className="py-3 px-4">Est. Valuation</th>
+              <th className="py-3 px-4">Fund Source & Custodian</th>
+              {canEdit && <th className="py-3 px-4 text-center">Actions</th>}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+            {schoolInventoryList
+              .filter(i => {
+                if (inventoryCategoryFilter === 'ALL') return true;
+                if (inventoryCategoryFilter === 'DCP') return i.category && i.category.toLowerCase().includes('dcp');
+                if (inventoryCategoryFilter === 'FURNITURE') return i.category && (i.category.toLowerCase().includes('furniture') || i.category.toLowerCase().includes('armchair'));
+                if (inventoryCategoryFilter === 'SCIENCE') return i.category && i.category.toLowerCase().includes('science');
+                if (inventoryCategoryFilter === 'SERVICEABLE') return i.condition === 'Serviceable';
+                return true;
+              })
+              .map((item) => (
+                <tr key={item.id} className="hover:bg-slate-900/60 transition">
+                  <td className="py-3 px-4 font-mono font-bold text-amber-300 text-[11px]">{item.propertyNumber}</td>
+                  <td className="py-3 px-4 font-bold text-white">
+                    <div>{item.itemName}</div>
+                    <div className="text-[10px] text-slate-400 font-mono">Acquired: {item.dateAcquired || 'N/A'}</div>
+                  </td>
+                  <td className="py-3 px-4">
+                    <div className="text-white font-medium">{item.category}</div>
+                    <div className="text-[10px] text-slate-400">📍 {item.location}</div>
+                  </td>
+                  <td className="py-3 px-4 font-mono font-bold text-white">{item.quantity} {item.unit}</td>
+                  <td className="py-3 px-4">
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                      item.condition === 'Serviceable' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
+                      item.condition === 'For Repair' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
+                      'bg-rose-950 text-rose-300 border border-rose-800'
+                    }`}>
+                      {item.condition}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 font-mono font-bold text-amber-300">
+                    ₱{Number(item.estimatedValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </td>
+                  <td className="py-3 px-4 text-slate-300">
+                    <div>{item.sourceOfFund || 'DepEd'}</div>
+                    <div className="text-[10px] text-slate-400">Custodian: {item.custodianPerson || 'Property Officer'}</div>
+                  </td>
+                  {canEdit && (
+                    <td className="py-3 px-4 text-center">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <button
+                          onClick={() => handleEditInventory(item)}
+                          className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                        >
+                          ✏️ Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteInventory(item.id)}
+                          className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                        >
+                          🗑️
+                        </button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
+  const renderMooeSection = (canEdit = false) => (
+    <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+              SIP / AIP Financial Operations
+            </span>
+            <span className="text-xs font-mono text-slate-400 font-bold">MOOE Transparency</span>
+          </div>
+          <h3 className="text-lg font-black text-white mt-1">
+            School MOOE Cash Allocation & Disbursals ({schoolMooeList.length} Records)
+          </h3>
+          <p className="text-xs text-slate-400">
+            Monthly Maintenance and Other Operating Expenses allocation, disbursements, official voucher tracking, and liquidation auditing.
+          </p>
+        </div>
+
+        {canEdit && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => {
+                const sid = getAuthorizedSchoolId();
+                if (!sid) return;
+                setMooeForm({
+                  id: null,
+                  monthPeriod: 'August 2026',
+                  activityTitle: '',
+                  category: 'Utilities & Communication',
+                  amountAllocated: 25000,
+                  amountDisbursed: 25000,
+                  disbursementDate: new Date().toISOString().substring(0, 10),
+                  voucherNumber: `DV-${sid}-2026-${Math.floor(100 + Math.random() * 900)}`,
+                  liquidationStatus: 'Liquidated',
+                  remarks: 'Compliant with DepEd financial liquidation guidelines.'
+                });
+                setShowMooeModal(true);
+              }}
+              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+            >
+              ➕ Record MOOE Disbursal
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="glass-card p-4 rounded-xl border border-slate-800">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Allocated MOOE</span>
+          <span className="text-xl font-black text-white mt-1 block">
+            ₱{schoolMooeList.reduce((acc, m) => acc + (m.amountAllocated || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
+          <span className="text-[10px] text-slate-500">Government Downloaded</span>
+        </div>
+        <div className="glass-card p-4 rounded-xl border border-slate-800">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Disbursed Expenses</span>
+          <span className="text-xl font-black text-amber-300 mt-1 block">
+            ₱{schoolMooeList.reduce((acc, m) => acc + (m.amountDisbursed || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
+          <span className="text-[10px] text-emerald-400 font-bold">Approved Vouchers</span>
+        </div>
+        <div className="glass-card p-4 rounded-xl border border-slate-800">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Remaining Unexpended Balance</span>
+          <span className="text-xl font-black text-blue-400 mt-1 block">
+            ₱{(schoolMooeList.reduce((acc, m) => acc + (m.amountAllocated || 0), 0) - schoolMooeList.reduce((acc, m) => acc + (m.amountDisbursed || 0), 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
+          <span className="text-[10px] text-blue-300 font-bold">Current Reserve</span>
+        </div>
+        <div className="glass-card p-4 rounded-xl border border-slate-800">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Liquidation Compliance Rate</span>
+          <span className="text-xl font-black text-emerald-400 mt-1 block">
+            {schoolMooeList.length > 0 ? ((schoolMooeList.filter(m => m.liquidationStatus === 'Liquidated').length / schoolMooeList.length) * 100).toFixed(0) : 100}%
+          </span>
+          <span className="text-[10px] text-emerald-300 font-bold">
+            {schoolMooeList.filter(m => m.liquidationStatus === 'Liquidated').length} of {schoolMooeList.length} Liquidated
+          </span>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
+        <table className="w-full text-left text-xs text-slate-300">
+          <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+            <tr>
+              <th className="py-3 px-4">Period & Voucher #</th>
+              <th className="py-3 px-4">Activity / Expenditure Title</th>
+              <th className="py-3 px-4">Category</th>
+              <th className="py-3 px-4">Amount Allocated</th>
+              <th className="py-3 px-4">Amount Disbursed</th>
+              <th className="py-3 px-4">Date Disbursed</th>
+              <th className="py-3 px-4">Liquidation Status</th>
+              {canEdit && <th className="py-3 px-4 text-center">Actions</th>}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+            {schoolMooeList.map((m) => (
+              <tr key={m.id} className="hover:bg-slate-900/60 transition">
+                <td className="py-3 px-4">
+                  <div className="font-bold text-white">{m.monthPeriod}</div>
+                  <div className="text-[10px] font-mono text-amber-300">{m.voucherNumber || 'Voucher Pending'}</div>
+                </td>
+                <td className="py-3 px-4 font-bold text-white max-w-xs">
+                  <div>{m.activityTitle}</div>
+                  {m.remarks && <div className="text-[10px] text-slate-400 font-normal">{m.remarks}</div>}
+                </td>
+                <td className="py-3 px-4">
+                  <span className="bg-slate-900 text-slate-300 px-2 py-0.5 rounded text-[10px] border border-slate-700">{m.category}</span>
+                </td>
+                <td className="py-3 px-4 font-mono font-medium text-slate-300">
+                  ₱{Number(m.amountAllocated || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </td>
+                <td className="py-3 px-4 font-mono font-black text-amber-300">
+                  ₱{Number(m.amountDisbursed || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </td>
+                <td className="py-3 px-4 font-mono text-slate-400">{m.disbursementDate || 'N/A'}</td>
+                <td className="py-3 px-4">
+                  <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    m.liquidationStatus === 'Liquidated' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
+                    m.liquidationStatus === 'Pending Liquidation' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
+                    'bg-blue-950 text-blue-300 border border-blue-800'
+                  }`}>
+                    {m.liquidationStatus}
+                  </span>
+                </td>
+                {canEdit && (
+                  <td className="py-3 px-4 text-center">
+                    <div className="flex items-center justify-center gap-1.5">
+                      <button
+                        onClick={() => handleEditMooe(m)}
+                        className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                      >
+                        ✏️ Edit
+                      </button>
+                      <button
+                        onClick={() => handleDeleteMooe(m.id)}
+                        className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
+  const renderHealthSection = (schoolCtx, canEdit = false) => (
+    <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="bg-pink-400/10 text-pink-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-400/20 uppercase tracking-widest">
+              School-Based Feeding Program (SBFP) & WASH
+            </span>
+            <span className="text-xs font-mono text-slate-400 font-bold">Health Assessment</span>
+          </div>
+          <h3 className="text-lg font-black text-white mt-1">
+            School Health, Nutrition & WASH Profile ({schoolHealthList.length} Assessments)
+          </h3>
+          <p className="text-xs text-slate-400">
+            Annual nutritional baseline, School-Based Feeding Program beneficiaries, deworming coverage, and WinS sanitation compliance.
+          </p>
+        </div>
+
+        {canEdit && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => {
+                const sid = getAuthorizedSchoolId();
+                if (!sid) return;
+                const latest = schoolHealthList[0] || {};
+                setHealthForm({
+                  id: null,
+                  schoolYear: 'SY 2026-2027',
+                  baselinePeriod: 'Beginning of School Year (BoSY)',
+                  totalWeighed: latest.totalWeighed || 582,
+                  normalCount: latest.normalCount || 540,
+                  wastedCount: latest.wastedCount || 24,
+                  severelyWastedCount: latest.severelyWastedCount || 8,
+                  overweightCount: latest.overweightCount || 10,
+                  sbfpBeneficiaries: latest.sbfpBeneficiaries || 32,
+                  dewormedCount: latest.dewormedCount || 565,
+                  fourPsCount: latest.fourPsCount || 118,
+                  washFacilitiesStatus: 'Complete WASH facilities with functional handwashing stations',
+                  schoolNurseOrCoordinator: latest.schoolNurseOrCoordinator || schoolPersonnelList[0]?.fullName || 'Designated Clinic Teacher'
+                });
+                setShowHealthModal(true);
+              }}
+              className="bg-pink-600 hover:bg-pink-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+            >
+              ➕ Log Health Assessment
+            </button>
+          </div>
+        )}
+      </div>
+
+      {schoolHealthList.length > 0 ? (
+        schoolHealthList.map((h) => (
+          <div key={h.id} className="space-y-6">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+              <div className="glass-card p-3 rounded-xl border border-slate-800">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Weighed</span>
+                <span className="text-xl font-black text-white mt-1 block">{h.totalWeighed}</span>
+                <span className="text-[10px] text-slate-500 font-mono">{h.baselinePeriod}</span>
+              </div>
+              <div className="glass-card p-3 rounded-xl border border-slate-800">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Normal Nutrition</span>
+                <span className="text-xl font-black text-emerald-400 mt-1 block">{h.normalCount}</span>
+                <span className="text-[10px] text-emerald-300 font-bold">
+                  {h.totalWeighed > 0 ? ((h.normalCount / h.totalWeighed) * 100).toFixed(1) : 0}% of Total
+                </span>
+              </div>
+              <div className="glass-card p-3 rounded-xl border border-slate-800">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">SBFP Feeding Beneficiaries</span>
+                <span className="text-xl font-black text-amber-300 mt-1 block">{h.sbfpBeneficiaries}</span>
+                <span className="text-[10px] text-amber-400 font-bold">120-Day Feeding</span>
+              </div>
+              <div className="glass-card p-3 rounded-xl border border-slate-800">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Dewormed Learners</span>
+                <span className="text-xl font-black text-blue-400 mt-1 block">{h.dewormedCount}</span>
+                <span className="text-[10px] text-blue-300 font-bold">
+                  {h.totalWeighed > 0 ? ((h.dewormedCount / h.totalWeighed) * 100).toFixed(1) : 0}% Accomplishment
+                </span>
+              </div>
+              <div className="glass-card p-3 rounded-xl border border-slate-800">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">4Ps Enrollees</span>
+                <span className="text-xl font-black text-purple-400 mt-1 block">{h.fourPsCount}</span>
+                <span className="text-[10px] text-purple-300 font-bold">DSWD Monitored</span>
+              </div>
+            </div>
+
+            <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                <div>
+                  <span className="bg-pink-400/10 text-pink-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-400/20 uppercase">
+                    Assessment Period: {h.baselinePeriod}
+                  </span>
+                  <h4 className="text-base font-black text-white mt-1.5">{h.schoolYear} Comprehensive Nutritional Baseline</h4>
+                </div>
+                {canEdit && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        const sid = getAuthorizedSchoolId();
+                        if (!sid) return;
+                        setHealthForm({
+                          id: h.id,
+                          schoolYear: h.schoolYear || 'SY 2026-2027',
+                          baselinePeriod: h.baselinePeriod || 'Beginning of School Year (BoSY)',
+                          totalWeighed: h.totalWeighed || 0,
+                          normalCount: h.normalCount || 0,
+                          wastedCount: h.wastedCount || 0,
+                          severelyWastedCount: h.severelyWastedCount || 0,
+                          overweightCount: h.overweightCount || 0,
+                          sbfpBeneficiaries: h.sbfpBeneficiaries || 0,
+                          dewormedCount: h.dewormedCount || 0,
+                          fourPsCount: h.fourPsCount || 0,
+                          washFacilitiesStatus: h.washFacilitiesStatus || '',
+                          schoolNurseOrCoordinator: h.schoolNurseOrCoordinator || ''
+                        });
+                        setShowHealthModal(true);
+                      }}
+                      className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold border border-blue-500/40 transition"
+                    >
+                      ✏️ Edit Assessment
+                    </button>
+                    <button
+                      onClick={() => handleDeleteHealth(h.id)}
+                      className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-600/40 transition"
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-emerald-400 font-bold">● Normal: {h.normalCount}</span>
+                  <span className="text-amber-400 font-bold">● Wasted: {h.wastedCount}</span>
+                  <span className="text-rose-400 font-bold">● Severely Wasted: {h.severelyWastedCount}</span>
+                  <span className="text-purple-400 font-bold">● Overweight: {h.overweightCount}</span>
+                </div>
+                <div className="w-full bg-slate-800 h-3 rounded-full overflow-hidden flex">
+                  <div className="bg-emerald-500 h-full" style={{ width: `${(h.normalCount / (h.totalWeighed || 1)) * 100}%` }}></div>
+                  <div className="bg-amber-500 h-full" style={{ width: `${(h.wastedCount / (h.totalWeighed || 1)) * 100}%` }}></div>
+                  <div className="bg-rose-500 h-full" style={{ width: `${(h.severelyWastedCount / (h.totalWeighed || 1)) * 100}%` }}></div>
+                  <div className="bg-purple-500 h-full" style={{ width: `${(h.overweightCount / (h.totalWeighed || 1)) * 100}%` }}></div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 text-xs">
+                <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Water, Sanitation & Hygiene (WinS / WASH)</span>
+                  <span className="font-bold text-emerald-400 mt-1 block">💧 {h.washFacilitiesStatus}</span>
+                </div>
+                <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Assigned Health Coordinator / School Nurse</span>
+                  <span className="font-bold text-white mt-1 block">🩺 {h.schoolNurseOrCoordinator}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))
+      ) : (
+        <div className="glass-card p-12 text-center rounded-2xl border border-slate-800 space-y-4">
+          <div className="text-4xl">🩺</div>
+          <h4 className="text-lg font-black text-white">No Health & Nutrition Assessment Logged</h4>
+          <p className="text-xs text-slate-400 max-w-md mx-auto">
+            Annual School-Based Feeding Program (SBFP) baseline, deworming counts, and WinS WASH facilities evaluation for {schoolCtx?.name || 'this school'}.
+          </p>
+          {canEdit && (
+            <button
+              onClick={() => {
+                const sid = getAuthorizedSchoolId();
+                if (!sid) return;
+                setHealthForm({
+                  id: null,
+                  schoolYear: 'SY 2026-2027',
+                  baselinePeriod: 'Beginning of School Year (BoSY)',
+                  totalWeighed: 582,
+                  normalCount: 540,
+                  wastedCount: 24,
+                  severelyWastedCount: 8,
+                  overweightCount: 10,
+                  sbfpBeneficiaries: 32,
+                  dewormedCount: 565,
+                  fourPsCount: 118,
+                  washFacilitiesStatus: 'Complete WASH facilities with functional handwashing stations',
+                  schoolNurseOrCoordinator: 'Designated Clinic Teacher'
+                });
+                setShowHealthModal(true);
+              }}
+              className="bg-pink-600 hover:bg-pink-500 text-white font-black text-xs px-5 py-2.5 rounded-xl uppercase tracking-wider transition"
+            >
+              ➕ Log First Assessment
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   if (!isVerified) {
     return (
@@ -1741,8 +2670,8 @@ function App() {
       {/* FLOATING TOAST ALERT */}
       {toastMessage.text && (
         <div className="fixed top-20 right-6 z-50 animate-toast">
-          <div className={`px-5 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 border text-white backdrop-blur-md ${toastMessage.type === 'success' ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-300' : 'bg-blue-950/90 border-blue-500/50 text-blue-300'}`}>
-            <span>{toastMessage.type === 'success' ? '⚡' : '🛡️'}</span>
+          <div className={`px-5 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 border text-white backdrop-blur-md ${toastMessage.type === 'success' ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-300' : toastMessage.type === 'error' ? 'bg-rose-950/95 border-rose-500/60 text-rose-200' : 'bg-blue-950/90 border-blue-500/50 text-blue-300'}`}>
+            <span>{toastMessage.type === 'success' ? '⚡' : toastMessage.type === 'error' ? '🔒' : '🛡️'}</span>
             <span>{toastMessage.text}</span>
           </div>
         </div>
@@ -2145,6 +3074,41 @@ function App() {
                 )}
               </div>
 
+              {/* ACCESS & AUTHORIZATION STATUS BAR */}
+              <div className={`px-6 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 text-xs ${
+                canEditSchool(selectedSchool.school_id)
+                  ? 'bg-emerald-950/50 border-emerald-500/30 text-emerald-300'
+                  : 'bg-slate-900/95 border-amber-500/20 text-slate-300'
+              }`}>
+                {canEditSchool(selectedSchool.school_id) ? (
+                  <div className="flex items-center gap-2 font-bold">
+                    <span>🔓</span>
+                    <span>Authorized School Editor Active ({selectedSchool.name} — ID: {selectedSchool.school_id}). You may record and update records for this school.</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2 font-semibold">
+                      <span>🔒</span>
+                      <span>
+                        {!currentUser
+                          ? `Read-Only Public View — Only the authorized login for School ID ${selectedSchool.school_id} can record or edit learners, personnel, MOOE, assets, or files.`
+                          : isSystemAdmin
+                            ? `Superintendent Read-Only Oversight — Only the logged-in school account (${selectedSchool.school_id}) can record or edit internal school data.`
+                            : `Read-Only View — You are logged in as School ID ${loggedInSchoolId} and can only edit or record in your own school.`}
+                      </span>
+                    </div>
+                    {!currentUser && (
+                      <button
+                        onClick={() => { setSelectedSchool(null); setCurrentTab('admin'); }}
+                        className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 py-1 rounded-lg text-[11px] uppercase tracking-wider shadow transition"
+                      >
+                        🔑 School Login
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+
               {/* SUBTAB BAR FOR PUBLIC SCHOOL VIEW */}
               <div className="bg-slate-950/80 px-6 py-3 border-b border-slate-800 flex flex-wrap gap-2 items-center justify-between">
                 <div className="flex flex-wrap gap-2 text-xs font-black uppercase">
@@ -2357,51 +3321,55 @@ function App() {
 
                     {/* Search & Add Action */}
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        onClick={() => {
-                          setPersonnelForm({
-                            id: null,
-                            itemNumber: `OSEC-DECSB-TCH1-${selectedSchool.school_id}-2026`,
-                            employeeNumber: '',
-                            fullName: '',
-                            sex: 'F',
-                            civilStatus: 'Single',
-                            dateOfBirth: '1995-01-01',
-                            tin: '',
-                            gsisBpn: '',
-                            philHealthNumber: '',
-                            pagIbigNumber: '',
-                            residentialAddress: selectedSchool.address || 'Umingan, Pangasinan',
-                            contactNumber: '',
-                            emailDepEd: '',
-                            emailPersonal: '',
-                            plantillaPosition: 'Teacher I',
-                            salaryGrade: 11,
-                            stepIncrement: 1,
-                            monthlySalary: 30705,
-                            employmentStatus: 'Permanent',
-                            dateOfOriginalAppointment: new Date().toISOString().substring(0, 10),
-                            dateOfLastPromotion: '',
-                            firstDayOfService: new Date().toISOString().substring(0, 10),
-                            civilServiceEligibility: 'RA 1080 (LET)',
-                            highestEducationalAttainment: 'Bachelor of Elementary Education',
-                            courseDegree: 'BEEd',
-                            postGraduateDegree: '',
-                            majorSpecialization: 'General Education',
-                            teachingAssignmentGradeLevel: 'Grade 1',
-                            teachingAssignmentSection: 'Simeon',
-                            teachingSubjectSpecialization: '',
-                            ancillaryDesignation: '',
-                            department: 'Elementary',
-                            personnelType: 'Teaching',
-                            remarks: ''
-                          });
-                          setShowPersonnelModal(true);
-                        }}
-                        className="bg-blue-600 hover:bg-blue-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
-                      >
-                        ➕ Record Personnel
-                      </button>
+                      {canEditSchool(selectedSchool.school_id) && (
+                        <button
+                          onClick={() => {
+                            const sid = getAuthorizedSchoolId();
+                            if (!sid) return;
+                            setPersonnelForm({
+                              id: null,
+                              itemNumber: `OSEC-DECSB-TCH1-${selectedSchool.school_id}-2026`,
+                              employeeNumber: '',
+                              fullName: '',
+                              sex: 'F',
+                              civilStatus: 'Single',
+                              dateOfBirth: '1995-01-01',
+                              tin: '',
+                              gsisBpn: '',
+                              philHealthNumber: '',
+                              pagIbigNumber: '',
+                              residentialAddress: selectedSchool.address || 'Umingan, Pangasinan',
+                              contactNumber: '',
+                              emailDepEd: '',
+                              emailPersonal: '',
+                              plantillaPosition: 'Teacher I',
+                              salaryGrade: 11,
+                              stepIncrement: 1,
+                              monthlySalary: 30705,
+                              employmentStatus: 'Permanent',
+                              dateOfOriginalAppointment: new Date().toISOString().substring(0, 10),
+                              dateOfLastPromotion: '',
+                              firstDayOfService: new Date().toISOString().substring(0, 10),
+                              civilServiceEligibility: 'RA 1080 (LET)',
+                              highestEducationalAttainment: 'Bachelor of Elementary Education',
+                              courseDegree: 'BEEd',
+                              postGraduateDegree: '',
+                              majorSpecialization: 'General Education',
+                              teachingAssignmentGradeLevel: 'Grade 1',
+                              teachingAssignmentSection: 'Simeon',
+                              teachingSubjectSpecialization: '',
+                              ancillaryDesignation: '',
+                              department: 'Elementary',
+                              personnelType: 'Teaching',
+                              remarks: ''
+                            });
+                            setShowPersonnelModal(true);
+                          }}
+                          className="bg-blue-600 hover:bg-blue-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+                        >
+                          ➕ Record Personnel
+                        </button>
+                      )}
                       <div className="w-full md:w-60">
                         <input
                           type="text"
@@ -2519,833 +3487,19 @@ function App() {
               )}
 
               {/* TAB 2.5: LEARNERS LIS / SF1 MASTERLIST */}
-              {publicSchoolTab === 'learners' && (
-                <div className="p-6 md:p-8 space-y-6 bg-slate-950/60">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="bg-emerald-400/10 text-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-400/20 uppercase tracking-widest">
-                          Learner Information System (LIS / SF1)
-                        </span>
-                        <span className="text-xs font-mono text-slate-400 font-bold">SY 2026-2027</span>
-                      </div>
-                      <h3 className="text-lg font-black text-white mt-1">
-                        Learners Masterlist & SF1 Registry ({schoolLearnersList.length} Learners)
-                      </h3>
-                      <p className="text-xs text-slate-400">
-                        Official 12-digit LRN directory, 4Ps beneficiary registry, nutritional baseline, and designated advisers.
-                      </p>
-                    </div>
-
-                    {/* Actions & Search */}
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        onClick={() => {
-                          setLearnerForm({
-                            id: null,
-                            lrn: `${selectedSchool.school_id}${Math.floor(100000 + Math.random() * 900000)}`,
-                            fullName: '',
-                            lastName: '',
-                            firstName: '',
-                            middleName: '',
-                            sex: 'Male',
-                            birthDate: '2019-06-15',
-                            age: 7,
-                            gradeLevel: 'Grade 1',
-                            section: schoolSectionsList[0]?.sectionName || 'Simeon',
-                            adviser: schoolSectionsList[0]?.adviserTeacher || '',
-                            guardianName: '',
-                            guardianContact: '',
-                            address: selectedSchool.address || 'Umingan, Pangasinan',
-                            is4PsBeneficiary: false,
-                            nutritionalStatus: 'Normal',
-                            enrollmentStatus: 'Enrolled',
-                            schoolYear: 'SY 2026-2027'
-                          });
-                          setShowLearnerModal(true);
-                        }}
-                        className="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
-                      >
-                        ➕ Record Learner (SF1)
-                      </button>
-                      <div className="w-full md:w-60">
-                        <input
-                          type="text"
-                          value={learnerSearch}
-                          onChange={(e) => setLearnerSearch(e.target.value)}
-                          placeholder="Search LRN, learner, guardian..."
-                          className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white placeholder-slate-500 outline-none focus:border-amber-400 transition"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Summary Metric Cards */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Enrolled Learners</span>
-                      <span className="text-xl font-black text-white mt-1 block">{schoolLearnersList.length}</span>
-                      <span className="text-[10px] text-emerald-400 font-bold">Official LIS Recorded</span>
-                    </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">4Ps Beneficiaries</span>
-                      <span className="text-xl font-black text-amber-300 mt-1 block">
-                        {schoolLearnersList.filter(l => l.is4PsBeneficiary).length}
-                      </span>
-                      <span className="text-[10px] text-amber-400 font-bold">
-                        {schoolLearnersList.length > 0 ? ((schoolLearnersList.filter(l => l.is4PsBeneficiary).length / schoolLearnersList.length) * 100).toFixed(1) : 0}% Assistance Ratio
-                      </span>
-                    </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Normal Nutritional Status</span>
-                      <span className="text-xl font-black text-blue-400 mt-1 block">
-                        {schoolLearnersList.filter(l => l.nutritionalStatus === 'Normal').length}
-                      </span>
-                      <span className="text-[10px] text-blue-300 font-bold">Healthy Baseline BMI</span>
-                    </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Wasted / Underweight</span>
-                      <span className="text-xl font-black text-rose-400 mt-1 block">
-                        {schoolLearnersList.filter(l => l.nutritionalStatus === 'Wasted' || l.nutritionalStatus === 'Severely Wasted').length}
-                      </span>
-                      <span className="text-[10px] text-rose-300 font-bold">SBFP Priority Feeding</span>
-                    </div>
-                  </div>
-
-                  {/* Filter Pills */}
-                  <div className="flex flex-wrap gap-2 text-xs">
-                    {[
-                      { key: 'ALL', label: `All Learners (${schoolLearnersList.length})` },
-                      { key: '4PS', label: `4Ps Scholars (${schoolLearnersList.filter(l => l.is4PsBeneficiary).length})` },
-                      { key: 'NORMAL', label: `Normal BMI (${schoolLearnersList.filter(l => l.nutritionalStatus === 'Normal').length})` },
-                      { key: 'WASTED', label: `Wasted / Malnourished (${schoolLearnersList.filter(l => l.nutritionalStatus === 'Wasted' || l.nutritionalStatus === 'Severely Wasted').length})` }
-                    ].map(f => (
-                      <button
-                        key={f.key}
-                        onClick={() => setLearnerGradeFilter(f.key)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${learnerGradeFilter === f.key ? 'bg-emerald-500 text-slate-950 font-black shadow-md' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Learners Table */}
-                  <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
-                    <table className="w-full text-left text-xs text-slate-300">
-                      <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
-                        <tr>
-                          <th className="py-3 px-4">LRN (12-Digit)</th>
-                          <th className="py-3 px-4">Learner Name</th>
-                          <th className="py-3 px-4">Sex & Age</th>
-                          <th className="py-3 px-4">Grade & Section</th>
-                          <th className="py-3 px-4">4Ps Status</th>
-                          <th className="py-3 px-4">Nutritional Status</th>
-                          <th className="py-3 px-4">Parent / Guardian</th>
-                          <th className="py-3 px-4 text-center">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
-                        {schoolLearnersList
-                          .filter(l => {
-                            const matchSearch = !learnerSearch ||
-                              (l.fullName && l.fullName.toLowerCase().includes(learnerSearch.toLowerCase())) ||
-                              (l.lrn && l.lrn.includes(learnerSearch)) ||
-                              (l.adviser && l.adviser.toLowerCase().includes(learnerSearch.toLowerCase())) ||
-                              (l.guardianName && l.guardianName.toLowerCase().includes(learnerSearch.toLowerCase()));
-                            const matchFilter =
-                              learnerGradeFilter === 'ALL' ||
-                              (learnerGradeFilter === '4PS' && l.is4PsBeneficiary) ||
-                              (learnerGradeFilter === 'NORMAL' && l.nutritionalStatus === 'Normal') ||
-                              (learnerGradeFilter === 'WASTED' && (l.nutritionalStatus === 'Wasted' || l.nutritionalStatus === 'Severely Wasted'));
-                            return matchSearch && matchFilter;
-                          })
-                          .map((l) => (
-                            <tr key={l.id} className="hover:bg-slate-900/60 transition">
-                              <td className="py-3 px-4 font-mono font-bold text-amber-300">
-                                {l.lrn}
-                              </td>
-                              <td className="py-3 px-4 font-bold text-white">
-                                <div>{l.fullName || `${l.lastName}, ${l.firstName} ${l.middleName || ''}`}</div>
-                                <div className="text-[10px] font-mono text-slate-400">{l.schoolYear}</div>
-                              </td>
-                              <td className="py-3 px-4">
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${l.sex === 'Male' ? 'bg-blue-950 text-blue-300 border border-blue-800' : 'bg-pink-950 text-pink-300 border border-pink-800'}`}>
-                                  {l.sex === 'Male' ? '♂ Boy' : '♀ Girl'}
-                                </span>
-                                <span className="ml-2 font-mono text-slate-300 text-[11px]">{l.age} yrs</span>
-                              </td>
-                              <td className="py-3 px-4">
-                                <div className="font-bold text-white">{l.gradeLevel} - {l.section}</div>
-                                <div className="text-[10px] text-slate-400">Adviser: {l.adviser || 'N/A'}</div>
-                              </td>
-                              <td className="py-3 px-4">
-                                {l.is4PsBeneficiary ? (
-                                  <span className="bg-emerald-950 text-emerald-300 text-[10px] font-black px-2 py-0.5 rounded border border-emerald-800">
-                                    ★ 4Ps Scholar
-                                  </span>
-                                ) : (
-                                  <span className="bg-slate-800/80 text-slate-400 text-[10px] px-2 py-0.5 rounded">
-                                    Non-4Ps
-                                  </span>
-                                )}
-                              </td>
-                              <td className="py-3 px-4">
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                                  l.nutritionalStatus === 'Normal' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
-                                  l.nutritionalStatus === 'Wasted' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
-                                  l.nutritionalStatus === 'Severely Wasted' ? 'bg-rose-950 text-rose-300 border border-rose-800 animate-pulse' :
-                                  'bg-purple-950 text-purple-300 border border-purple-800'
-                                }`}>
-                                  {l.nutritionalStatus}
-                                </span>
-                              </td>
-                              <td className="py-3 px-4 text-slate-300">
-                                <div>{l.guardianName || 'N/A'}</div>
-                                <div className="text-[10px] font-mono text-slate-400">{l.guardianContact || 'No phone recorded'}</div>
-                              </td>
-                              <td className="py-3 px-4 text-center">
-                                <div className="flex items-center justify-center gap-1.5">
-                                  <button
-                                    onClick={() => handleEditLearner(l)}
-                                    className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
-                                  >
-                                    ✏️ Edit
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteLearner(l.id)}
-                                    className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
-                                  >
-                                    🗑️
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
+              {publicSchoolTab === 'learners' && renderLearnersSection(selectedSchool, canEditSchool(selectedSchool.school_id))}
 
               {/* TAB 3: CLASS SECTIONS BREAKDOWN & SECTION CRUD */}
-              {publicSchoolTab === 'sections' && (
-                <div className="p-6 md:p-8 space-y-6 bg-slate-950/60">
-                  <div className="border-b border-slate-800 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="bg-blue-600/10 text-blue-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-500/20 uppercase tracking-widest">Learner Information System</span>
-                        <span className="text-xs font-mono text-slate-400 font-bold">SY 2026-2027</span>
-                      </div>
-                      <h3 className="text-lg font-black text-white mt-1">Class Sections & Learner Enrollees Inventory ({schoolSectionsList.length} Sections)</h3>
-                      <p className="text-xs text-slate-400">Grade level sections, section name classifications, gender breakdown, and designated class advisers.</p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <button
-                        onClick={() => {
-                          setSectionForm({
-                            id: null,
-                            schoolYear: 'SY 2026-2027',
-                            gradeLevel: 'Grade 1',
-                            sectionName: '',
-                            maleCount: 15,
-                            femaleCount: 15,
-                            adviserTeacher: ''
-                          });
-                          setShowSectionModal(true);
-                        }}
-                        className="bg-blue-600 hover:bg-blue-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
-                      >
-                        ➕ Record Class Section
-                      </button>
-                      <div className="flex items-center gap-4 bg-slate-900 px-4 py-2 rounded-xl border border-slate-800 text-xs">
-                        <div>
-                          <span className="text-slate-400 block text-[10px] uppercase font-bold">Total Learners</span>
-                          <span className="text-amber-300 font-mono font-black text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.totalCount, 0)}</span>
-                        </div>
-                        <div className="h-6 w-px bg-slate-700"></div>
-                        <div>
-                          <span className="text-blue-400 block text-[10px] uppercase font-bold">Male</span>
-                          <span className="text-white font-mono font-bold text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.maleCount, 0)}</span>
-                        </div>
-                        <div className="h-6 w-px bg-slate-700"></div>
-                        <div>
-                          <span className="text-pink-400 block text-[10px] uppercase font-bold">Female</span>
-                          <span className="text-white font-mono font-bold text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.femaleCount, 0)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {schoolSectionsList.map((sec) => (
-                      <div key={sec.id} className="glass-card p-5 rounded-2xl border border-slate-800/80 hover-lift space-y-3 flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-start">
-                            <span className="bg-amber-400/10 text-amber-300 font-bold text-[10px] px-2.5 py-0.5 rounded uppercase border border-amber-400/20">
-                              {sec.gradeLevel}
-                            </span>
-                            <span className="text-[10px] font-mono text-slate-400 font-bold">{sec.roomNumber}</span>
-                          </div>
-                          <h4 className="text-base font-black text-white mt-2">Section {sec.sectionName}</h4>
-                          <p className="text-xs text-slate-300 mt-1 flex items-center gap-1.5">
-                            <span>👨‍🏫 Adviser:</span>
-                            <span className="font-bold text-amber-300">{sec.adviserTeacher}</span>
-                          </p>
-                          <p className="text-[10px] text-slate-500 font-mono">Employee No: {sec.adviserEmployeeNo} • {sec.curriculumTrack}</p>
-                        </div>
-
-                        {/* Demographics Bar */}
-                        <div className="space-y-3">
-                          <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800/60 space-y-2">
-                            <div className="flex justify-between items-center text-xs">
-                              <span className="font-bold text-blue-400">♂ {sec.maleCount} Boys</span>
-                              <span className="font-mono font-black text-white">{sec.totalCount} Learners</span>
-                              <span className="font-bold text-pink-400">♀ {sec.femaleCount} Girls</span>
-                            </div>
-                            <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden flex">
-                              <div className="bg-blue-500 h-full" style={{ width: `${(sec.maleCount / (sec.totalCount || 1)) * 100}%` }}></div>
-                              <div className="bg-pink-500 h-full" style={{ width: `${(sec.femaleCount / (sec.totalCount || 1)) * 100}%` }}></div>
-                            </div>
-                          </div>
-
-                          <div className="flex justify-end gap-2 pt-1 border-t border-slate-800/60">
-                            <button
-                              onClick={() => handleEditSection(sec)}
-                              className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
-                            >
-                              ✏️ Edit
-                            </button>
-                            <button
-                              onClick={() => handleDeleteSection(sec.id)}
-                              className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
-                            >
-                              🗑️
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {publicSchoolTab === 'sections' && renderSectionsSection(canEditSchool(selectedSchool.school_id))}
 
               {/* TAB 3.5: PHYSICAL ASSETS & INVENTORY (SF3) */}
-              {publicSchoolTab === 'inventory' && (
-                <div className="p-6 md:p-8 space-y-6 bg-slate-950/60">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
-                          School Form 3 / Property Custodianship
-                        </span>
-                        <span className="text-xs font-mono text-slate-400 font-bold">Physical Assets</span>
-                      </div>
-                      <h3 className="text-lg font-black text-white mt-1">
-                        Physical Assets, Equipment & DCP Packages Inventory ({schoolInventoryList.length} Items)
-                      </h3>
-                      <p className="text-xs text-slate-400">
-                        Official inventory of DepEd Computer Packages, science lab apparatus, student armchairs, and property custodian tagging.
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        onClick={() => {
-                          setInventoryForm({
-                            id: null,
-                            propertyNumber: `PROP-${selectedSchool.school_id}-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
-                            itemName: '',
-                            category: 'DCP IT Package / Computer',
-                            quantity: 1,
-                            unit: 'Units',
-                            condition: 'Serviceable',
-                            location: 'E-Classroom',
-                            sourceOfFund: 'DepEd Central DCP',
-                            dateAcquired: new Date().toISOString().substring(0, 10),
-                            estimatedValue: 25000,
-                            custodianPerson: schoolPersonnelList[0]?.fullName || ''
-                          });
-                          setShowInventoryModal(true);
-                        }}
-                        className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
-                      >
-                        ➕ Record Property Asset
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Summary Metric Cards */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Equipment Count</span>
-                      <span className="text-xl font-black text-white mt-1 block">
-                        {schoolInventoryList.reduce((acc, i) => acc + (i.quantity || 1), 0)}
-                      </span>
-                      <span className="text-[10px] text-slate-500">{schoolInventoryList.length} Distinct Property Items</span>
-                    </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Estimated Valuation</span>
-                      <span className="text-xl font-black text-amber-300 mt-1 block">
-                        ₱{schoolInventoryList.reduce((acc, i) => acc + ((i.estimatedValue || 0) * (i.quantity || 1)), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                      <span className="text-[10px] text-emerald-400 font-bold">Government Book Value</span>
-                    </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Serviceable Assets</span>
-                      <span className="text-xl font-black text-emerald-400 mt-1 block">
-                        {schoolInventoryList.filter(i => i.condition === 'Serviceable').length}
-                      </span>
-                      <span className="text-[10px] text-emerald-300 font-bold">Ready for Instructional Use</span>
-                    </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Needs Repair / Unserviceable</span>
-                      <span className="text-xl font-black text-rose-400 mt-1 block">
-                        {schoolInventoryList.filter(i => i.condition !== 'Serviceable').length}
-                      </span>
-                      <span className="text-[10px] text-rose-300 font-bold">Inspection Required</span>
-                    </div>
-                  </div>
-
-                  {/* Filter Pills */}
-                  <div className="flex flex-wrap gap-2 text-xs">
-                    {[
-                      { key: 'ALL', label: `All Property (${schoolInventoryList.length})` },
-                      { key: 'DCP', label: 'DCP IT Packages' },
-                      { key: 'FURNITURE', label: 'Classroom Furniture' },
-                      { key: 'SCIENCE', label: 'Science Kits' },
-                      { key: 'SERVICEABLE', label: 'Serviceable Only' }
-                    ].map(f => (
-                      <button
-                        key={f.key}
-                        onClick={() => setInventoryCategoryFilter(f.key)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${inventoryCategoryFilter === f.key ? 'bg-amber-400 text-slate-950 font-black shadow-md' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Inventory Table */}
-                  <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
-                    <table className="w-full text-left text-xs text-slate-300">
-                      <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
-                        <tr>
-                          <th className="py-3 px-4">Property Number</th>
-                          <th className="py-3 px-4">Item Name & Description</th>
-                          <th className="py-3 px-4">Category & Location</th>
-                          <th className="py-3 px-4">Quantity</th>
-                          <th className="py-3 px-4">Condition</th>
-                          <th className="py-3 px-4">Est. Valuation</th>
-                          <th className="py-3 px-4">Fund Source & Custodian</th>
-                          <th className="py-3 px-4 text-center">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
-                        {schoolInventoryList
-                          .filter(i => {
-                            if (inventoryCategoryFilter === 'ALL') return true;
-                            if (inventoryCategoryFilter === 'DCP') return i.category && i.category.toLowerCase().includes('dcp');
-                            if (inventoryCategoryFilter === 'FURNITURE') return i.category && (i.category.toLowerCase().includes('furniture') || i.category.toLowerCase().includes('armchair'));
-                            if (inventoryCategoryFilter === 'SCIENCE') return i.category && i.category.toLowerCase().includes('science');
-                            if (inventoryCategoryFilter === 'SERVICEABLE') return i.condition === 'Serviceable';
-                            return true;
-                          })
-                          .map((item) => (
-                            <tr key={item.id} className="hover:bg-slate-900/60 transition">
-                              <td className="py-3 px-4 font-mono font-bold text-amber-300 text-[11px]">
-                                {item.propertyNumber}
-                              </td>
-                              <td className="py-3 px-4 font-bold text-white">
-                                <div>{item.itemName}</div>
-                                <div className="text-[10px] text-slate-400 font-mono">Acquired: {item.dateAcquired || 'N/A'}</div>
-                              </td>
-                              <td className="py-3 px-4">
-                                <div className="text-white font-medium">{item.category}</div>
-                                <div className="text-[10px] text-slate-400">📍 {item.location}</div>
-                              </td>
-                              <td className="py-3 px-4 font-mono font-bold text-white">
-                                {item.quantity} {item.unit}
-                              </td>
-                              <td className="py-3 px-4">
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                                  item.condition === 'Serviceable' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
-                                  item.condition === 'For Repair' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
-                                  'bg-rose-950 text-rose-300 border border-rose-800'
-                                }`}>
-                                  {item.condition}
-                                </span>
-                              </td>
-                              <td className="py-3 px-4 font-mono font-bold text-amber-300">
-                                ₱{Number(item.estimatedValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                              </td>
-                              <td className="py-3 px-4 text-slate-300">
-                                <div>{item.sourceOfFund || 'DepEd'}</div>
-                                <div className="text-[10px] text-slate-400">Custodian: {item.custodianPerson || 'Property Officer'}</div>
-                              </td>
-                              <td className="py-3 px-4 text-center">
-                                <div className="flex items-center justify-center gap-1.5">
-                                  <button
-                                    onClick={() => handleEditInventory(item)}
-                                    className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
-                                  >
-                                    ✏️ Edit
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteInventory(item.id)}
-                                    className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
-                                  >
-                                    🗑️
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
+              {publicSchoolTab === 'inventory' && renderInventorySection(canEditSchool(selectedSchool.school_id))}
 
               {/* TAB 3.6: MOOE & FINANCIAL DISBURSALS */}
-              {publicSchoolTab === 'mooe' && (
-                <div className="p-6 md:p-8 space-y-6 bg-slate-950/60">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
-                          SIP / AIP Financial Operations
-                        </span>
-                        <span className="text-xs font-mono text-slate-400 font-bold">MOOE Transparency</span>
-                      </div>
-                      <h3 className="text-lg font-black text-white mt-1">
-                        School MOOE Cash Allocation & Disbursals ({schoolMooeList.length} Records)
-                      </h3>
-                      <p className="text-xs text-slate-400">
-                        Monthly Maintenance and Other Operating Expenses allocation, disbursements, official voucher tracking, and liquidation auditing.
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        onClick={() => {
-                          setMooeForm({
-                            id: null,
-                            monthPeriod: 'August 2026',
-                            activityTitle: '',
-                            category: 'Utilities & Communication',
-                            amountAllocated: 25000,
-                            amountDisbursed: 25000,
-                            disbursementDate: new Date().toISOString().substring(0, 10),
-                            voucherNumber: `DV-${selectedSchool.school_id}-2026-${Math.floor(100 + Math.random() * 900)}`,
-                            liquidationStatus: 'Liquidated',
-                            remarks: 'Compliant with DepEd financial liquidation guidelines.'
-                          });
-                          setShowMooeModal(true);
-                        }}
-                        className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
-                      >
-                        ➕ Record MOOE Disbursal
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Financial KPI Cards */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Allocated MOOE</span>
-                      <span className="text-xl font-black text-white mt-1 block">
-                        ₱{schoolMooeList.reduce((acc, m) => acc + (m.amountAllocated || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                      <span className="text-[10px] text-slate-500">Government Downloaded</span>
-                    </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Disbursed Expenses</span>
-                      <span className="text-xl font-black text-amber-300 mt-1 block">
-                        ₱{schoolMooeList.reduce((acc, m) => acc + (m.amountDisbursed || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                      <span className="text-[10px] text-emerald-400 font-bold">Approved Vouchers</span>
-                    </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Remaining Unexpended Balance</span>
-                      <span className="text-xl font-black text-blue-400 mt-1 block">
-                        ₱{(schoolMooeList.reduce((acc, m) => acc + (m.amountAllocated || 0), 0) - schoolMooeList.reduce((acc, m) => acc + (m.amountDisbursed || 0), 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                      <span className="text-[10px] text-blue-300 font-bold">Current Reserve</span>
-                    </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Liquidation Compliance Rate</span>
-                      <span className="text-xl font-black text-emerald-400 mt-1 block">
-                        {schoolMooeList.length > 0 ? ((schoolMooeList.filter(m => m.liquidationStatus === 'Liquidated').length / schoolMooeList.length) * 100).toFixed(0) : 100}%
-                      </span>
-                      <span className="text-[10px] text-emerald-300 font-bold">
-                        {schoolMooeList.filter(m => m.liquidationStatus === 'Liquidated').length} of {schoolMooeList.length} Liquidated
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* MOOE Disbursals Table */}
-                  <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
-                    <table className="w-full text-left text-xs text-slate-300">
-                      <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
-                        <tr>
-                          <th className="py-3 px-4">Period & Voucher #</th>
-                          <th className="py-3 px-4">Activity / Expenditure Title</th>
-                          <th className="py-3 px-4">Category</th>
-                          <th className="py-3 px-4">Amount Allocated</th>
-                          <th className="py-3 px-4">Amount Disbursed</th>
-                          <th className="py-3 px-4">Date Disbursed</th>
-                          <th className="py-3 px-4">Liquidation Status</th>
-                          <th className="py-3 px-4 text-center">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
-                        {schoolMooeList.map((m) => (
-                          <tr key={m.id} className="hover:bg-slate-900/60 transition">
-                            <td className="py-3 px-4">
-                              <div className="font-bold text-white">{m.monthPeriod}</div>
-                              <div className="text-[10px] font-mono text-amber-300">{m.voucherNumber || 'Voucher Pending'}</div>
-                            </td>
-                            <td className="py-3 px-4 font-bold text-white max-w-xs">
-                              <div>{m.activityTitle}</div>
-                              {m.remarks && <div className="text-[10px] text-slate-400 font-normal">{m.remarks}</div>}
-                            </td>
-                            <td className="py-3 px-4">
-                              <span className="bg-slate-900 text-slate-300 px-2 py-0.5 rounded text-[10px] border border-slate-700">
-                                {m.category}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 font-mono font-medium text-slate-300">
-                              ₱{Number(m.amountAllocated || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </td>
-                            <td className="py-3 px-4 font-mono font-black text-amber-300">
-                              ₱{Number(m.amountDisbursed || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </td>
-                            <td className="py-3 px-4 font-mono text-slate-400">
-                              {m.disbursementDate || 'N/A'}
-                            </td>
-                            <td className="py-3 px-4">
-                              <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase ${
-                                m.liquidationStatus === 'Liquidated' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
-                                m.liquidationStatus === 'Pending Liquidation' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
-                                'bg-blue-950 text-blue-300 border border-blue-800'
-                              }`}>
-                                {m.liquidationStatus}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 text-center">
-                              <div className="flex items-center justify-center gap-1.5">
-                                <button
-                                  onClick={() => handleEditMooe(m)}
-                                  className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
-                                >
-                                  ✏️ Edit
-                                </button>
-                                <button
-                                  onClick={() => handleDeleteMooe(m.id)}
-                                  className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
-                                >
-                                  🗑️
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
+              {publicSchoolTab === 'mooe' && renderMooeSection(canEditSchool(selectedSchool.school_id))}
 
               {/* TAB 3.7: HEALTH & NUTRITION (SBFP) */}
-              {publicSchoolTab === 'health' && (
-                <div className="p-6 md:p-8 space-y-6 bg-slate-950/60">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="bg-pink-400/10 text-pink-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-400/20 uppercase tracking-widest">
-                          School-Based Feeding Program (SBFP) & WASH
-                        </span>
-                        <span className="text-xs font-mono text-slate-400 font-bold">Health Assessment</span>
-                      </div>
-                      <h3 className="text-lg font-black text-white mt-1">
-                        School Health, Nutrition & WASH Profile ({schoolHealthList.length} Assessments)
-                      </h3>
-                      <p className="text-xs text-slate-400">
-                        Annual nutritional baseline, School-Based Feeding Program beneficiaries, deworming coverage, and WinS sanitation compliance.
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        onClick={() => {
-                          const latest = schoolHealthList[0] || {};
-                          setHealthForm({
-                            id: null,
-                            schoolYear: 'SY 2026-2027',
-                            baselinePeriod: 'Beginning of School Year (BoSY)',
-                            totalWeighed: latest.totalWeighed || 582,
-                            normalCount: latest.normalCount || 540,
-                            wastedCount: latest.wastedCount || 24,
-                            severelyWastedCount: latest.severelyWastedCount || 8,
-                            overweightCount: latest.overweightCount || 10,
-                            sbfpBeneficiaries: latest.sbfpBeneficiaries || 32,
-                            dewormedCount: latest.dewormedCount || 565,
-                            fourPsCount: latest.fourPsCount || 118,
-                            washFacilitiesStatus: 'Complete WASH facilities with functional handwashing stations',
-                            schoolNurseOrCoordinator: latest.schoolNurseOrCoordinator || schoolPersonnelList[0]?.fullName || 'Designated Clinic Teacher'
-                          });
-                          setShowHealthModal(true);
-                        }}
-                        className="bg-pink-600 hover:bg-pink-500 text-white font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
-                      >
-                        ➕ Log Health Assessment
-                      </button>
-                    </div>
-                  </div>
-
-                  {schoolHealthList.length > 0 ? (
-                    schoolHealthList.map((h) => (
-                      <div key={h.id} className="space-y-6">
-                        {/* Summary Metric Cards for this Assessment */}
-                        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
-                          <div className="glass-card p-3 rounded-xl border border-slate-800">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Weighed</span>
-                            <span className="text-xl font-black text-white mt-1 block">{h.totalWeighed}</span>
-                            <span className="text-[10px] text-slate-500 font-mono">{h.baselinePeriod}</span>
-                          </div>
-                          <div className="glass-card p-3 rounded-xl border border-slate-800">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Normal Nutrition</span>
-                            <span className="text-xl font-black text-emerald-400 mt-1 block">{h.normalCount}</span>
-                            <span className="text-[10px] text-emerald-300 font-bold">
-                              {h.totalWeighed > 0 ? ((h.normalCount / h.totalWeighed) * 100).toFixed(1) : 0}% of Total
-                            </span>
-                          </div>
-                          <div className="glass-card p-3 rounded-xl border border-slate-800">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">SBFP Feeding Beneficiaries</span>
-                            <span className="text-xl font-black text-amber-300 mt-1 block">{h.sbfpBeneficiaries}</span>
-                            <span className="text-[10px] text-amber-400 font-bold">120-Day Feeding</span>
-                          </div>
-                          <div className="glass-card p-3 rounded-xl border border-slate-800">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Dewormed Learners</span>
-                            <span className="text-xl font-black text-blue-400 mt-1 block">{h.dewormedCount}</span>
-                            <span className="text-[10px] text-blue-300 font-bold">
-                              {h.totalWeighed > 0 ? ((h.dewormedCount / h.totalWeighed) * 100).toFixed(1) : 0}% Accomplishment
-                            </span>
-                          </div>
-                          <div className="glass-card p-3 rounded-xl border border-slate-800">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">4Ps Enrollees</span>
-                            <span className="text-xl font-black text-purple-400 mt-1 block">{h.fourPsCount}</span>
-                            <span className="text-[10px] text-purple-300 font-bold">DSWD Monitored</span>
-                          </div>
-                        </div>
-
-                        {/* Detailed Nutritional Matrix & WASH Card */}
-                        <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-                          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-                            <div>
-                              <span className="bg-pink-400/10 text-pink-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-400/20 uppercase">
-                                Assessment Period: {h.baselinePeriod}
-                              </span>
-                              <h4 className="text-base font-black text-white mt-1.5">{h.schoolYear} Comprehensive Nutritional Baseline</h4>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={() => {
-                                  setHealthForm({
-                                    id: h.id,
-                                    schoolYear: h.schoolYear || 'SY 2026-2027',
-                                    baselinePeriod: h.baselinePeriod || 'Beginning of School Year (BoSY)',
-                                    totalWeighed: h.totalWeighed || 0,
-                                    normalCount: h.normalCount || 0,
-                                    wastedCount: h.wastedCount || 0,
-                                    severelyWastedCount: h.severelyWastedCount || 0,
-                                    overweightCount: h.overweightCount || 0,
-                                    sbfpBeneficiaries: h.sbfpBeneficiaries || 0,
-                                    dewormedCount: h.dewormedCount || 0,
-                                    fourPsCount: h.fourPsCount || 0,
-                                    washFacilitiesStatus: h.washFacilitiesStatus || '',
-                                    schoolNurseOrCoordinator: h.schoolNurseOrCoordinator || ''
-                                  });
-                                  setShowHealthModal(true);
-                                }}
-                                className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold border border-blue-500/40 transition"
-                              >
-                                ✏️ Edit Assessment
-                              </button>
-                              <button
-                                onClick={() => handleDeleteHealth(h.id)}
-                                className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-600/40 transition"
-                              >
-                                🗑️ Delete
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* BMI Status Spectrum Bar */}
-                          <div className="space-y-2">
-                            <div className="flex justify-between items-center text-xs">
-                              <span className="text-emerald-400 font-bold">● Normal: {h.normalCount}</span>
-                              <span className="text-amber-400 font-bold">● Wasted: {h.wastedCount}</span>
-                              <span className="text-rose-400 font-bold">● Severely Wasted: {h.severelyWastedCount}</span>
-                              <span className="text-purple-400 font-bold">● Overweight: {h.overweightCount}</span>
-                            </div>
-                            <div className="w-full bg-slate-800 h-3 rounded-full overflow-hidden flex">
-                              <div className="bg-emerald-500 h-full" style={{ width: `${(h.normalCount / (h.totalWeighed || 1)) * 100}%` }}></div>
-                              <div className="bg-amber-500 h-full" style={{ width: `${(h.wastedCount / (h.totalWeighed || 1)) * 100}%` }}></div>
-                              <div className="bg-rose-500 h-full" style={{ width: `${(h.severelyWastedCount / (h.totalWeighed || 1)) * 100}%` }}></div>
-                              <div className="bg-purple-500 h-full" style={{ width: `${(h.overweightCount / (h.totalWeighed || 1)) * 100}%` }}></div>
-                            </div>
-                          </div>
-
-                          {/* WASH & Nurse Info */}
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 text-xs">
-                            <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
-                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Water, Sanitation & Hygiene (WinS / WASH)</span>
-                              <span className="font-bold text-emerald-400 mt-1 block">💧 {h.washFacilitiesStatus}</span>
-                            </div>
-                            <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
-                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Assigned Health Coordinator / School Nurse</span>
-                              <span className="font-bold text-white mt-1 block">🩺 {h.schoolNurseOrCoordinator}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="glass-card p-12 text-center rounded-2xl border border-slate-800 space-y-4">
-                      <div className="text-4xl">🩺</div>
-                      <h4 className="text-lg font-black text-white">No Health & Nutrition Assessment Logged</h4>
-                      <p className="text-xs text-slate-400 max-w-md mx-auto">
-                        Record the annual School-Based Feeding Program (SBFP) baseline, deworming counts, and WinS WASH facilities evaluation for {selectedSchool.name}.
-                      </p>
-                      <button
-                        onClick={() => {
-                          setHealthForm({
-                            id: null,
-                            schoolYear: 'SY 2026-2027',
-                            baselinePeriod: 'Beginning of School Year (BoSY)',
-                            totalWeighed: 582,
-                            normalCount: 540,
-                            wastedCount: 24,
-                            severelyWastedCount: 8,
-                            overweightCount: 10,
-                            sbfpBeneficiaries: 32,
-                            dewormedCount: 565,
-                            fourPsCount: 118,
-                            washFacilitiesStatus: 'Complete WASH facilities with functional handwashing stations',
-                            schoolNurseOrCoordinator: 'Designated Clinic Teacher'
-                          });
-                          setShowHealthModal(true);
-                        }}
-                        className="bg-pink-600 hover:bg-pink-500 text-white font-black text-xs px-5 py-2.5 rounded-xl uppercase tracking-wider transition"
-                      >
-                        ➕ Log First Assessment
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
+              {publicSchoolTab === 'health' && renderHealthSection(selectedSchool, canEditSchool(selectedSchool.school_id))}
 
               {/* TAB 4: 5-YEAR ENROLLMENT TREND */}
               {publicSchoolTab === 'trends' && (
@@ -3489,7 +3643,7 @@ function App() {
               )}
 
               {/* TAB 8: SCHOOL DATABASE FILING SYSTEM & PHOTO VAULT */}
-              {publicSchoolTab === 'filevault' && renderSchoolFileVault(false)}
+              {publicSchoolTab === 'filevault' && renderSchoolFileVault(canEditSchool(selectedSchool.school_id))}
 
             </div>
           </div>
@@ -4996,6 +5150,13 @@ function App() {
                       >
                         🏫 Umingan Central NHS
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => { setEmail('principal.flores@deped.gov.ph'); setPassword('school123'); }}
+                        className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-200 px-2.5 py-1 rounded-lg text-[10px] font-bold"
+                      >
+                        🏫 Flores Elementary School
+                      </button>
                     </div>
                   </div>
 
@@ -5013,7 +5174,7 @@ function App() {
                     </span>
                     <h2 className="text-sm font-bold text-white mt-2">Logged in as: <span className="font-mono text-amber-300">{currentUser.email}</span></h2>
                   </div>
-                  <button onClick={() => setCurrentUser(null)} className="bg-red-600 text-white font-bold px-4 py-2 rounded-xl text-xs hover:bg-red-500 transition shadow uppercase tracking-wider">Sign Out</button>
+                  <button onClick={handleLogout} className="bg-red-600 text-white font-bold px-4 py-2 rounded-xl text-xs hover:bg-red-500 transition shadow uppercase tracking-wider">Sign Out</button>
                 </div>
 
                 {/* SUPERINTENDENT ADMIN PANEL */}
@@ -5535,9 +5696,13 @@ function App() {
                                       <span className="text-slate-500 font-mono">{new Date(doc.created_at).toLocaleDateString()}</span>
                                       <button onClick={async () => {
                                         if (!window.confirm('Delete this submission?')) return;
-                                        await supabase.from('psds_documents').delete().eq('id', doc.id);
-                                        showToast('Report removed.', 'success');
-                                        await fetchPsdsDocuments();
+                                        try {
+                                          await deleteDocument(doc.id);
+                                          showToast('Report removed.', 'success');
+                                          await fetchPsdsDocuments();
+                                        } catch (err) {
+                                          showToast(err.message || 'Failed to delete document.', 'error');
+                                        }
                                       }} className="bg-red-600/20 text-red-400 border border-red-500/30 font-bold px-2.5 py-1 rounded-lg hover:bg-red-600 hover:text-white transition">Delete</button>
                                     </div>
                                   </div>
@@ -5823,30 +5988,16 @@ function App() {
                               </table>
                             </div>
                           </div>
+                        ) : schoolTab === 'learners' ? (
+                          renderLearnersSection({ school_id: loggedInSchoolId, ...mySchoolData }, canEditSchool(loggedInSchoolId))
                         ) : schoolTab === 'sections' ? (
-                          <div className="space-y-6">
-                            <div className="border-b border-slate-800 pb-3">
-                              <h4 className="text-sm font-black text-amber-400 uppercase">🏫 Official Class Sections & Demographics ({schoolSectionsList.length} Sections)</h4>
-                              <p className="text-xs text-slate-400">Learner enrollments classified by section, curriculum track, and assigned class adviser.</p>
-                            </div>
-                            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                              {schoolSectionsList.map((sec) => (
-                                <div key={sec.id} className="glass-card p-4 rounded-xl border border-slate-800 space-y-2">
-                                  <div className="flex justify-between items-start">
-                                    <span className="bg-amber-400/10 text-amber-300 font-bold text-[10px] px-2 py-0.5 rounded uppercase border border-amber-400/20">{sec.gradeLevel}</span>
-                                    <span className="text-[10px] font-mono text-slate-400">{sec.roomNumber}</span>
-                                  </div>
-                                  <h5 className="font-black text-white text-sm">Section {sec.sectionName}</h5>
-                                  <p className="text-xs text-slate-300">Adviser: <span className="font-bold text-amber-300">{sec.adviserTeacher}</span></p>
-                                  <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex justify-between text-xs font-mono">
-                                    <span className="text-blue-400">Boys: {sec.maleCount}</span>
-                                    <span className="text-pink-400">Girls: {sec.femaleCount}</span>
-                                    <span className="text-amber-300 font-bold">Total: {sec.totalCount}</span>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
+                          renderSectionsSection(canEditSchool(loggedInSchoolId))
+                        ) : schoolTab === 'inventory' ? (
+                          renderInventorySection(canEditSchool(loggedInSchoolId))
+                        ) : schoolTab === 'mooe' ? (
+                          renderMooeSection(canEditSchool(loggedInSchoolId))
+                        ) : schoolTab === 'health' ? (
+                          renderHealthSection({ school_id: loggedInSchoolId, ...mySchoolData }, canEditSchool(loggedInSchoolId))
                         ) : schoolTab === 'trends' ? (
                           <div className="space-y-6">
                             <div className="border-b border-slate-800 pb-3">
@@ -5918,7 +6069,7 @@ function App() {
                             </div>
                           </div>
                         ) : schoolTab === 'filevault' ? (
-                          renderSchoolFileVault(true)
+                          renderSchoolFileVault(canEditSchool(loggedInSchoolId))
                         ) : (
                           /* POST CREATOR FOR ALL OTHER MODULES */
                           <div className="space-y-6">

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using DepEdSchoolCMS.Api.Data;
 using DepEdSchoolCMS.Api.Models;
+using DepEdSchoolCMS.Api.Security;
 
 namespace DepEdSchoolCMS.Api.Controllers;
 
@@ -12,19 +13,54 @@ public record LoginRequest(string Email, string Password);
 public class AuthController(SchoolCmsDbContext db) : ControllerBase
 {
     [HttpPost("login")]
-    public async Task<ActionResult<DepEdUser>> Login([FromBody] LoginRequest req)
+    public async Task<ActionResult> Login([FromBody] LoginRequest req)
     {
-        var cleanEmail = req.Email.Trim().ToLower();
+        var cleanEmail = (req.Email ?? "").Trim().ToLower();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == cleanEmail && u.Password == req.Password);
         if (user == null)
         {
             return Unauthorized(new { message = "Invalid administrator or school credentials." });
         }
-        return Ok(user);
+
+        var token = SessionAuth.CreateToken(user);
+        return Ok(new
+        {
+            token,
+            id = user.Id,
+            email = user.Email,
+            role = user.Role,
+            schoolId = user.SchoolId ?? "",
+            name = user.Name,
+            isVerified = user.IsVerified
+        });
+    }
+
+    [HttpGet("me")]
+    public IActionResult Me()
+    {
+        if (!SessionAuth.TryAuthenticate(Request, out var user) || user is null)
+            return Unauthorized(new { message = "Session expired or invalid." });
+
+        return Ok(new
+        {
+            id = user.Id,
+            email = user.Email,
+            role = user.Role,
+            schoolId = user.SchoolId,
+            name = user.Name,
+            isVerified = true
+        });
     }
 
     [HttpGet("users")]
-    public async Task<IEnumerable<DepEdUser>> GetUsers() => await db.Users.ToListAsync();
+    public async Task<IActionResult> GetUsers()
+    {
+        if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } authErr) return authErr;
+        var users = await db.Users
+            .Select(u => new { u.Id, u.Email, u.Role, u.SchoolId, u.Name, u.IsVerified })
+            .ToListAsync();
+        return Ok(users);
+    }
 }
 
 [ApiController]
@@ -42,17 +78,31 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<DistrictSchool>> Create([FromBody] DistrictSchool school)
+    public async Task<IActionResult> Create([FromBody] DistrictSchool school)
     {
+        if (SessionAuth.EnsureSchoolOwnerOrAdmin(Request, school.SchoolId, out var user) is { } authErr)
+            return authErr;
+
+        var isAdmin = SessionAuth.IsSystemAdminRole(user?.Role);
         var existing = await db.DistrictSchools.FirstOrDefaultAsync(s => s.SchoolId == school.SchoolId);
+
         if (existing is not null)
         {
+            school.Id = existing.Id;
+            school.SchoolId = existing.SchoolId;
             db.Entry(existing).CurrentValues.SetValues(school);
+            if (isAdmin) await UpsertSchoolAccountAsync(existing.SchoolId, school.Principal, school.LoginEmail, school.LoginPassword);
             await db.SaveChangesAsync();
             return Ok(existing);
         }
 
+        if (!isAdmin)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Only the District Superintendent / System Administrator can register new schools." });
+        }
+
         db.DistrictSchools.Add(school);
+        await UpsertSchoolAccountAsync(school.SchoolId, school.Principal, school.LoginEmail, school.LoginPassword);
         await db.SaveChangesAsync();
         return CreatedAtAction(nameof(GetById), new { schoolId = school.SchoolId }, school);
     }
@@ -60,12 +110,21 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     [HttpPut("{schoolId}")]
     public async Task<IActionResult> Update(string schoolId, [FromBody] DistrictSchool input)
     {
+        if (SessionAuth.EnsureSchoolOwnerOrAdmin(Request, schoolId, out var user) is { } authErr)
+            return authErr;
+
         var school = await db.DistrictSchools.FirstOrDefaultAsync(s => s.SchoolId == schoolId);
         if (school is null) return NotFound();
 
         input.Id = school.Id;
         input.SchoolId = schoolId;
         db.Entry(school).CurrentValues.SetValues(input);
+
+        if (SessionAuth.IsSystemAdminRole(user?.Role))
+        {
+            await UpsertSchoolAccountAsync(schoolId, input.Principal, input.LoginEmail, input.LoginPassword);
+        }
+
         await db.SaveChangesAsync();
         return Ok(school);
     }
@@ -73,17 +132,47 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     [HttpDelete("{schoolId}")]
     public async Task<IActionResult> Delete(string schoolId)
     {
+        if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } authErr) return authErr;
+
         var school = await db.DistrictSchools.FirstOrDefaultAsync(s => s.SchoolId == schoolId);
         if (school is null) return NotFound();
 
         db.DistrictSchools.Remove(school);
 
-        // Also remove associated user if present
-        var user = await db.Users.FirstOrDefaultAsync(u => u.SchoolId == schoolId);
-        if (user is not null) db.Users.Remove(user);
+        var users = await db.Users.Where(u => u.SchoolId == schoolId).ToListAsync();
+        if (users.Count > 0) db.Users.RemoveRange(users);
 
         await db.SaveChangesAsync();
         return NoContent();
+    }
+
+    private async Task UpsertSchoolAccountAsync(string schoolId, string? principalName, string? loginEmail, string? loginPassword)
+    {
+        var cleanEmail = (loginEmail ?? "").Trim().ToLower();
+        if (string.IsNullOrWhiteSpace(cleanEmail) || string.IsNullOrWhiteSpace(loginPassword)) return;
+
+        var existingUser = await db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == cleanEmail || u.SchoolId == schoolId);
+        if (existingUser is not null)
+        {
+            existingUser.Email = cleanEmail;
+            existingUser.Password = loginPassword;
+            existingUser.SchoolId = schoolId;
+            existingUser.Role = "School Head";
+            if (!string.IsNullOrWhiteSpace(principalName)) existingUser.Name = principalName;
+            existingUser.IsVerified = true;
+        }
+        else
+        {
+            db.Users.Add(new DepEdUser
+            {
+                Email = cleanEmail,
+                Password = loginPassword,
+                Role = "School Head",
+                SchoolId = schoolId,
+                Name = principalName ?? $"School Head ({schoolId})",
+                IsVerified = true
+            });
+        }
     }
 
     [HttpGet("{schoolId}/personnel")]
@@ -96,8 +185,9 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost("{schoolId}/personnel")]
-    public async Task<ActionResult<SchoolPersonnel>> AddPersonnel(string schoolId, [FromBody] SchoolPersonnel p)
+    public async Task<IActionResult> AddPersonnel(string schoolId, [FromBody] SchoolPersonnel p)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         p.Id = 0;
         p.SchoolId = schoolId;
         db.Personnel.Add(p);
@@ -120,8 +210,9 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost("{schoolId}/learners")]
-    public async Task<ActionResult<SchoolLearner>> AddLearner(string schoolId, [FromBody] SchoolLearner l)
+    public async Task<IActionResult> AddLearner(string schoolId, [FromBody] SchoolLearner l)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         l.Id = 0;
         l.SchoolId = schoolId;
         db.Learners.Add(l);
@@ -138,8 +229,9 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost("{schoolId}/sections")]
-    public async Task<ActionResult<SchoolClassSection>> AddSection(string schoolId, [FromBody] SchoolClassSection s)
+    public async Task<IActionResult> AddSection(string schoolId, [FromBody] SchoolClassSection s)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         s.Id = 0;
         s.SchoolId = schoolId;
         db.ClassSections.Add(s);
@@ -157,8 +249,9 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost("{schoolId}/inventory")]
-    public async Task<ActionResult<SchoolInventoryItem>> AddInventory(string schoolId, [FromBody] SchoolInventoryItem item)
+    public async Task<IActionResult> AddInventory(string schoolId, [FromBody] SchoolInventoryItem item)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         item.Id = 0;
         item.SchoolId = schoolId;
         db.InventoryItems.Add(item);
@@ -173,8 +266,9 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost("{schoolId}/mooe")]
-    public async Task<ActionResult<SchoolMooeDisbursal>> AddMooe(string schoolId, [FromBody] SchoolMooeDisbursal m)
+    public async Task<IActionResult> AddMooe(string schoolId, [FromBody] SchoolMooeDisbursal m)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         m.Id = 0;
         m.SchoolId = schoolId;
         db.MooeDisbursals.Add(m);
@@ -189,8 +283,9 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost("{schoolId}/health")]
-    public async Task<ActionResult<SchoolHealthRecord>> AddHealth(string schoolId, [FromBody] SchoolHealthRecord h)
+    public async Task<IActionResult> AddHealth(string schoolId, [FromBody] SchoolHealthRecord h)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         h.Id = 0;
         h.SchoolId = schoolId;
         db.HealthRecords.Add(h);
@@ -205,8 +300,9 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost("{schoolId}/enrollment-trends")]
-    public async Task<ActionResult<SchoolEnrollmentTrend>> AddEnrollmentTrend(string schoolId, [FromBody] SchoolEnrollmentTrend t)
+    public async Task<IActionResult> AddEnrollmentTrend(string schoolId, [FromBody] SchoolEnrollmentTrend t)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         t.Id = 0;
         t.SchoolId = schoolId;
         db.EnrollmentTrends.Add(t);
@@ -221,8 +317,9 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost("{schoolId}/movements")]
-    public async Task<ActionResult<SchoolPersonnelMovement>> AddMovement(string schoolId, [FromBody] SchoolPersonnelMovement m)
+    public async Task<IActionResult> AddMovement(string schoolId, [FromBody] SchoolPersonnelMovement m)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         m.Id = 0;
         m.SchoolId = schoolId;
         db.PersonnelMovements.Add(m);
@@ -246,8 +343,9 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost("{schoolId}/files")]
-    public async Task<ActionResult<SchoolFileItem>> AddFile(string schoolId, [FromBody] SchoolFileItem f)
+    public async Task<IActionResult> AddFile(string schoolId, [FromBody] SchoolFileItem f)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, schoolId, out _) is { } authErr) return authErr;
         f.Id = 0;
         f.SchoolId = schoolId;
         f.CreatedAt = DateTime.UtcNow;
@@ -273,6 +371,8 @@ public class SchoolFilesController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.SchoolFiles.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         input.Id = id;
         input.SchoolId = item.SchoolId;
         db.Entry(item).CurrentValues.SetValues(input);
@@ -285,6 +385,8 @@ public class SchoolFilesController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.SchoolFiles.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         db.SchoolFiles.Remove(item);
         await db.SaveChangesAsync();
         return NoContent();
@@ -307,7 +409,10 @@ public class LearnersController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.Learners.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         input.Id = id;
+        input.SchoolId = item.SchoolId;
         db.Entry(item).CurrentValues.SetValues(input);
         await db.SaveChangesAsync();
         return Ok(item);
@@ -318,6 +423,8 @@ public class LearnersController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.Learners.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         db.Learners.Remove(item);
         await db.SaveChangesAsync();
         return NoContent();
@@ -333,7 +440,10 @@ public class SectionsController(SchoolCmsDbContext db) : ControllerBase
     {
         var s = await db.ClassSections.FindAsync(id);
         if (s is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, s.SchoolId, out _) is { } authErr) return authErr;
+
         input.Id = id;
+        input.SchoolId = s.SchoolId;
         db.Entry(s).CurrentValues.SetValues(input);
         await db.SaveChangesAsync();
         return Ok(s);
@@ -344,6 +454,8 @@ public class SectionsController(SchoolCmsDbContext db) : ControllerBase
     {
         var s = await db.ClassSections.FindAsync(id);
         if (s is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, s.SchoolId, out _) is { } authErr) return authErr;
+
         db.ClassSections.Remove(s);
         await db.SaveChangesAsync();
         return NoContent();
@@ -366,7 +478,10 @@ public class InventoryController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.InventoryItems.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         input.Id = id;
+        input.SchoolId = item.SchoolId;
         db.Entry(item).CurrentValues.SetValues(input);
         await db.SaveChangesAsync();
         return Ok(item);
@@ -377,6 +492,8 @@ public class InventoryController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.InventoryItems.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         db.InventoryItems.Remove(item);
         await db.SaveChangesAsync();
         return NoContent();
@@ -392,7 +509,10 @@ public class MooeController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.MooeDisbursals.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         input.Id = id;
+        input.SchoolId = item.SchoolId;
         db.Entry(item).CurrentValues.SetValues(input);
         await db.SaveChangesAsync();
         return Ok(item);
@@ -403,6 +523,8 @@ public class MooeController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.MooeDisbursals.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         db.MooeDisbursals.Remove(item);
         await db.SaveChangesAsync();
         return NoContent();
@@ -418,7 +540,10 @@ public class HealthController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.HealthRecords.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         input.Id = id;
+        input.SchoolId = item.SchoolId;
         db.Entry(item).CurrentValues.SetValues(input);
         await db.SaveChangesAsync();
         return Ok(item);
@@ -429,6 +554,8 @@ public class HealthController(SchoolCmsDbContext db) : ControllerBase
     {
         var item = await db.HealthRecords.FindAsync(id);
         if (item is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, item.SchoolId, out _) is { } authErr) return authErr;
+
         db.HealthRecords.Remove(item);
         await db.SaveChangesAsync();
         return NoContent();
@@ -444,7 +571,10 @@ public class EnrollmentTrendsController(SchoolCmsDbContext db) : ControllerBase
     {
         var t = await db.EnrollmentTrends.FindAsync(id);
         if (t is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, t.SchoolId, out _) is { } authErr) return authErr;
+
         input.Id = id;
+        input.SchoolId = t.SchoolId;
         db.Entry(t).CurrentValues.SetValues(input);
         await db.SaveChangesAsync();
         return Ok(t);
@@ -455,6 +585,8 @@ public class EnrollmentTrendsController(SchoolCmsDbContext db) : ControllerBase
     {
         var t = await db.EnrollmentTrends.FindAsync(id);
         if (t is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, t.SchoolId, out _) is { } authErr) return authErr;
+
         db.EnrollmentTrends.Remove(t);
         await db.SaveChangesAsync();
         return NoContent();
@@ -470,7 +602,10 @@ public class MovementsController(SchoolCmsDbContext db) : ControllerBase
     {
         var m = await db.PersonnelMovements.FindAsync(id);
         if (m is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, m.SchoolId, out _) is { } authErr) return authErr;
+
         input.Id = id;
+        input.SchoolId = m.SchoolId;
         db.Entry(m).CurrentValues.SetValues(input);
         await db.SaveChangesAsync();
         return Ok(m);
@@ -481,6 +616,8 @@ public class MovementsController(SchoolCmsDbContext db) : ControllerBase
     {
         var m = await db.PersonnelMovements.FindAsync(id);
         if (m is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, m.SchoolId, out _) is { } authErr) return authErr;
+
         db.PersonnelMovements.Remove(m);
         await db.SaveChangesAsync();
         return NoContent();
@@ -511,7 +648,10 @@ public class PersonnelController(SchoolCmsDbContext db) : ControllerBase
     {
         var p = await db.Personnel.FindAsync(id);
         if (p is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, p.SchoolId, out _) is { } authErr) return authErr;
+
         input.Id = id;
+        input.SchoolId = p.SchoolId;
         db.Entry(p).CurrentValues.SetValues(input);
         await db.SaveChangesAsync();
         return Ok(p);
@@ -522,6 +662,8 @@ public class PersonnelController(SchoolCmsDbContext db) : ControllerBase
     {
         var p = await db.Personnel.FindAsync(id);
         if (p is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, p.SchoolId, out _) is { } authErr) return authErr;
+
         db.Personnel.Remove(p);
         await db.SaveChangesAsync();
         return NoContent();
@@ -551,8 +693,9 @@ public class PostsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<SchoolPost>> Create([FromBody] SchoolPost post)
+    public async Task<IActionResult> Create([FromBody] SchoolPost post)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, post.SchoolId, out _) is { } authErr) return authErr;
         post.Id = 0;
         post.CreatedAt = DateTime.UtcNow;
         db.SchoolPosts.Add(post);
@@ -565,6 +708,7 @@ public class PostsController(SchoolCmsDbContext db) : ControllerBase
     {
         var post = await db.SchoolPosts.FindAsync(id);
         if (post is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, post.SchoolId, out _) is { } authErr) return authErr;
 
         post.Title = input.Title;
         post.Description = input.Description;
@@ -578,6 +722,7 @@ public class PostsController(SchoolCmsDbContext db) : ControllerBase
     {
         var post = await db.SchoolPosts.FindAsync(id);
         if (post is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, post.SchoolId, out _) is { } authErr) return authErr;
 
         db.SchoolPosts.Remove(post);
         await db.SaveChangesAsync();
@@ -598,8 +743,9 @@ public class TeachersController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<SchoolTeacher>> Create([FromBody] SchoolTeacher teacher)
+    public async Task<IActionResult> Create([FromBody] SchoolTeacher teacher)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, teacher.SchoolId, out _) is { } authErr) return authErr;
         teacher.Id = 0;
         db.SchoolTeachers.Add(teacher);
         await db.SaveChangesAsync();
@@ -611,6 +757,8 @@ public class TeachersController(SchoolCmsDbContext db) : ControllerBase
     {
         var t = await db.SchoolTeachers.FindAsync(id);
         if (t is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwner(Request, t.SchoolId, out _) is { } authErr) return authErr;
+
         db.SchoolTeachers.Remove(t);
         await db.SaveChangesAsync();
         return NoContent();
@@ -631,8 +779,9 @@ public class DocumentsController(SchoolCmsDbContext db) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<PsdsDocument>> Create([FromBody] PsdsDocument doc)
+    public async Task<IActionResult> Create([FromBody] PsdsDocument doc)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, doc.SchoolId, out _) is { } authErr) return authErr;
         doc.Id = 0;
         doc.CreatedAt = DateTime.UtcNow;
         db.PsdsDocuments.Add(doc);
@@ -645,6 +794,8 @@ public class DocumentsController(SchoolCmsDbContext db) : ControllerBase
     {
         var doc = await db.PsdsDocuments.FindAsync(id);
         if (doc is null) return NotFound();
+        if (SessionAuth.EnsureSchoolOwnerOrAdmin(Request, doc.SchoolId, out _) is { } authErr) return authErr;
+
         db.PsdsDocuments.Remove(doc);
         await db.SaveChangesAsync();
         return NoContent();
@@ -661,15 +812,15 @@ public class MonitoringController(SchoolCmsDbContext db) : ControllerBase
         var m = await db.SchoolMonitoringRecords.FirstOrDefaultAsync(x => x.SchoolId == schoolId);
         if (m is null)
         {
-            // return default baseline
             return Ok(new SchoolMonitoring { SchoolId = schoolId });
         }
         return Ok(m);
     }
 
     [HttpPost]
-    public async Task<ActionResult<SchoolMonitoring>> Upsert([FromBody] SchoolMonitoring record)
+    public async Task<IActionResult> Upsert([FromBody] SchoolMonitoring record)
     {
+        if (SessionAuth.EnsureSchoolOwner(Request, record.SchoolId, out _) is { } authErr) return authErr;
         var existing = await db.SchoolMonitoringRecords.FirstOrDefaultAsync(x => x.SchoolId == record.SchoolId);
         if (existing is not null)
         {
@@ -702,6 +853,7 @@ public class PsdsController(SchoolCmsDbContext db) : ControllerBase
     [HttpPut("profile")]
     public async Task<IActionResult> UpdateProfile([FromBody] PsdsProfile input)
     {
+        if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } authErr) return authErr;
         var p = await db.PsdsProfiles.FirstOrDefaultAsync();
         if (p is null)
         {
@@ -725,8 +877,9 @@ public class PsdsController(SchoolCmsDbContext db) : ControllerBase
         await db.PsdsAchievements.OrderByDescending(a => a.CreatedAt).ToListAsync();
 
     [HttpPost("achievements")]
-    public async Task<ActionResult<PsdsAchievement>> AddAchievement([FromBody] PsdsAchievement a)
+    public async Task<IActionResult> AddAchievement([FromBody] PsdsAchievement a)
     {
+        if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } authErr) return authErr;
         a.Id = 0;
         a.CreatedAt = DateTime.UtcNow;
         db.PsdsAchievements.Add(a);
@@ -737,6 +890,7 @@ public class PsdsController(SchoolCmsDbContext db) : ControllerBase
     [HttpDelete("achievements/{id:int}")]
     public async Task<IActionResult> DeleteAchievement(int id)
     {
+        if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } authErr) return authErr;
         var a = await db.PsdsAchievements.FindAsync(id);
         if (a is null) return NotFound();
         db.PsdsAchievements.Remove(a);

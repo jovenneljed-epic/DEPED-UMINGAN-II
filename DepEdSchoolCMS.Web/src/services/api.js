@@ -2,6 +2,7 @@ import axios from 'axios';
 import seededData from './seededData.json';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5109/api';
+const SESSION_KEY = 'deped_cms_session';
 
 const client = axios.create({
   baseURL: API_BASE_URL,
@@ -10,6 +11,50 @@ const client = axios.create({
   },
   timeout: 4000,
 });
+
+// Session Management
+export const getStoredSession = () => {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const setStoredSession = (session) => {
+  try {
+    if (session) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(SESSION_KEY);
+    }
+  } catch (err) {
+    console.warn('Session storage error:', err);
+  }
+};
+
+export const apiLogout = () => {
+  setStoredSession(null);
+};
+
+// Attach Bearer token to every backend API request
+client.interceptors.request.use((config) => {
+  const session = getStoredSession();
+  if (session?.token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${session.token}`;
+  }
+  return config;
+});
+
+// Distinguish network/offline fallback vs explicit server 4xx/5xx rejection
+const isBackendUnreachable = (err) => !err?.response;
+
+const throwApiError = (err, fallbackMessage) => {
+  const msg = err?.response?.data?.message || err?.message || fallbackMessage;
+  throw new Error(msg);
+};
 
 // Resilient Offline & Vercel Standalone Storage
 const getStore = (key, defaultList = []) => {
@@ -29,6 +74,99 @@ const setStore = (key, list) => {
     console.warn(`localStorage write error for ${key}:`, err);
   }
 };
+
+const isAdminRole = (role) => role === 'Superintendent' || role === 'System Administrator';
+
+const requireSchoolAccess = (targetSchoolId) => {
+  const user = getStoredSession()?.user;
+  if (!user) {
+    throw new Error('Authentication required. Please log in with your school account.');
+  }
+  if (isAdminRole(user.role) || !user.school_id) {
+    throw new Error('Only an authenticated school account can record or edit records inside a school.');
+  }
+  if (!targetSchoolId || String(user.school_id) !== String(targetSchoolId)) {
+    throw new Error(`Access denied: School account (ID: ${user.school_id}) can only edit or record data in its own school.`);
+  }
+  return user;
+};
+
+const requireAdminAccess = () => {
+  const user = getStoredSession()?.user;
+  if (!user || !isAdminRole(user.role)) {
+    throw new Error('Access denied: Superintendent / Administrator authentication required.');
+  }
+  return user;
+};
+
+const requireSchoolOrAdminAccess = (targetSchoolId) => {
+  const user = getStoredSession()?.user;
+  if (!user) {
+    throw new Error('Authentication required. Please log in first.');
+  }
+  if (isAdminRole(user.role)) return user;
+  if (!user.school_id || !targetSchoolId || String(user.school_id) !== String(targetSchoolId)) {
+    throw new Error(`Access denied: School account (ID: ${user.school_id}) can only edit its own school profile.`);
+  }
+  return user;
+};
+
+const defaultOfflineUsers = [
+  { id: 1, email: 'admin@deped.gov.ph', password: 'admin123', role: 'Superintendent', schoolId: '', name: 'Dr. Ruby Almonte Balignasay, PSDS', isVerified: true },
+  { id: 2, email: 'principal.donmontano@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '502792', name: 'Dr. Armando Villa De Guzman', isVerified: true },
+  { id: 3, email: 'armando.deguzman100@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '502792', name: 'Dr. Armando Villa De Guzman', isVerified: true },
+  { id: 4, email: 'principal.umingan@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '101928', name: 'Dr. Maria Santos', isVerified: true },
+  { id: 5, email: 'principal.flores@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '101929', name: 'Mrs. Elena Ramos', isVerified: true }
+];
+
+const getRecordSchoolId = (rec) => rec?.schoolId || rec?.SchoolId || rec?.school_id || '';
+
+async function saveScopedRecord({ storeKey, defaultData, putPath, postPath, schoolId, id, payload, normalize, prepend = false }) {
+  try {
+    if (id) {
+      const res = await client.put(putPath, payload);
+      return normalize(res.data);
+    } else {
+      const res = await client.post(postPath, payload);
+      return normalize(res.data);
+    }
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save record.');
+
+    const store = getStore(storeKey, defaultData);
+    if (id) {
+      const idx = store.findIndex((item) => item.id === id);
+      if (idx < 0) throw new Error('Record not found.');
+      const existingSchoolId = getRecordSchoolId(store[idx]);
+      requireSchoolAccess(existingSchoolId);
+      const updated = { ...store[idx], ...payload, schoolId: existingSchoolId, id };
+      store[idx] = updated;
+      setStore(storeKey, store);
+      return normalize(updated);
+    } else {
+      requireSchoolAccess(schoolId);
+      const created = { ...payload, schoolId, id: Date.now(), createdAt: new Date().toISOString() };
+      if (prepend) store.unshift(created);
+      else store.push(created);
+      setStore(storeKey, store);
+      return normalize(created);
+    }
+  }
+}
+
+async function deleteScopedRecord({ storeKey, defaultData, deletePath, id }) {
+  try {
+    await client.delete(deletePath);
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete record.');
+
+    const store = getStore(storeKey, defaultData);
+    const existing = store.find((item) => item.id === id);
+    if (!existing) return;
+    requireSchoolAccess(getRecordSchoolId(existing));
+    setStore(storeKey, store.filter((item) => item.id !== id));
+  }
+}
 
 // Fallback baseline data if API is offline
 const fallbackSchools = [
@@ -97,7 +235,6 @@ const fallbackSchools = [
   }
 ];
 
-// Helper to normalize backend PascalCase objects to frontend camelCase/snake_case
 function normalizeSchool(s) {
   if (!s) return null;
   return {
@@ -160,23 +297,42 @@ export const apiLogin = async (email, password) => {
   try {
     const res = await client.post('/auth/login', { email, password });
     const u = res.data;
-    return {
-      ...u,
-      school_id: u.schoolId || u.SchoolId || u.school_id || '',
-      schoolId: u.schoolId || u.SchoolId || u.school_id || ''
+    const sid = u.schoolId || u.SchoolId || u.school_id || '';
+    const normalized = {
+      id: u.id,
+      email: u.email,
+      role: u.role,
+      name: u.name,
+      isVerified: u.isVerified ?? true,
+      school_id: sid,
+      schoolId: sid
     };
+    setStoredSession({ token: u.token, user: normalized });
+    return normalized;
   } catch (err) {
+    if (!isBackendUnreachable(err)) {
+      throwApiError(err, 'Invalid administrator or school credentials.');
+    }
+
     const cleanEmail = email.trim().toLowerCase();
-    if (cleanEmail === 'admin@deped.gov.ph' && password === 'admin123') {
-      return { id: 1, email: cleanEmail, role: 'Superintendent', name: 'Dr. Ruby Almonte Balignasay, PSDS', isVerified: true };
+    const users = getStore('users', defaultOfflineUsers);
+    const match = users.find((u) => (u.email || '').toLowerCase() === cleanEmail && u.password === password);
+    if (!match) {
+      throw new Error('Invalid administrator or school credentials.');
     }
-    if ((cleanEmail === 'principal.donmontano@deped.gov.ph' || cleanEmail === 'armando.deguzman100@deped.gov.ph') && password === 'school123') {
-      return { id: 2, email: cleanEmail, role: 'School Head', school_id: '502792', schoolId: '502792', name: 'Dr. Armando Villa De Guzman', isVerified: true };
-    }
-    if (cleanEmail === 'principal.umingan@deped.gov.ph' && password === 'school123') {
-      return { id: 3, email: cleanEmail, role: 'School Head', school_id: '101928', schoolId: '101928', name: 'Dr. Maria Santos', isVerified: true };
-    }
-    throw new Error(err.response?.data?.message || 'Invalid administrator or school credentials.');
+
+    const sid = match.schoolId || match.school_id || '';
+    const normalized = {
+      id: match.id,
+      email: match.email,
+      role: match.role,
+      name: match.name,
+      isVerified: true,
+      school_id: sid,
+      schoolId: sid
+    };
+    setStoredSession({ token: `offline-${match.id}-${sid || 'admin'}`, user: normalized });
+    return normalized;
   }
 };
 
@@ -218,18 +374,47 @@ export const saveSchool = async (schoolData) => {
     facilities: schoolData.facilities,
     programs: schoolData.programs,
     classification: schoolData.classification,
-    specialCurricular: schoolData.specialCurricular || schoolData.special_curricular
+    specialCurricular: schoolData.specialCurricular || schoolData.special_curricular,
+    loginEmail: schoolData.loginEmail || '',
+    loginPassword: schoolData.loginPassword || ''
   };
   try {
     const res = await client.post('/schools', payload);
     return normalizeSchool(res.data);
   } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save school.');
+
+    const actor = requireSchoolOrAdminAccess(sid);
     const store = getStore('schools', seededData.schools || fallbackSchools);
-    const idx = store.findIndex(s => (s.schoolId || s.SchoolId || s.school_id) === sid);
-    const updated = { ...(store[idx] || {}), ...payload };
+    const idx = store.findIndex((s) => (s.schoolId || s.SchoolId || s.school_id) === sid);
+    if (idx < 0 && !isAdminRole(actor.role)) {
+      throw new Error('Only the District Superintendent can register new schools.');
+    }
+
+    const { loginEmail, loginPassword, ...schoolOnlyPayload } = payload;
+    const updated = { ...(store[idx] || {}), ...schoolOnlyPayload };
     if (idx >= 0) store[idx] = updated;
     else store.push(updated);
     setStore('schools', store);
+
+    if (isAdminRole(actor.role) && loginEmail && loginPassword) {
+      const users = getStore('users', defaultOfflineUsers);
+      const cleanEmail = loginEmail.trim().toLowerCase();
+      const uIdx = users.findIndex((u) => (u.email || '').toLowerCase() === cleanEmail || u.schoolId === sid);
+      const userRecord = {
+        id: uIdx >= 0 ? users[uIdx].id : Date.now(),
+        email: cleanEmail,
+        password: loginPassword,
+        role: 'School Head',
+        schoolId: sid,
+        name: payload.principal || `School Head (${sid})`,
+        isVerified: true
+      };
+      if (uIdx >= 0) users[uIdx] = userRecord;
+      else users.push(userRecord);
+      setStore('users', users);
+    }
+
     return normalizeSchool(updated);
   }
 };
@@ -238,8 +423,10 @@ export const deleteSchool = async (schoolId) => {
   try {
     await client.delete(`/schools/${schoolId}`);
   } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete school.');
+    requireAdminAccess();
     const store = getStore('schools', seededData.schools || fallbackSchools);
-    setStore('schools', store.filter(s => (s.schoolId || s.SchoolId || s.school_id) !== schoolId));
+    setStore('schools', store.filter((s) => (s.schoolId || s.SchoolId || s.school_id) !== schoolId));
   }
 };
 
@@ -256,6 +443,8 @@ export const getPsdsProfile = async () => {
       photoUrl: d.photoUrl || d.PhotoUrl || ''
     };
   } catch (err) {
+    const stored = getStore('psds_profile', null);
+    if (stored && !Array.isArray(stored)) return stored;
     return {
       name: 'Dr. Ruby Almonte Balignasay, PSDS',
       title: 'Public Schools District Supervisor',
@@ -267,14 +456,21 @@ export const getPsdsProfile = async () => {
 };
 
 export const savePsdsProfile = async (profileData) => {
-  const res = await client.put('/psds/profile', profileData);
-  return res.data;
+  try {
+    const res = await client.put('/psds/profile', profileData);
+    return res.data;
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save PSDS profile.');
+    requireAdminAccess();
+    setStore('psds_profile', profileData);
+    return profileData;
+  }
 };
 
 export const getPsdsAchievements = async () => {
   try {
     const res = await client.get('/psds/achievements');
-    return res.data.map(a => ({
+    return res.data.map((a) => ({
       id: a.id || a.Id,
       category: a.category || a.Category,
       title: a.title || a.Title,
@@ -283,23 +479,41 @@ export const getPsdsAchievements = async () => {
       created_at: a.createdAt || a.CreatedAt
     }));
   } catch (err) {
-    return [];
+    return getStore('achievements', seededData.achievements || []);
   }
 };
 
 export const savePsdsAchievement = async (data) => {
-  const res = await client.post('/psds/achievements', {
+  const payload = {
     districtId: 'umingan-district',
     category: data.category,
     title: data.title,
     description: data.description,
     fileUrl: data.fileUrl || data.file_url
-  });
-  return res.data;
+  };
+  try {
+    const res = await client.post('/psds/achievements', payload);
+    return res.data;
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to save achievement.');
+    requireAdminAccess();
+    const store = getStore('achievements', seededData.achievements || []);
+    const created = { ...payload, id: Date.now(), file_url: payload.fileUrl, created_at: new Date().toISOString() };
+    store.unshift(created);
+    setStore('achievements', store);
+    return created;
+  }
 };
 
 export const deletePsdsAchievement = async (id) => {
-  await client.delete(`/psds/achievements/${id}`);
+  try {
+    await client.delete(`/psds/achievements/${id}`);
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete achievement.');
+    requireAdminAccess();
+    const store = getStore('achievements', seededData.achievements || []);
+    setStore('achievements', store.filter((a) => a.id !== id));
+  }
 };
 
 // 8. Documents Hub
@@ -309,7 +523,7 @@ export const getDocuments = async (schoolId, category) => {
     if (schoolId && schoolId !== 'ALL') params.schoolId = schoolId;
     if (category) params.category = category;
     const res = await client.get('/documents', { params });
-    return res.data.map(d => ({
+    return res.data.map((d) => ({
       id: d.id || d.Id,
       school_id: d.schoolId || d.SchoolId,
       category: d.category || d.Category,
@@ -319,20 +533,50 @@ export const getDocuments = async (schoolId, category) => {
       created_at: d.createdAt || d.CreatedAt
     }));
   } catch (err) {
-    return [];
+    const store = getStore('documents', seededData.documents || []);
+    return store.filter((d) => {
+      const sidMatch = !schoolId || schoolId === 'ALL' || (d.schoolId || d.school_id) === schoolId;
+      const catMatch = !category || (d.category || d.Category) === category;
+      return sidMatch && catMatch;
+    });
   }
 };
 
 export const saveDocument = async (data) => {
-  const res = await client.post('/documents', {
+  const sid = data.school_id || data.schoolId;
+  const payload = {
     districtId: 'umingan-district',
-    schoolId: data.school_id,
+    schoolId: sid,
     category: data.category,
     title: data.title,
     description: data.description,
     fileUrl: data.fileUrl || data.file_url
-  });
-  return res.data;
+  };
+  try {
+    const res = await client.post('/documents', payload);
+    return res.data;
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to submit document.');
+    requireSchoolAccess(sid);
+    const store = getStore('documents', seededData.documents || []);
+    const created = { ...payload, id: Date.now(), school_id: sid, file_url: payload.fileUrl, created_at: new Date().toISOString() };
+    store.unshift(created);
+    setStore('documents', store);
+    return created;
+  }
+};
+
+export const deleteDocument = async (id) => {
+  try {
+    await client.delete(`/documents/${id}`);
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to delete document.');
+    const store = getStore('documents', seededData.documents || []);
+    const existing = store.find((d) => d.id === id);
+    if (!existing) return;
+    requireSchoolOrAdminAccess(getRecordSchoolId(existing));
+    setStore('documents', store.filter((d) => d.id !== id));
+  }
 };
 
 // 9. Posts & Feeds
@@ -347,53 +591,41 @@ export const getPosts = async (schoolId, moduleType, limit = 20) => {
   } catch (err) {
     const store = getStore('posts', seededData.posts || []);
     let filtered = store;
-    if (schoolId) filtered = filtered.filter(p => (p.schoolId || p.school_id) === schoolId);
-    if (moduleType) filtered = filtered.filter(p => (p.moduleType || p.module_type) === moduleType);
+    if (schoolId) filtered = filtered.filter((p) => (p.schoolId || p.school_id) === schoolId);
+    if (moduleType) filtered = filtered.filter((p) => (p.moduleType || p.module_type) === moduleType);
     return filtered.slice(0, limit).map(normalizePost);
   }
 };
 
 export const savePost = async (data) => {
+  const schoolId = data.school_id || data.schoolId;
   const payload = {
-    schoolId: data.school_id || data.schoolId,
+    schoolId,
     moduleType: data.module_type || data.moduleType,
     title: data.title,
     description: data.description,
     fileUrl: data.file_url || data.fileUrl
   };
-  try {
-    if (data.id) {
-      const res = await client.put(`/posts/${data.id}`, payload);
-      return normalizePost(res.data);
-    } else {
-      const res = await client.post('/posts', payload);
-      return normalizePost(res.data);
-    }
-  } catch (err) {
-    const store = getStore('posts', seededData.posts || []);
-    if (data.id) {
-      const idx = store.findIndex(p => p.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('posts', store);
-      return normalizePost(updated);
-    } else {
-      const newPost = { ...payload, id: Date.now(), createdAt: new Date().toISOString() };
-      store.unshift(newPost);
-      setStore('posts', store);
-      return normalizePost(newPost);
-    }
-  }
+  return saveScopedRecord({
+    storeKey: 'posts',
+    defaultData: seededData.posts || [],
+    putPath: `/posts/${data.id}`,
+    postPath: '/posts',
+    schoolId,
+    id: data.id,
+    payload,
+    normalize: normalizePost,
+    prepend: true
+  });
 };
 
-export const deletePost = async (id) => {
-  try {
-    await client.delete(`/posts/${id}`);
-  } catch (err) {
-    const store = getStore('posts', seededData.posts || []);
-    setStore('posts', store.filter(p => p.id !== id));
-  }
-};
+export const deletePost = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'posts',
+    defaultData: seededData.posts || [],
+    deletePath: `/posts/${id}`,
+    id
+  });
 
 // 10. Teachers / Faculty
 export const getTeachers = async (schoolId) => {
@@ -401,25 +633,42 @@ export const getTeachers = async (schoolId) => {
     const res = await client.get('/teachers', { params: { schoolId } });
     return res.data.map(normalizeTeacher);
   } catch (err) {
-    return [];
+    const store = getStore('teachers', seededData.teachers || []);
+    return store.filter((t) => !schoolId || getRecordSchoolId(t) === schoolId).map(normalizeTeacher);
   }
 };
 
 export const saveTeacher = async (data) => {
-  const res = await client.post('/teachers', {
-    schoolId: data.school_id,
+  const schoolId = data.school_id || data.schoolId;
+  const payload = {
+    schoolId,
     name: data.name,
     position: data.position,
     major: data.major,
     email: data.email,
     photoUrl: data.photoUrl || data.photo_url
-  });
-  return normalizeTeacher(res.data);
+  };
+  try {
+    const res = await client.post('/teachers', payload);
+    return normalizeTeacher(res.data);
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to add teacher.');
+    requireSchoolAccess(schoolId);
+    const store = getStore('teachers', seededData.teachers || []);
+    const created = { ...payload, id: Date.now() };
+    store.push(created);
+    setStore('teachers', store);
+    return normalizeTeacher(created);
+  }
 };
 
-export const deleteTeacher = async (id) => {
-  await client.delete(`/teachers/${id}`);
-};
+export const deleteTeacher = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'teachers',
+    defaultData: seededData.teachers || [],
+    deletePath: `/teachers/${id}`,
+    id
+  });
 
 // 11. Monitoring Analytics
 export const getMonitoring = async (schoolId) => {
@@ -433,6 +682,8 @@ export const getMonitoring = async (schoolId) => {
       academic_performance: d.academicPerformance ?? d.AcademicPerformance ?? 89.2
     };
   } catch (err) {
+    const store = getStore('monitoring', {});
+    if (store && store[schoolId]) return store[schoolId];
     return {
       male_students: 285,
       female_students: 264,
@@ -443,14 +694,29 @@ export const getMonitoring = async (schoolId) => {
 };
 
 export const saveMonitoring = async (schoolId, data) => {
-  const res = await client.post('/monitoring', {
+  const payload = {
     schoolId,
     maleStudents: parseInt(data.male_students) || 0,
     femaleStudents: parseInt(data.female_students) || 0,
     attendanceRate: parseFloat(data.attendance_rate) || 0,
     academicPerformance: parseFloat(data.academic_performance) || 0
-  });
-  return res.data;
+  };
+  try {
+    const res = await client.post('/monitoring', payload);
+    return res.data;
+  } catch (err) {
+    if (!isBackendUnreachable(err)) throwApiError(err, 'Failed to update monitoring stats.');
+    requireSchoolAccess(schoolId);
+    const store = getStore('monitoring', {});
+    store[schoolId] = {
+      male_students: payload.maleStudents,
+      female_students: payload.femaleStudents,
+      attendance_rate: payload.attendanceRate,
+      academic_performance: payload.academicPerformance
+    };
+    setStore('monitoring', store);
+    return store[schoolId];
+  }
 };
 
 // 12. Backward-compatible calls for Articles, Announcements, Events
@@ -458,7 +724,7 @@ export const getSchoolProfile = async () => {
   try {
     const res = await client.get('/school/profile');
     return res.data;
-  } catch (err) {
+  } catch {
     return null;
   }
 };
@@ -467,7 +733,7 @@ export const getArticles = async () => {
   try {
     const res = await client.get('/content/articles');
     return res.data;
-  } catch (err) {
+  } catch {
     return [];
   }
 };
@@ -476,7 +742,7 @@ export const getAnnouncements = async () => {
   try {
     const res = await client.get('/content/announcements');
     return res.data;
-  } catch (err) {
+  } catch {
     return [];
   }
 };
@@ -485,14 +751,13 @@ export const getEvents = async () => {
   try {
     const res = await client.get('/content/events');
     return res.data;
-  } catch (err) {
+  } catch {
     return [];
   }
 };
 
 // ==========================================
 // 13. PER-SCHOOL ADVANCED DATABASE MODULES
-// (Plantilla/PSIPOP, Class Sections, Trends, HR Movements)
 // ==========================================
 
 function normalizePersonnel(p) {
@@ -611,11 +876,9 @@ export const getSchoolPersonnel = async (schoolId, filters = {}) => {
   try {
     const res = await client.get(`/schools/${schoolId}/personnel`, { params: filters });
     return res.data.map(normalizePersonnel);
-  } catch (err) {
+  } catch {
     const store = getStore('personnel', seededData.personnel || []);
-    return store
-      .filter(p => (p.schoolId || p.SchoolId || p.school_id) === schoolId)
-      .map(normalizePersonnel);
+    return store.filter((p) => getRecordSchoolId(p) === schoolId).map(normalizePersonnel);
   }
 };
 
@@ -637,9 +900,12 @@ export const saveSchoolPersonnel = async (schoolId, data) => {
     emailDepEd: data.emailDepEd || '',
     emailPersonal: data.emailPersonal || '',
     plantillaPosition: data.plantillaPosition || '',
+    position: data.plantillaPosition || '',
     salaryGrade: parseInt(data.salaryGrade) || 11,
     stepIncrement: parseInt(data.stepIncrement) || 1,
+    step: parseInt(data.stepIncrement) || 1,
     monthlySalary: parseFloat(data.monthlySalary) || 0,
+    actualSalary: parseFloat(data.monthlySalary) || 0,
     employmentStatus: data.employmentStatus || 'Permanent',
     dateOfOriginalAppointment: data.dateOfOriginalAppointment || '',
     dateOfLastPromotion: data.dateOfLastPromotion || '',
@@ -650,57 +916,42 @@ export const saveSchoolPersonnel = async (schoolId, data) => {
     postGraduateDegree: data.postGraduateDegree || '',
     majorSpecialization: data.majorSpecialization || '',
     teachingAssignmentGradeLevel: data.teachingAssignmentGradeLevel || '',
+    gradeAssignment: data.teachingAssignmentGradeLevel || '',
     teachingAssignmentSection: data.teachingAssignmentSection || '',
+    sectionAssignment: data.teachingAssignmentSection || '',
     teachingSubjectSpecialization: data.teachingSubjectSpecialization || '',
     ancillaryDesignation: data.ancillaryDesignation || '',
     department: data.department || 'Elementary',
     personnelType: data.personnelType || 'Teaching',
     remarks: data.remarks || ''
   };
-
-  try {
-    if (data.id) {
-      const res = await client.put(`/personnel/${data.id}`, payload);
-      return normalizePersonnel(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/personnel`, payload);
-      return normalizePersonnel(res.data);
-    }
-  } catch (err) {
-    const store = getStore('personnel', seededData.personnel || []);
-    if (data.id) {
-      const idx = store.findIndex(p => p.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('personnel', store);
-      return normalizePersonnel(updated);
-    } else {
-      const created = { ...payload, id: Date.now() };
-      store.push(created);
-      setStore('personnel', store);
-      return normalizePersonnel(created);
-    }
-  }
+  return saveScopedRecord({
+    storeKey: 'personnel',
+    defaultData: seededData.personnel || [],
+    putPath: `/personnel/${data.id}`,
+    postPath: `/schools/${schoolId}/personnel`,
+    schoolId,
+    id: data.id,
+    payload,
+    normalize: normalizePersonnel
+  });
 };
 
-export const deleteSchoolPersonnel = async (id) => {
-  try {
-    await client.delete(`/personnel/${id}`);
-  } catch (err) {
-    const store = getStore('personnel', seededData.personnel || []);
-    setStore('personnel', store.filter(p => p.id !== id));
-  }
-};
+export const deleteSchoolPersonnel = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'personnel',
+    defaultData: seededData.personnel || [],
+    deletePath: `/personnel/${id}`,
+    id
+  });
 
 export const getSchoolSections = async (schoolId, schoolYear) => {
   try {
     const res = await client.get(`/schools/${schoolId}/sections`, { params: { schoolYear } });
     return res.data.map(normalizeSection);
-  } catch (err) {
+  } catch {
     const store = getStore('sections', seededData.sections || []);
-    return store
-      .filter(s => (s.schoolId || s.SchoolId) === schoolId)
-      .map(normalizeSection);
+    return store.filter((s) => getRecordSchoolId(s) === schoolId).map(normalizeSection);
   }
 };
 
@@ -708,11 +959,9 @@ export const getSchoolEnrollmentTrends = async (schoolId) => {
   try {
     const res = await client.get(`/schools/${schoolId}/enrollment-trends`);
     return res.data.map(normalizeEnrollmentTrend);
-  } catch (err) {
+  } catch {
     const store = getStore('trends', seededData.trends || []);
-    return store
-      .filter(t => (t.schoolId || t.SchoolId) === schoolId)
-      .map(normalizeEnrollmentTrend);
+    return store.filter((t) => getRecordSchoolId(t) === schoolId).map(normalizeEnrollmentTrend);
   }
 };
 
@@ -720,17 +969,14 @@ export const getSchoolMovements = async (schoolId) => {
   try {
     const res = await client.get(`/schools/${schoolId}/movements`);
     return res.data.map(normalizeMovement);
-  } catch (err) {
+  } catch {
     const store = getStore('movements', seededData.movements || []);
-    return store
-      .filter(m => (m.schoolId || m.SchoolId) === schoolId)
-      .map(normalizeMovement);
+    return store.filter((m) => getRecordSchoolId(m) === schoolId).map(normalizeMovement);
   }
 };
 
 // ==========================================
 // 14. ADVANCED SCHOOL DATABASE SYSTEM CLIENTS
-// (Learners LIS, Inventory SF3, MOOE, Health SBFP)
 // ==========================================
 
 function normalizeLearner(l) {
@@ -820,396 +1066,269 @@ export const getSchoolLearners = async (schoolId, params = {}) => {
   try {
     const res = await client.get(`/schools/${schoolId}/learners`, { params });
     return res.data.map(normalizeLearner);
-  } catch (err) {
+  } catch {
     const store = getStore('learners', seededData.learners || []);
-    return store
-      .filter(l => (l.schoolId || l.SchoolId) === schoolId)
-      .map(normalizeLearner);
+    return store.filter((l) => getRecordSchoolId(l) === schoolId).map(normalizeLearner);
   }
 };
 
-export const saveSchoolLearner = async (schoolId, data) => {
-  const payload = {
+export const saveSchoolLearner = async (schoolId, data) =>
+  saveScopedRecord({
+    storeKey: 'learners',
+    defaultData: seededData.learners || [],
+    putPath: `/learners/${data.id}`,
+    postPath: `/schools/${schoolId}/learners`,
     schoolId,
-    lrn: data.lrn || '',
-    fullName: data.fullName || '',
-    lastName: data.lastName || '',
-    firstName: data.firstName || '',
-    middleName: data.middleName || '',
-    sex: data.sex || 'Male',
-    birthDate: data.birthDate || '',
-    age: parseInt(data.age) || 0,
-    gradeLevel: data.gradeLevel || 'Grade 1',
-    section: data.section || '',
-    adviser: data.adviser || '',
-    guardianName: data.guardianName || '',
-    guardianContact: data.guardianContact || '',
-    address: data.address || '',
-    is4PsBeneficiary: Boolean(data.is4PsBeneficiary),
-    nutritionalStatus: data.nutritionalStatus || 'Normal',
-    enrollmentStatus: data.enrollmentStatus || 'Enrolled',
-    schoolYear: data.schoolYear || 'SY 2026-2027'
-  };
+    id: data.id,
+    payload: {
+      schoolId,
+      lrn: data.lrn || '',
+      fullName: data.fullName || '',
+      lastName: data.lastName || '',
+      firstName: data.firstName || '',
+      middleName: data.middleName || '',
+      sex: data.sex || 'Male',
+      birthDate: data.birthDate || '',
+      age: parseInt(data.age) || 0,
+      gradeLevel: data.gradeLevel || 'Grade 1',
+      section: data.section || '',
+      adviser: data.adviser || '',
+      guardianName: data.guardianName || '',
+      guardianContact: data.guardianContact || '',
+      address: data.address || '',
+      is4PsBeneficiary: Boolean(data.is4PsBeneficiary),
+      nutritionalStatus: data.nutritionalStatus || 'Normal',
+      enrollmentStatus: data.enrollmentStatus || 'Enrolled',
+      schoolYear: data.schoolYear || 'SY 2026-2027'
+    },
+    normalize: normalizeLearner
+  });
 
-  try {
-    if (data.id) {
-      const res = await client.put(`/learners/${data.id}`, payload);
-      return normalizeLearner(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/learners`, payload);
-      return normalizeLearner(res.data);
-    }
-  } catch (err) {
-    const store = getStore('learners', seededData.learners || []);
-    if (data.id) {
-      const idx = store.findIndex(l => l.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('learners', store);
-      return normalizeLearner(updated);
-    } else {
-      const created = { ...payload, id: Date.now() };
-      store.push(created);
-      setStore('learners', store);
-      return normalizeLearner(created);
-    }
-  }
-};
-
-export const deleteSchoolLearner = async (id) => {
-  try {
-    await client.delete(`/learners/${id}`);
-  } catch (err) {
-    const store = getStore('learners', seededData.learners || []);
-    setStore('learners', store.filter(l => l.id !== id));
-  }
-};
+export const deleteSchoolLearner = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'learners',
+    defaultData: seededData.learners || [],
+    deletePath: `/learners/${id}`,
+    id
+  });
 
 // Class Sections API
-export const saveSchoolSection = async (schoolId, data) => {
-  const payload = {
+export const saveSchoolSection = async (schoolId, data) =>
+  saveScopedRecord({
+    storeKey: 'sections',
+    defaultData: seededData.sections || [],
+    putPath: `/sections/${data.id}`,
+    postPath: `/schools/${schoolId}/sections`,
     schoolId,
-    schoolYear: data.schoolYear || 'SY 2026-2027',
-    gradeLevel: data.gradeLevel || 'Grade 1',
-    sectionName: data.sectionName || '',
-    maleCount: parseInt(data.maleCount) || 0,
-    femaleCount: parseInt(data.femaleCount) || 0,
-    totalCount: (parseInt(data.maleCount) || 0) + (parseInt(data.femaleCount) || 0),
-    adviserTeacher: data.adviserTeacher || ''
-  };
+    id: data.id,
+    payload: {
+      schoolId,
+      schoolYear: data.schoolYear || 'SY 2026-2027',
+      gradeLevel: data.gradeLevel || 'Grade 1',
+      sectionName: data.sectionName || '',
+      maleCount: parseInt(data.maleCount) || 0,
+      femaleCount: parseInt(data.femaleCount) || 0,
+      totalCount: (parseInt(data.maleCount) || 0) + (parseInt(data.femaleCount) || 0),
+      adviserTeacher: data.adviserTeacher || ''
+    },
+    normalize: normalizeSection
+  });
 
-  try {
-    if (data.id) {
-      const res = await client.put(`/sections/${data.id}`, payload);
-      return normalizeSection(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/sections`, payload);
-      return normalizeSection(res.data);
-    }
-  } catch (err) {
-    const store = getStore('sections', seededData.sections || []);
-    if (data.id) {
-      const idx = store.findIndex(s => s.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('sections', store);
-      return normalizeSection(updated);
-    } else {
-      const created = { ...payload, id: Date.now() };
-      store.push(created);
-      setStore('sections', store);
-      return normalizeSection(created);
-    }
-  }
-};
-
-export const deleteSchoolSection = async (id) => {
-  try {
-    await client.delete(`/sections/${id}`);
-  } catch (err) {
-    const store = getStore('sections', seededData.sections || []);
-    setStore('sections', store.filter(s => s.id !== id));
-  }
-};
+export const deleteSchoolSection = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'sections',
+    defaultData: seededData.sections || [],
+    deletePath: `/sections/${id}`,
+    id
+  });
 
 // Inventory API
 export const getSchoolInventory = async (schoolId, params = {}) => {
   try {
     const res = await client.get(`/schools/${schoolId}/inventory`, { params });
     return res.data.map(normalizeInventory);
-  } catch (err) {
+  } catch {
     const store = getStore('inventory', seededData.inventory || []);
-    return store
-      .filter(i => (i.schoolId || i.SchoolId) === schoolId)
-      .map(normalizeInventory);
+    return store.filter((i) => getRecordSchoolId(i) === schoolId).map(normalizeInventory);
   }
 };
 
-export const saveSchoolInventory = async (schoolId, data) => {
-  const payload = {
+export const saveSchoolInventory = async (schoolId, data) =>
+  saveScopedRecord({
+    storeKey: 'inventory',
+    defaultData: seededData.inventory || [],
+    putPath: `/inventory/${data.id}`,
+    postPath: `/schools/${schoolId}/inventory`,
     schoolId,
-    propertyNumber: data.propertyNumber || '',
-    itemName: data.itemName || '',
-    category: data.category || 'DCP IT Package / Computer',
-    quantity: parseInt(data.quantity) || 1,
-    unit: data.unit || 'Units',
-    condition: data.condition || 'Serviceable',
-    location: data.location || 'E-Classroom',
-    sourceOfFund: data.sourceOfFund || 'DepEd Central DCP',
-    dateAcquired: data.dateAcquired || '',
-    estimatedValue: parseFloat(data.estimatedValue) || 0,
-    custodianPerson: data.custodianPerson || ''
-  };
+    id: data.id,
+    payload: {
+      schoolId,
+      propertyNumber: data.propertyNumber || '',
+      itemName: data.itemName || '',
+      category: data.category || 'DCP IT Package / Computer',
+      quantity: parseInt(data.quantity) || 1,
+      unit: data.unit || 'Units',
+      condition: data.condition || 'Serviceable',
+      location: data.location || 'E-Classroom',
+      sourceOfFund: data.sourceOfFund || 'DepEd Central DCP',
+      dateAcquired: data.dateAcquired || '',
+      estimatedValue: parseFloat(data.estimatedValue) || 0,
+      custodianPerson: data.custodianPerson || ''
+    },
+    normalize: normalizeInventory
+  });
 
-  try {
-    if (data.id) {
-      const res = await client.put(`/inventory/${data.id}`, payload);
-      return normalizeInventory(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/inventory`, payload);
-      return normalizeInventory(res.data);
-    }
-  } catch (err) {
-    const store = getStore('inventory', seededData.inventory || []);
-    if (data.id) {
-      const idx = store.findIndex(i => i.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('inventory', store);
-      return normalizeInventory(updated);
-    } else {
-      const created = { ...payload, id: Date.now() };
-      store.push(created);
-      setStore('inventory', store);
-      return normalizeInventory(created);
-    }
-  }
-};
-
-export const deleteSchoolInventory = async (id) => {
-  try {
-    await client.delete(`/inventory/${id}`);
-  } catch (err) {
-    const store = getStore('inventory', seededData.inventory || []);
-    setStore('inventory', store.filter(i => i.id !== id));
-  }
-};
+export const deleteSchoolInventory = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'inventory',
+    defaultData: seededData.inventory || [],
+    deletePath: `/inventory/${id}`,
+    id
+  });
 
 // MOOE Disbursals API
 export const getSchoolMooe = async (schoolId) => {
   try {
     const res = await client.get(`/schools/${schoolId}/mooe`);
     return res.data.map(normalizeMooe);
-  } catch (err) {
+  } catch {
     const store = getStore('mooe', seededData.mooe || []);
-    return store
-      .filter(m => (m.schoolId || m.SchoolId) === schoolId)
-      .map(normalizeMooe);
+    return store.filter((m) => getRecordSchoolId(m) === schoolId).map(normalizeMooe);
   }
 };
 
-export const saveSchoolMooe = async (schoolId, data) => {
-  const payload = {
+export const saveSchoolMooe = async (schoolId, data) =>
+  saveScopedRecord({
+    storeKey: 'mooe',
+    defaultData: seededData.mooe || [],
+    putPath: `/mooe/${data.id}`,
+    postPath: `/schools/${schoolId}/mooe`,
     schoolId,
-    monthPeriod: data.monthPeriod || '',
-    activityTitle: data.activityTitle || '',
-    category: data.category || 'Utilities',
-    amountAllocated: parseFloat(data.amountAllocated) || 0,
-    amountDisbursed: parseFloat(data.amountDisbursed) || 0,
-    disbursementDate: data.disbursementDate || '',
-    voucherNumber: data.voucherNumber || '',
-    liquidationStatus: data.liquidationStatus || 'Liquidated',
-    remarks: data.remarks || ''
-  };
+    id: data.id,
+    payload: {
+      schoolId,
+      monthPeriod: data.monthPeriod || '',
+      activityTitle: data.activityTitle || '',
+      category: data.category || 'Utilities',
+      amountAllocated: parseFloat(data.amountAllocated) || 0,
+      amountDisbursed: parseFloat(data.amountDisbursed) || 0,
+      disbursementDate: data.disbursementDate || '',
+      voucherNumber: data.voucherNumber || '',
+      liquidationStatus: data.liquidationStatus || 'Liquidated',
+      remarks: data.remarks || ''
+    },
+    normalize: normalizeMooe
+  });
 
-  try {
-    if (data.id) {
-      const res = await client.put(`/mooe/${data.id}`, payload);
-      return normalizeMooe(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/mooe`, payload);
-      return normalizeMooe(res.data);
-    }
-  } catch (err) {
-    const store = getStore('mooe', seededData.mooe || []);
-    if (data.id) {
-      const idx = store.findIndex(m => m.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('mooe', store);
-      return normalizeMooe(updated);
-    } else {
-      const created = { ...payload, id: Date.now() };
-      store.push(created);
-      setStore('mooe', store);
-      return normalizeMooe(created);
-    }
-  }
-};
-
-export const deleteSchoolMooe = async (id) => {
-  try {
-    await client.delete(`/mooe/${id}`);
-  } catch (err) {
-    const store = getStore('mooe', seededData.mooe || []);
-    setStore('mooe', store.filter(m => m.id !== id));
-  }
-};
+export const deleteSchoolMooe = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'mooe',
+    defaultData: seededData.mooe || [],
+    deletePath: `/mooe/${id}`,
+    id
+  });
 
 // Health & Nutrition API
 export const getSchoolHealth = async (schoolId) => {
   try {
     const res = await client.get(`/schools/${schoolId}/health`);
     return res.data.map(normalizeHealth);
-  } catch (err) {
+  } catch {
     const store = getStore('health', seededData.health || []);
-    return store
-      .filter(h => (h.schoolId || h.SchoolId) === schoolId)
-      .map(normalizeHealth);
+    return store.filter((h) => getRecordSchoolId(h) === schoolId).map(normalizeHealth);
   }
 };
 
-export const saveSchoolHealth = async (schoolId, data) => {
-  const payload = {
+export const saveSchoolHealth = async (schoolId, data) =>
+  saveScopedRecord({
+    storeKey: 'health',
+    defaultData: seededData.health || [],
+    putPath: `/health/${data.id}`,
+    postPath: `/schools/${schoolId}/health`,
     schoolId,
-    schoolYear: data.schoolYear || 'SY 2026-2027',
-    baselinePeriod: data.baselinePeriod || 'Beginning of School Year (BoSY)',
-    totalWeighed: parseInt(data.totalWeighed) || 0,
-    normalCount: parseInt(data.normalCount) || 0,
-    wastedCount: parseInt(data.wastedCount) || 0,
-    severelyWastedCount: parseInt(data.severelyWastedCount) || 0,
-    overweightCount: parseInt(data.overweightCount) || 0,
-    sbfpBeneficiaries: parseInt(data.sbfpBeneficiaries) || 0,
-    dewormedCount: parseInt(data.dewormedCount) || 0,
-    fourPsCount: parseInt(data.fourPsCount) || 0,
-    washFacilitiesStatus: data.washFacilitiesStatus || 'Complete WASH facilities',
-    schoolNurseOrCoordinator: data.schoolNurseOrCoordinator || ''
-  };
+    id: data.id,
+    payload: {
+      schoolId,
+      schoolYear: data.schoolYear || 'SY 2026-2027',
+      baselinePeriod: data.baselinePeriod || 'Beginning of School Year (BoSY)',
+      totalWeighed: parseInt(data.totalWeighed) || 0,
+      normalCount: parseInt(data.normalCount) || 0,
+      wastedCount: parseInt(data.wastedCount) || 0,
+      severelyWastedCount: parseInt(data.severelyWastedCount) || 0,
+      overweightCount: parseInt(data.overweightCount) || 0,
+      sbfpBeneficiaries: parseInt(data.sbfpBeneficiaries) || 0,
+      dewormedCount: parseInt(data.dewormedCount) || 0,
+      fourPsCount: parseInt(data.fourPsCount) || 0,
+      washFacilitiesStatus: data.washFacilitiesStatus || 'Complete WASH facilities',
+      schoolNurseOrCoordinator: data.schoolNurseOrCoordinator || ''
+    },
+    normalize: normalizeHealth
+  });
 
-  try {
-    if (data.id) {
-      const res = await client.put(`/health/${data.id}`, payload);
-      return normalizeHealth(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/health`, payload);
-      return normalizeHealth(res.data);
-    }
-  } catch (err) {
-    const store = getStore('health', seededData.health || []);
-    if (data.id) {
-      const idx = store.findIndex(h => h.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('health', store);
-      return normalizeHealth(updated);
-    } else {
-      const created = { ...payload, id: Date.now() };
-      store.push(created);
-      setStore('health', store);
-      return normalizeHealth(created);
-    }
-  }
-};
-
-export const deleteSchoolHealth = async (id) => {
-  try {
-    await client.delete(`/health/${id}`);
-  } catch (err) {
-    const store = getStore('health', seededData.health || []);
-    setStore('health', store.filter(h => h.id !== id));
-  }
-};
+export const deleteSchoolHealth = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'health',
+    defaultData: seededData.health || [],
+    deletePath: `/health/${id}`,
+    id
+  });
 
 // Trends and Movements CRUD
-export const saveSchoolTrend = async (schoolId, data) => {
-  const payload = {
+export const saveSchoolTrend = async (schoolId, data) =>
+  saveScopedRecord({
+    storeKey: 'trends',
+    defaultData: seededData.trends || [],
+    putPath: `/enrollment-trends/${data.id}`,
+    postPath: `/schools/${schoolId}/enrollment-trends`,
     schoolId,
-    schoolYear: data.schoolYear || '',
-    maleCount: parseInt(data.maleCount) || 0,
-    femaleCount: parseInt(data.femaleCount) || 0,
-    totalCount: parseInt(data.totalCount) || 0,
-    alsCount: parseInt(data.alsCount) || 0,
-    notes: data.notes || data.remarks || ''
-  };
+    id: data.id,
+    payload: {
+      schoolId,
+      schoolYear: data.schoolYear || '',
+      maleCount: parseInt(data.maleCount) || 0,
+      femaleCount: parseInt(data.femaleCount) || 0,
+      totalCount: parseInt(data.totalCount) || 0,
+      alsCount: parseInt(data.alsCount) || 0,
+      notes: data.notes || data.remarks || ''
+    },
+    normalize: normalizeEnrollmentTrend
+  });
 
-  try {
-    if (data.id) {
-      const res = await client.put(`/enrollment-trends/${data.id}`, payload);
-      return normalizeEnrollmentTrend(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/enrollment-trends`, payload);
-      return normalizeEnrollmentTrend(res.data);
-    }
-  } catch (err) {
-    const store = getStore('trends', seededData.trends || []);
-    if (data.id) {
-      const idx = store.findIndex(t => t.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('trends', store);
-      return normalizeEnrollmentTrend(updated);
-    } else {
-      const created = { ...payload, id: Date.now() };
-      store.push(created);
-      setStore('trends', store);
-      return normalizeEnrollmentTrend(created);
-    }
-  }
-};
+export const deleteSchoolTrend = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'trends',
+    defaultData: seededData.trends || [],
+    deletePath: `/enrollment-trends/${id}`,
+    id
+  });
 
-export const deleteSchoolTrend = async (id) => {
-  try {
-    await client.delete(`/enrollment-trends/${id}`);
-  } catch (err) {
-    const store = getStore('trends', seededData.trends || []);
-    setStore('trends', store.filter(t => t.id !== id));
-  }
-};
-
-export const saveSchoolMovement = async (schoolId, data) => {
-  const payload = {
+export const saveSchoolMovement = async (schoolId, data) =>
+  saveScopedRecord({
+    storeKey: 'movements',
+    defaultData: seededData.movements || [],
+    putPath: `/movements/${data.id}`,
+    postPath: `/schools/${schoolId}/movements`,
     schoolId,
-    employeeName: data.employeeName || data.fullName || '',
-    position: data.position || data.previousPosition || '',
-    movementType: data.movementType || 'TRANSFERRED',
-    newStation: data.newStation || data.newPositionOrStation || '',
-    effectivityDate: data.effectivityDate || data.effectiveDate || '',
-    remarks: data.remarks || data.reasonOrAuthority || ''
-  };
+    id: data.id,
+    payload: {
+      schoolId,
+      employeeName: data.employeeName || data.fullName || '',
+      position: data.position || data.previousPosition || '',
+      movementType: data.movementType || 'TRANSFERRED',
+      newStation: data.newStation || data.newPositionOrStation || '',
+      effectivityDate: data.effectivityDate || data.effectiveDate || '',
+      remarks: data.remarks || data.reasonOrAuthority || ''
+    },
+    normalize: normalizeMovement
+  });
 
-  try {
-    if (data.id) {
-      const res = await client.put(`/movements/${data.id}`, payload);
-      return normalizeMovement(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/movements`, payload);
-      return normalizeMovement(res.data);
-    }
-  } catch (err) {
-    const store = getStore('movements', seededData.movements || []);
-    if (data.id) {
-      const idx = store.findIndex(m => m.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('movements', store);
-      return normalizeMovement(updated);
-    } else {
-      const created = { ...payload, id: Date.now() };
-      store.push(created);
-      setStore('movements', store);
-      return normalizeMovement(created);
-    }
-  }
-};
-
-export const deleteSchoolMovement = async (id) => {
-  try {
-    await client.delete(`/movements/${id}`);
-  } catch (err) {
-    const store = getStore('movements', seededData.movements || []);
-    setStore('movements', store.filter(m => m.id !== id));
-  }
-};
+export const deleteSchoolMovement = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'movements',
+    defaultData: seededData.movements || [],
+    deletePath: `/movements/${id}`,
+    id
+  });
 
 // 14. School Database Filing System & Photo Vault API
 function normalizeSchoolFile(f) {
@@ -1238,62 +1357,44 @@ export const getSchoolFiles = async (schoolId, params = {}) => {
   try {
     const res = await client.get(`/schools/${schoolId}/files`, { params });
     return res.data.map(normalizeSchoolFile);
-  } catch (err) {
+  } catch {
     const store = getStore('files', seededData.files || []);
-    return store
-      .filter(f => (f.schoolId || f.SchoolId) === schoolId)
-      .map(normalizeSchoolFile);
+    return store.filter((f) => getRecordSchoolId(f) === schoolId).map(normalizeSchoolFile);
   }
 };
 
-export const saveSchoolFile = async (schoolId, data) => {
-  const payload = {
+export const saveSchoolFile = async (schoolId, data) =>
+  saveScopedRecord({
+    storeKey: 'files',
+    defaultData: seededData.files || [],
+    putPath: `/school-files/${data.id}`,
+    postPath: `/schools/${schoolId}/files`,
     schoolId,
-    category: data.category || 'Photo Documentation',
-    title: data.title || '',
-    description: data.description || '',
-    schoolYear: data.schoolYear || 'SY 2026-2027',
-    activityDate: data.activityDate || new Date().toISOString().substring(0, 10),
-    fileUrl: data.fileUrl || '',
-    fileName: data.fileName || '',
-    fileType: data.fileType || 'image',
-    fileSize: data.fileSize || '',
-    tags: data.tags || '',
-    referenceNumber: data.referenceNumber || '',
-    amount: data.amount !== undefined && data.amount !== '' && data.amount !== null ? parseFloat(data.amount) : null,
-    custodianOrUploader: data.custodianOrUploader || ''
-  };
+    id: data.id,
+    payload: {
+      schoolId,
+      category: data.category || 'Photo Documentation',
+      title: data.title || '',
+      description: data.description || '',
+      schoolYear: data.schoolYear || 'SY 2026-2027',
+      activityDate: data.activityDate || new Date().toISOString().substring(0, 10),
+      fileUrl: data.fileUrl || '',
+      fileName: data.fileName || '',
+      fileType: data.fileType || 'image',
+      fileSize: data.fileSize || '',
+      tags: data.tags || '',
+      referenceNumber: data.referenceNumber || '',
+      amount: data.amount !== undefined && data.amount !== '' && data.amount !== null ? parseFloat(data.amount) : null,
+      custodianOrUploader: data.custodianOrUploader || ''
+    },
+    normalize: normalizeSchoolFile,
+    prepend: true
+  });
 
-  try {
-    if (data.id) {
-      const res = await client.put(`/school-files/${data.id}`, payload);
-      return normalizeSchoolFile(res.data);
-    } else {
-      const res = await client.post(`/schools/${schoolId}/files`, payload);
-      return normalizeSchoolFile(res.data);
-    }
-  } catch (err) {
-    const store = getStore('files', seededData.files || []);
-    if (data.id) {
-      const idx = store.findIndex(f => f.id === data.id);
-      const updated = { ...(store[idx] || {}), ...payload, id: data.id };
-      if (idx >= 0) store[idx] = updated;
-      setStore('files', store);
-      return normalizeSchoolFile(updated);
-    } else {
-      const created = { ...payload, id: Date.now(), createdAt: new Date().toISOString() };
-      store.unshift(created);
-      setStore('files', store);
-      return normalizeSchoolFile(created);
-    }
-  }
-};
-
-export const deleteSchoolFile = async (id) => {
-  try {
-    await client.delete(`/school-files/${id}`);
-  } catch (err) {
-    const store = getStore('files', seededData.files || []);
-    setStore('files', store.filter(f => f.id !== id));
-  }
-};
+export const deleteSchoolFile = async (id) =>
+  deleteScopedRecord({
+    storeKey: 'files',
+    defaultData: seededData.files || [],
+    deletePath: `/school-files/${id}`,
+    id
+  });

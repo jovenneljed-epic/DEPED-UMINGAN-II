@@ -203,8 +203,30 @@ public static class SeedData
                     SchoolId = "101928",
                     Name = "Dr. Maria Santos",
                     IsVerified = true
+                },
+                new DepEdUser
+                {
+                    Email = "principal.flores@deped.gov.ph",
+                    Password = "school123",
+                    Role = "School Head",
+                    SchoolId = "101929",
+                    Name = "Mrs. Elena Ramos",
+                    IsVerified = true
                 }
             );
+            db.SaveChanges();
+        }
+        else if (!db.Users.Any(u => u.Email.ToLower() == "principal.flores@deped.gov.ph"))
+        {
+            db.Users.Add(new DepEdUser
+            {
+                Email = "principal.flores@deped.gov.ph",
+                Password = "school123",
+                Role = "School Head",
+                SchoolId = "101929",
+                Name = "Mrs. Elena Ramos",
+                IsVerified = true
+            });
             db.SaveChanges();
         }
 
