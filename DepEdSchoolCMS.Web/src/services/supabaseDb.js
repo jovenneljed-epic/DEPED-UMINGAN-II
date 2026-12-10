@@ -1319,6 +1319,13 @@ export const sbGetHealth = (schoolId) => sbGetBySchool('health_records', schoolI
 export const sbSaveHealth = (schoolId, data) => sbSaveScoped('health_records', data.id, mapHealthToDb(data, schoolId), mapHealthFromDb);
 
 export const sbGetFiles = (schoolId) => sbGetBySchool('school_files', schoolId, mapFileFromDb, 'id', false);
+export const sbGetAllFiles = (category = 'Photo Documentation') =>
+  requireReadyTable(async () => {
+    let q = supabase.from('school_files').select('*').order('activity_date', { ascending: false }).order('id', { ascending: false });
+    if (category && category !== 'ALL') q = q.eq('category', category);
+    const data = assertSbOk(await q, 'Load gallery files');
+    return (data || []).map(mapFileFromDb);
+  });
 export const sbSaveFile = (schoolId, data) => sbSaveScoped('school_files', data.id, mapFileToDb(data, schoolId), mapFileFromDb);
 
 // ==========================================

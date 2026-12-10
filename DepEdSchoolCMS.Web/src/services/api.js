@@ -45,6 +45,7 @@ import {
   sbGetHealth,
   sbSaveHealth,
   sbGetFiles,
+  sbGetAllFiles,
   sbSaveFile,
   sbGetServiceRecords,
   sbSaveServiceRecord,
@@ -1797,6 +1798,18 @@ export const getSchoolFiles = async (schoolId, params = {}) =>
     offlineCall: () => {
       const store = getStore('files', seededData.files || []);
       return store.filter((f) => getRecordSchoolId(f) === schoolId).map(normalizeSchoolFile);
+    }
+  });
+
+export const getAllDistrictGalleryFiles = async (category = 'Photo Documentation') =>
+  withBackendFallback({
+    apiCall: async () => (await client.get('/school-files', { params: { category } })).data.map(normalizeSchoolFile),
+    supabaseCall: async () => (await sbGetAllFiles(category)).map(normalizeSchoolFile),
+    offlineCall: () => {
+      const store = getStore('files', seededData.files || []);
+      return store
+        .filter((f) => !category || category === 'ALL' || (f.category || f.Category) === category)
+        .map(normalizeSchoolFile);
     }
   });
 

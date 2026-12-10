@@ -51,6 +51,7 @@ import {
   getSchoolFiles,
   saveSchoolFile,
   deleteSchoolFile,
+  getAllDistrictGalleryFiles,
   getSchoolServiceRecords,
   saveSchoolServiceRecord,
   deleteSchoolServiceRecord,
@@ -148,6 +149,20 @@ function App() {
 
   // Module CRUD State
   const [moduleItems, setModuleItems] = useState([]);
+  const [homeFeedFilter, setHomeFeedFilter] = useState('ALL');
+  const [galleryPhotoFiles, setGalleryPhotoFiles] = useState([]);
+  const [galleryFilter, setGalleryFilter] = useState('ALL');
+  const [gallerySchoolFilter, setGallerySchoolFilter] = useState('ALL');
+  const [gallerySearch, setGallerySearch] = useState('');
+  const [showGalleryComposer, setShowGalleryComposer] = useState(false);
+  const [galleryInputType, setGalleryInputType] = useState('photo');
+  const [galleryPostForm, setGalleryPostForm] = useState({
+    id: null,
+    moduleType: 'events',
+    title: '',
+    description: '',
+    fileUrl: ''
+  });
   const [postForm, setPostForm] = useState({ title: '', description: '', fileUrl: '' });
   const [editingPostId, setEditingPostId] = useState(null);
 
@@ -423,6 +438,7 @@ function App() {
     fetchPsdsProfileFromDatabase();
     fetchPsdsAchievements();
     fetchPsdsDocuments();
+    fetchAllDistrictGalleryFiles();
     refreshCloudStatus();
   }, []);
 
@@ -540,10 +556,19 @@ function App() {
 
   async function fetchAllDistrictPosts() {
     try {
-      const data = await getPosts(null, null, 20);
+      const data = await getPosts(null, null, 200);
       if (data) setDistrictFeed(data);
     } catch (err) {
       console.warn('Could not fetch district feed:', err.message);
+    }
+  }
+
+  async function fetchAllDistrictGalleryFiles() {
+    try {
+      const files = await getAllDistrictGalleryFiles('Photo Documentation');
+      if (files) setGalleryPhotoFiles(files);
+    } catch (err) {
+      console.warn('Could not fetch district gallery files:', err.message);
     }
   }
 
@@ -1125,6 +1150,7 @@ function App() {
         custodianOrUploader: ''
       });
       await fetchPerSchoolData(sid);
+      await fetchAllDistrictGalleryFiles();
     } catch (err) {
       alert('Failed to save file: ' + err.message);
     }
@@ -1138,6 +1164,7 @@ function App() {
       await deleteSchoolFile(id);
       showToast('File removed from school archives.', 'success');
       await fetchPerSchoolData(sid);
+      await fetchAllDistrictGalleryFiles();
     } catch (err) {
       alert('Failed to delete file: ' + err.message);
     }
@@ -1433,7 +1460,8 @@ function App() {
 
   const handleSavePost = async (e) => {
     e.preventDefault();
-    const sid = currentUser?.school_id || currentUser?.schoolId;
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
     try {
       await savePost({
         id: editingPostId,
@@ -1454,6 +1482,45 @@ function App() {
     }
   };
 
+  const handleSaveGalleryPost = async (e) => {
+    e.preventDefault();
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    try {
+      await savePost({
+        id: galleryPostForm.id,
+        school_id: sid,
+        module_type: galleryPostForm.moduleType || 'events',
+        title: galleryPostForm.title,
+        description: galleryPostForm.description,
+        file_url: galleryPostForm.fileUrl
+      });
+      showToast(
+        galleryPostForm.id ? 'Activity/Event updated in Gallery!' : 'Activity/Event posted to Gallery! 🎉',
+        'success'
+      );
+      setGalleryPostForm({ id: null, moduleType: 'events', title: '', description: '', fileUrl: '' });
+      setShowGalleryComposer(false);
+      await fetchAllDistrictPosts();
+      if (selectedSchool?.school_id) await fetchPerSchoolData(selectedSchool.school_id);
+    } catch (err) {
+      showToast(err.message || 'Failed to post activity/event to gallery.', 'error');
+    }
+  };
+
+  const handleDeleteGalleryPost = async (post) => {
+    const sid = getAuthorizedSchoolId();
+    if (!sid) return;
+    if (!window.confirm(`Delete "${post.title}" from the Gallery?`)) return;
+    try {
+      await deletePost(post.id);
+      showToast('Gallery post deleted.', 'success');
+      await fetchAllDistrictPosts();
+    } catch (err) {
+      showToast(err.message || 'Failed to delete gallery post.', 'error');
+    }
+  };
+
   const handleStartEditPost = (post) => {
     setEditingPostId(post.id);
     setPostForm({ title: post.title, description: post.description || '', fileUrl: post.file_url || '' });
@@ -1467,6 +1534,429 @@ function App() {
     showToast('Post deleted.', 'success');
     await fetchModuleItems(sid, schoolTab);
     await fetchAllDistrictPosts();
+  };
+
+  // ==========================================
+  // ACTIVITIES, EVENTS & PHOTO GALLERY SECTION
+  // ==========================================
+  const renderGallerySection = (scopedSchool = null) => {
+    const scopedSid = scopedSchool?.school_id || null;
+    const isScopedEdit = scopedSid ? canEditSchool(scopedSid) : Boolean(loggedInSchoolId && !isSystemAdmin);
+    const activeAuthorSchoolId = scopedSid || loggedInSchoolId;
+
+    const getSchoolName = (sid) => {
+      const s = schoolsDirectory.find((x) => String(x.school_id) === String(sid));
+      return s ? s.name : `School ${sid}`;
+    };
+
+    // Merge Activity & Event posts (`school_posts`) + Photo Documentation (`school_files`)
+    const activityPostModules = new Set(['events', 'media', 'gallery', 'achievements', 'news', 'publications']);
+    const postItems = (districtFeed || [])
+      .filter((p) => {
+        if (scopedSid && String(p.school_id) !== String(scopedSid)) return false;
+        const m = String(p.module_type || '').toLowerCase();
+        return activityPostModules.has(m) || Boolean(p.file_url);
+      })
+      .map((p) => ({
+        key: `post-${p.id}`,
+        source: 'post',
+        rawId: p.id,
+        schoolId: String(p.school_id || ''),
+        moduleType: String(p.module_type || 'events').toLowerCase(),
+        categoryLabel:
+          String(p.module_type || '').toLowerCase() === 'events'
+            ? 'Programs & Events'
+            : String(p.module_type || '').toLowerCase() === 'media' || String(p.module_type || '').toLowerCase() === 'gallery'
+              ? 'Gallery & Media'
+              : String(p.module_type || 'Activity').toUpperCase(),
+        title: p.title,
+        description: p.description || '',
+        fileUrl: p.file_url || '',
+        date: p.created_at || new Date().toISOString(),
+        tags: ''
+      }));
+
+    const vaultSource = scopedSid ? schoolFilesList : galleryPhotoFiles;
+    const photoVaultItems = (vaultSource || [])
+      .filter((f) => {
+        if (scopedSid && String(f.schoolId) !== String(scopedSid)) return false;
+        return f.category === 'Photo Documentation' || f.fileType === 'image';
+      })
+      .map((f) => ({
+        key: `file-${f.id}`,
+        source: 'file',
+        rawId: f.id,
+        rawFileObj: f,
+        schoolId: String(f.schoolId || ''),
+        moduleType: 'photo',
+        categoryLabel: 'Photo Documentation',
+        title: f.title,
+        description: f.description || '',
+        fileUrl: f.fileUrl || '',
+        date: f.activityDate || f.createdAt || new Date().toISOString(),
+        tags: f.tags || '',
+        custodian: f.custodianOrUploader || ''
+      }));
+
+    const allGalleryItems = [...postItems, ...photoVaultItems].sort(
+      (a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()
+    );
+
+    const eventsCount = allGalleryItems.filter((i) => i.moduleType === 'events').length;
+    const mediaCount = allGalleryItems.filter((i) => i.moduleType === 'media' || i.moduleType === 'gallery').length;
+    const photosCount = allGalleryItems.filter((i) => i.source === 'file').length;
+
+    const q = gallerySearch.trim().toLowerCase();
+    const filteredItems = allGalleryItems.filter((item) => {
+      const matchTab =
+        galleryFilter === 'ALL' ||
+        (galleryFilter === 'EVENTS' && item.moduleType === 'events') ||
+        (galleryFilter === 'MEDIA' && (item.moduleType === 'media' || item.moduleType === 'gallery')) ||
+        (galleryFilter === 'PHOTOS' && item.source === 'file');
+      const matchSchool =
+        Boolean(scopedSid) || gallerySchoolFilter === 'ALL' || String(item.schoolId) === String(gallerySchoolFilter);
+      const matchSearch =
+        !q ||
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.description || '').toLowerCase().includes(q) ||
+        (item.tags || '').toLowerCase().includes(q) ||
+        getSchoolName(item.schoolId).toLowerCase().includes(q);
+      return matchTab && matchSchool && matchSearch;
+    });
+
+    return (
+      <div className={`${scopedSid ? 'p-6 md:p-8 bg-slate-950/60 rounded-2xl border border-slate-800' : 'max-w-7xl mx-auto'} space-y-6 animate-fadeIn`}>
+        {/* Header */}
+        <div className="glass-card rounded-2xl p-6 md:p-8 border-t-4 border-t-amber-400 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                {scopedSid ? `${scopedSchool?.name || scopedSid} • Showcase` : `${districtProfile.districtName} • Official Gallery`}
+              </span>
+              <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+                ● {allGalleryItems.length} Activities, Events & Photos
+              </span>
+            </div>
+            <h2 className="text-2xl md:text-3xl font-black text-white flex items-center gap-2">
+              <span>🖼️</span>
+              <span>Activities, Events & Photo Gallery</span>
+            </h2>
+            <p className="text-xs text-slate-400 max-w-3xl">
+              Every activity, program, school event, and photo documentation published across {scopedSid ? scopedSchool?.name : districtProfile.districtName} appears automatically in this gallery.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {isScopedEdit ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setGalleryPostForm({ id: null, moduleType: 'events', title: '', description: '', fileUrl: '' });
+                  setGalleryInputType('photo');
+                  setShowGalleryComposer((prev) => !prev);
+                }}
+                className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-400/20 transition"
+              >
+                {showGalleryComposer ? '✕ Close Form' : '+ Post Activity / Event 🚀'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (scopedSchool) openSchoolLoginModal(scopedSchool);
+                  else setCurrentTab('schools');
+                }}
+                className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold px-4 py-2.5 rounded-xl text-xs uppercase transition"
+              >
+                🔑 School Staff Login to Post Activity
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Inline Post Activity / Event Composer for Authenticated School Users */}
+        {isScopedEdit && showGalleryComposer && (
+          <div className="glass-panel rounded-2xl p-6 border-2 border-amber-400/60 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+              <div>
+                <span className="text-[10px] font-black uppercase text-emerald-300 tracking-widest">
+                  Posting as: {getSchoolName(activeAuthorSchoolId)} (ID: {activeAuthorSchoolId})
+                </span>
+                <h3 className="text-base font-black text-white mt-0.5">
+                  {galleryPostForm.id ? 'Edit Gallery Activity / Event' : 'Publish School Activity / Event to Gallery'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGalleryComposer(false)}
+                className="text-xs text-slate-400 hover:text-white bg-slate-800 px-3 py-1 rounded-lg font-bold"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveGalleryPost} className="space-y-3 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Post Category</label>
+                  <select
+                    value={galleryPostForm.moduleType}
+                    onChange={(e) => setGalleryPostForm({ ...galleryPostForm, moduleType: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+                  >
+                    <option value="events">🎉 Programs, Activities & Events</option>
+                    <option value="media">🖼️ Gallery & Photo Documentation</option>
+                    <option value="news">📰 School News & Highlights</option>
+                  </select>
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Activity / Event Headline *</label>
+                  <input
+                    type="text"
+                    required
+                    value={galleryPostForm.title}
+                    onChange={(e) => setGalleryPostForm({ ...galleryPostForm, title: e.target.value })}
+                    placeholder="e.g. Brigada Eskwela Kick-Off, Nutrition Month Celebration, Reading Camp..."
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Activity Details & Narrative</label>
+                <textarea
+                  rows="3"
+                  value={galleryPostForm.description}
+                  onChange={(e) => setGalleryPostForm({ ...galleryPostForm, description: e.target.value })}
+                  placeholder="Describe the event highlights, participants, dates, and accomplishments..."
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="border border-slate-800 rounded-xl p-3 bg-slate-950/60 space-y-2.5">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setGalleryInputType('photo')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${galleryInputType === 'photo' ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-700'}`}
+                  >
+                    📷 Upload Event Photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGalleryInputType('link')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${galleryInputType === 'link' ? 'bg-blue-500 text-white border-blue-400' : 'bg-slate-900 text-slate-300 border-slate-700'}`}
+                  >
+                    🔗 Paste Photo URL / Link
+                  </button>
+                </div>
+                {galleryInputType === 'photo' ? (
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onloadend = () => setGalleryPostForm((prev) => ({ ...prev, fileUrl: reader.result }));
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-slate-300 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer"
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    value={galleryPostForm.fileUrl}
+                    onChange={(e) => setGalleryPostForm({ ...galleryPostForm, fileUrl: e.target.value })}
+                    placeholder="https://... or Google Drive / photo URL"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                  />
+                )}
+                {galleryPostForm.fileUrl && (
+                  <img src={galleryPostForm.fileUrl} alt="Preview" className="max-h-40 rounded-xl border border-slate-700 object-cover" />
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowGalleryComposer(false)}
+                  className="bg-slate-800 text-slate-300 font-bold px-4 py-2 rounded-xl uppercase"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2 rounded-xl uppercase shadow"
+                >
+                  {galleryPostForm.id ? 'Save Gallery Update 💾' : 'Publish to Gallery 🚀'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Filters */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/70 p-3.5 rounded-2xl border border-slate-800">
+          <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+            {[
+              { key: 'ALL', label: `✨ All Activities & Events (${allGalleryItems.length})` },
+              { key: 'EVENTS', label: `🎉 Events (${eventsCount})` },
+              { key: 'MEDIA', label: `🖼️ Gallery Posts (${mediaCount})` },
+              { key: 'PHOTOS', label: `📸 Photo MOVs (${photosCount})` }
+            ].map((pill) => (
+              <button
+                key={pill.key}
+                type="button"
+                onClick={() => setGalleryFilter(pill.key)}
+                className={`px-3 py-1.5 rounded-xl transition ${galleryFilter === pill.key ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-2 items-center">
+            {!scopedSid && (
+              <select
+                value={gallerySchoolFilter}
+                onChange={(e) => setGallerySchoolFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+              >
+                <option value="ALL">All District Schools</option>
+                {schoolsDirectory.map((s) => (
+                  <option key={s.school_id} value={s.school_id}>
+                    {s.name} ({s.school_id})
+                  </option>
+                ))}
+              </select>
+            )}
+            <input
+              type="text"
+              value={gallerySearch}
+              onChange={(e) => setGallerySearch(e.target.value)}
+              placeholder="Search activity, event, school..."
+              className="px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400 w-full sm:w-56"
+            />
+          </div>
+        </div>
+
+        {/* Gallery Grid */}
+        {filteredItems.length === 0 ? (
+          <div className="glass-card p-12 rounded-2xl text-center space-y-2 border border-slate-800">
+            <div className="text-3xl">🖼️</div>
+            <h4 className="text-sm font-black text-white">No activities or events found</h4>
+            <p className="text-xs text-slate-400">
+              Try changing filters, or sign in to a school account to post new activities and events into the gallery.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filteredItems.map((item) => {
+              const isImage =
+                Boolean(item.fileUrl) &&
+                (item.source === 'file' ||
+                  /\.(jpeg|jpg|gif|png|webp)$/i.test(item.fileUrl) ||
+                  item.fileUrl.includes('images') ||
+                  item.fileUrl.startsWith('data:image'));
+              const ownsItem = canEditSchool(item.schoolId);
+
+              return (
+                <article key={item.key} className="glass-card rounded-2xl overflow-hidden border border-slate-800 flex flex-col justify-between hover-lift">
+                  <div>
+                    {isImage ? (
+                      <div
+                        className="relative h-52 bg-slate-950 overflow-hidden cursor-pointer group"
+                        onClick={() =>
+                          setSelectedPhotoPreview(
+                            item.rawFileObj || {
+                              title: item.title,
+                              description: item.description,
+                              schoolYear: 'SY 2026-2027',
+                              fileUrl: item.fileUrl,
+                              category: item.categoryLabel,
+                              activityDate: String(item.date).substring(0, 10),
+                              custodianOrUploader: getSchoolName(item.schoolId),
+                              tags: item.tags || ''
+                            }
+                          )
+                        }
+                      >
+                        <img
+                          src={item.fileUrl}
+                          alt={item.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        />
+                        <span className="absolute top-3 left-3 bg-slate-950/85 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/30 uppercase">
+                          {item.categoryLabel}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="px-5 pt-5 flex items-center justify-between">
+                        <span className="bg-blue-950 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-800 uppercase">
+                          {item.categoryLabel}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="p-5 space-y-2">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+                        <span className="text-emerald-300 font-bold truncate">{getSchoolName(item.schoolId)}</span>
+                        <span className="shrink-0">{item.date ? new Date(item.date).toLocaleDateString() : ''}</span>
+                      </div>
+                      <h3 className="text-sm font-black text-white leading-snug">{item.title}</h3>
+                      {item.description && (
+                        <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">{item.description}</p>
+                      )}
+                      {item.fileUrl && !isImage && (
+                        <a
+                          href={item.fileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-block mt-1 text-xs font-bold text-blue-300 hover:text-amber-300"
+                        >
+                          📎 Open Activity Attachment →
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  {ownsItem && item.source === 'post' && (
+                    <div className="px-5 py-3 border-t border-slate-800/80 flex justify-end gap-2 bg-slate-950/40 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setGalleryPostForm({
+                            id: item.rawId,
+                            moduleType: item.moduleType || 'events',
+                            title: item.title,
+                            description: item.description || '',
+                            fileUrl: item.fileUrl || ''
+                          });
+                          setGalleryInputType(item.fileUrl && !item.fileUrl.startsWith('data:') ? 'link' : 'photo');
+                          setShowGalleryComposer(true);
+                        }}
+                        className="bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500 hover:text-slate-950 font-bold px-3 py-1 rounded-lg transition"
+                      >
+                        ✏️ Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteGalleryPost({ id: item.rawId, title: item.title })}
+                        className="bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600 hover:text-white font-bold px-3 py-1 rounded-lg transition"
+                      >
+                        🗑️ Delete
+                      </button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
   };
 
   // ==========================================
@@ -3820,15 +4310,15 @@ function App() {
       <nav className="glass-panel border-b border-slate-800/80 sticky top-0 z-50 shadow-xl">
         <div className="max-w-7xl mx-auto px-4 flex justify-between items-center h-16">
           <div className="flex space-x-1 md:space-x-2 items-center text-xs font-bold uppercase overflow-x-auto py-2">
-            <button onClick={() => { setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && schoolTab !== 'achievements' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Home</button>
+            <button onClick={() => { setHomeFeedFilter('ALL'); setSchoolTab('profile'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'ALL' && schoolTab !== 'achievements' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Home</button>
             <button onClick={() => { setCurrentTab('schools'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'schools' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Schools ({schoolsDirectory.length})</button>
             <button onClick={() => { setCurrentTab('documents'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'documents' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Documents Hub</button>
-            <button onClick={() => { setSchoolTab('news'); setCurrentTab('home'); setSelectedSchool(null); }} className="py-2 px-3 text-slate-300 hover:text-amber-300 hover:bg-white/5 rounded-lg whitespace-nowrap transition">News</button>
-            <button onClick={() => { setSchoolTab('announcements'); setCurrentTab('home'); setSelectedSchool(null); }} className="py-2 px-3 text-slate-300 hover:text-amber-300 hover:bg-white/5 rounded-lg whitespace-nowrap transition">Announcements</button>
-            <button onClick={() => { setSchoolTab('events'); setCurrentTab('home'); setSelectedSchool(null); }} className="py-2 px-3 text-slate-300 hover:text-amber-300 hover:bg-white/5 rounded-lg whitespace-nowrap transition">Programs & Events</button>
-            <button onClick={() => { setSchoolTab('achievements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${schoolTab === 'achievements' && currentTab === 'home' && !selectedSchool ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Achievements</button>
-            <button onClick={() => { setSchoolTab('publications'); setCurrentTab('home'); setSelectedSchool(null); }} className="py-2 px-3 text-slate-300 hover:text-amber-300 hover:bg-white/5 rounded-lg whitespace-nowrap transition">Publications</button>
-            <button onClick={() => { setSchoolTab('media'); setCurrentTab('home'); setSelectedSchool(null); }} className="py-2 px-3 text-slate-300 hover:text-amber-300 hover:bg-white/5 rounded-lg whitespace-nowrap transition">Gallery</button>
+            <button onClick={() => { setHomeFeedFilter('news'); setSchoolTab('news'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'news' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>News</button>
+            <button onClick={() => { setHomeFeedFilter('announcements'); setSchoolTab('announcements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'announcements' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Announcements</button>
+            <button onClick={() => { setHomeFeedFilter('events'); setSchoolTab('events'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'events' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Programs & Events</button>
+            <button onClick={() => { setHomeFeedFilter('ALL'); setSchoolTab('achievements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${schoolTab === 'achievements' && currentTab === 'home' && !selectedSchool ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Achievements</button>
+            <button onClick={() => { setHomeFeedFilter('publications'); setSchoolTab('publications'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'publications' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Publications</button>
+            <button onClick={() => { setGalleryFilter('ALL'); setCurrentTab('gallery'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'gallery' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>🖼️ Gallery</button>
             <button onClick={() => { setCurrentTab('admin'); setSelectedSchool(null); }} className={`py-2 px-4 transition rounded-lg whitespace-nowrap ml-2 border ${currentTab === 'admin' ? 'bg-blue-600 text-white border-blue-400 shadow-lg shadow-blue-500/30 font-black' : 'border-slate-700 text-amber-300 hover:bg-blue-950/50'}`}>
               {currentUser ? (isSystemAdmin ? '⚡ PSDS Command' : '🏫 School Portal') : '🔒 Secure Login'}
             </button>
@@ -3867,19 +4357,48 @@ function App() {
           <div className="space-y-8 animate-fadeIn">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-6">
-                <div className="glass-card rounded-2xl p-6 border-l-4 border-l-amber-400 space-y-2">
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-400/20">Live Intelligence Wire</span>
-                  <h2 className="text-xl font-black text-white tracking-wide">Latest School Updates & Community Feeds</h2>
-                  <p className="text-xs text-slate-400">Aggregated real-time broadcasts, institutional memos, and public feeds across all district public schools.</p>
+                <div className="glass-card rounded-2xl p-6 border-l-4 border-l-amber-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-400/20">
+                      {homeFeedFilter === 'ALL' ? 'Live Intelligence Wire' : `Filtered Feed • ${homeFeedFilter.toUpperCase()}`}
+                    </span>
+                    <h2 className="text-xl font-black text-white tracking-wide">
+                      {homeFeedFilter === 'events'
+                        ? 'Programs, Activities & School Events'
+                        : homeFeedFilter === 'news'
+                          ? 'Latest School & District News'
+                          : homeFeedFilter === 'announcements'
+                            ? 'Official Memos & Announcements'
+                            : homeFeedFilter === 'publications'
+                              ? 'District Publications & Briefs'
+                              : 'Latest School Updates & Community Feeds'}
+                    </h2>
+                    <p className="text-xs text-slate-400">Aggregated real-time broadcasts, institutional memos, and public feeds across all district public schools.</p>
+                  </div>
+                  {homeFeedFilter !== 'ALL' && (
+                    <button
+                      type="button"
+                      onClick={() => setHomeFeedFilter('ALL')}
+                      className="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700 shrink-0"
+                    >
+                      Show All Updates
+                    </button>
+                  )}
                 </div>
 
                 <div className="space-y-4">
-                  {districtFeed.length === 0 ? (
-                    <div className="glass-card p-10 rounded-2xl text-center text-slate-500 text-xs italic">
-                      No district updates broadcasted yet. School principals can publish updates via their portals!
-                    </div>
-                  ) : (
-                    districtFeed.map((post) => (
+                  {(() => {
+                    const visibleFeed = districtFeed.filter(
+                      (p) => homeFeedFilter === 'ALL' || String(p.module_type || '').toLowerCase() === homeFeedFilter
+                    );
+                    if (visibleFeed.length === 0) {
+                      return (
+                        <div className="glass-card p-10 rounded-2xl text-center text-slate-500 text-xs italic">
+                          No {homeFeedFilter === 'ALL' ? 'district updates' : homeFeedFilter} broadcasted yet. School principals & staff can publish updates via their portals!
+                        </div>
+                      );
+                    }
+                    return visibleFeed.map((post) => (
                       <div key={post.id} className="glass-card p-6 rounded-2xl space-y-3 hover-lift">
                         <div className="flex justify-between items-center">
                           <span className="bg-blue-950 text-amber-300 text-[10px] font-black px-3 py-1 rounded uppercase font-mono border border-blue-800">
@@ -3891,7 +4410,7 @@ function App() {
                         <p className="text-xs text-slate-300 leading-relaxed">{post.description}</p>
                         {post.file_url && (
                           <div className="pt-2 overflow-hidden rounded-xl border border-slate-700/60">
-                            {post.file_url.match(/\.(jpeg|jpg|gif|png)$/i) || post.file_url.startsWith('data:image') ? (
+                            {post.file_url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || post.file_url.startsWith('data:image') ? (
                               <img src={post.file_url} alt="Attachment" className="max-h-72 rounded-xl object-cover hover-zoom-img w-full" />
                             ) : (
                               <a href={post.file_url} target="_blank" rel="noreferrer" className="inline-block bg-blue-950 text-blue-300 border border-blue-800 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-900 transition">
@@ -3901,8 +4420,8 @@ function App() {
                           </div>
                         )}
                       </div>
-                    ))
-                  )}
+                    ));
+                  })()}
                 </div>
               </div>
 
@@ -3942,6 +4461,9 @@ function App() {
             </div>
           </div>
         )}
+
+        {/* PUBLIC DISTRICT ACTIVITIES, EVENTS & PHOTO GALLERY VIEW */}
+        {currentTab === 'gallery' && !selectedSchool && renderGallerySection(null)}
 
         {/* PUBLIC PSDS ACHIEVEMENTS SHOWCASE VIEW */}
         {currentTab === 'home' && schoolTab === 'achievements' && !selectedSchool && (
@@ -4323,6 +4845,12 @@ function App() {
                     className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'filevault' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
                   >
                     📁 Filing & Photos ({schoolFilesList.length})
+                  </button>
+                  <button
+                    onClick={() => setPublicSchoolTab('gallery')}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'gallery' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                  >
+                    🖼️ Events & Gallery
                   </button>
                 </div>
                 <div className="flex items-center gap-2">
@@ -4833,6 +5361,9 @@ function App() {
 
               {/* TAB 8: SCHOOL DATABASE FILING SYSTEM & PHOTO VAULT */}
               {publicSchoolTab === 'filevault' && renderSchoolFileVault(canEditSchool(selectedSchool.school_id))}
+
+              {/* TAB 9: SCHOOL EVENTS & PHOTO GALLERY */}
+              {publicSchoolTab === 'gallery' && renderGallerySection(selectedSchool)}
 
             </div>
           </div>
@@ -7293,7 +7824,7 @@ function App() {
                           <button onClick={() => setSchoolTab('achievements')} className={`p-2 rounded-lg transition ${schoolTab === 'achievements' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Awards</button>
                           <button onClick={() => setSchoolTab('publications')} className={`p-2 rounded-lg transition ${schoolTab === 'publications' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Pubs</button>
                           <button onClick={() => setSchoolTab('reports')} className={`p-2 rounded-lg transition ${schoolTab === 'reports' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Reports</button>
-                          <button onClick={() => setSchoolTab('media')} className={`p-2 rounded-lg transition ${schoolTab === 'media' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Media</button>
+                          <button onClick={() => setSchoolTab('media')} className={`p-2 rounded-lg transition ${schoolTab === 'media' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Gallery & Media</button>
                         </div>
                       </div>
 
@@ -7887,6 +8418,11 @@ function App() {
                               <h4 className="text-xs font-black text-amber-400 uppercase">
                                 {editingPostId ? `Edit ${schoolTab.toUpperCase()} Post` : `Create New ${schoolTab.toUpperCase()} Post`}
                               </h4>
+                              {(schoolTab === 'events' || schoolTab === 'media' || schoolTab === 'achievements' || schoolTab === 'news' || schoolTab === 'publications') && (
+                                <p className="text-[11px] text-amber-300/90">
+                                  Posts created under Events, Gallery &amp; Media, Achievements, News, or Publications automatically appear in the District Gallery tab and your school&apos;s Events &amp; Gallery tab.
+                                </p>
+                              )}
                               <form onSubmit={handleSavePost} className="space-y-3">
                                 <input 
                                   type="text" 

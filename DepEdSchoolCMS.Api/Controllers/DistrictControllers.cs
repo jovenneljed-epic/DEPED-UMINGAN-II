@@ -596,6 +596,17 @@ public class SchoolsController(SchoolCmsDbContext db) : ControllerBase
 [Route("api/school-files")]
 public class SchoolFilesController(SchoolCmsDbContext db) : ControllerBase
 {
+    [HttpGet]
+    public async Task<IEnumerable<SchoolFileItem>> GetAll([FromQuery] string? category)
+    {
+        var q = db.SchoolFiles.AsQueryable();
+        if (!string.IsNullOrEmpty(category) && category != "ALL")
+        {
+            q = q.Where(f => f.Category == category);
+        }
+        return await q.OrderByDescending(f => f.ActivityDate).ThenByDescending(f => f.CreatedAt).ToListAsync();
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<SchoolFileItem>> GetById(int id)
     {
