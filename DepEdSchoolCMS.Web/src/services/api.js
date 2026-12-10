@@ -194,8 +194,8 @@ const defaultOfflineUsers = [
   { id: 1, email: 'admin@deped.gov.ph', password: 'admin123', role: 'Superintendent', schoolId: '', name: 'Dr. Ruby Almonte Balignasay, PSDS', isVerified: true },
   { id: 2, email: 'principal.donmontano@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '502792', name: 'Dr. Armando Villa De Guzman', isVerified: true },
   { id: 3, email: 'armando.deguzman100@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '502792', name: 'Dr. Armando Villa De Guzman', isVerified: true },
-  { id: 4, email: 'principal.umingan@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '101928', name: 'Dr. Maria Santos', isVerified: true },
-  { id: 5, email: 'principal.flores@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '101929', name: 'Mrs. Elena Ramos', isVerified: true }
+  { id: 4, email: 'principal.sanvicente@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '300401', name: 'Sir Frederick Bello', isVerified: true },
+  { id: 5, email: 'principal.starosa@deped.gov.ph', password: 'school123', role: 'School Head', schoolId: '101236', name: 'Mam Len P. Benter TIC', isVerified: true }
 ];
 
 const resolvePersonnelEmail = (p, fallbackSchoolId = '') => {

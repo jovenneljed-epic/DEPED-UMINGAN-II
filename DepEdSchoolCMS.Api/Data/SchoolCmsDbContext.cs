@@ -326,116 +326,31 @@ public static class SeedData
                     SchoolId = "502792",
                     Name = "Dr. Armando Villa De Guzman",
                     IsVerified = true
-                },
-                new DepEdUser
-                {
-                    Email = "principal.umingan@deped.gov.ph",
-                    Password = "school123",
-                    Role = "School Head",
-                    SchoolId = "101928",
-                    Name = "Dr. Maria Santos",
-                    IsVerified = true
-                },
-                new DepEdUser
-                {
-                    Email = "principal.flores@deped.gov.ph",
-                    Password = "school123",
-                    Role = "School Head",
-                    SchoolId = "101929",
-                    Name = "Mrs. Elena Ramos",
-                    IsVerified = true
                 }
             );
-            db.SaveChanges();
-        }
-        else if (!db.Users.Any(u => u.Email.ToLower() == "principal.flores@deped.gov.ph"))
-        {
-            db.Users.Add(new DepEdUser
-            {
-                Email = "principal.flores@deped.gov.ph",
-                Password = "school123",
-                Role = "School Head",
-                SchoolId = "101929",
-                Name = "Mrs. Elena Ramos",
-                IsVerified = true
-            });
             db.SaveChanges();
         }
 
-        // 4. District Schools Directory
-        if (!db.DistrictSchools.Any())
+        // 4. Synchronize Official 30 Schools of UMINGAN DISTRICT II & Remove Dummy Schools
+        RealSchoolsSeed.EnsureRealSchoolsSynced(db);
+
+        // 4B. Enrich Don Montano CIS (502792) detailed profile if placeholder
+        var donMontano = db.DistrictSchools.FirstOrDefault(s => s.SchoolId == "502792");
+        if (donMontano is not null && string.IsNullOrWhiteSpace(donMontano.Motto))
         {
-            db.DistrictSchools.AddRange(
-                new DistrictSchool
-                {
-                    SchoolId = "502792",
-                    Name = "Don Montano Central Integrated School",
-                    Level = "Integrated School",
-                    Zone = "Umingan District II",
-                    Principal = "Dr. Armando Villa De Guzman, School Principal III",
-                    Contact = "09171148527",
-                    Motto = "Excellence in Service, Integrity in Character",
-                    Bio = "Leading the charge in digital transformation, curriculum innovation, learner equity, and child-friendly educational environments across Umingan District II.",
-                    Status = "Operational",
-                    Address = "Don Montano, Umingan, Pangasinan",
-                    GradeLevels = "Kindergarten to Grade 9, ALS",
-                    TotalEnrollment = 582, // 549 regular + 33 ALS
-                    TeachingCount = 25,
-                    NonTeachingCount = 8,
-                    OtherPersonnelCount = 10,
-                    ClassroomsCount = 18,
-                    Facilities = "E-Classroom (DCP), Science Lab, Covered Gym, Reading Center, Gulayan sa Paaralan",
-                    Programs = "ALS (Elementary & JHS), Catch-up Fridays, Early Language Literacy, Reading Remediation",
-                    Classification = "Public Integrated School",
-                    SpecialCurricular = "Special Program in Journalism (SPJ), Science Class, Scouting"
-                },
-                new DistrictSchool
-                {
-                    SchoolId = "101928",
-                    Name = "Umingan Central National High School",
-                    Level = "Secondary",
-                    Zone = "Cluster 1",
-                    Principal = "Dr. Maria Santos, Principal III",
-                    Contact = "(075) 555-0211",
-                    Motto = "Nurturing 21st-Century Leaders",
-                    Bio = "Comprehensive secondary education with academic and TVL tracks.",
-                    Status = "Operational",
-                    Address = "Poblacion, Umingan, Pangasinan",
-                    GradeLevels = "Grade 7 to Grade 12",
-                    TotalEnrollment = 1420,
-                    TeachingCount = 54,
-                    NonTeachingCount = 10,
-                    OtherPersonnelCount = 8,
-                    ClassroomsCount = 38,
-                    Facilities = "Technical-Vocational Workshops, Chemistry Lab, Audio-Visual Center",
-                    Programs = "Senior High School Tracks (STEM, HUMSS, TVL-ICT)",
-                    Classification = "Public Secondary High School",
-                    SpecialCurricular = "Special Program in the Arts (SPA), Sports Academy"
-                },
-                new DistrictSchool
-                {
-                    SchoolId = "101929",
-                    Name = "Flores Elementary School",
-                    Level = "Elementary",
-                    Zone = "Cluster 2",
-                    Principal = "Mrs. Elena Ramos, Master Teacher II / TIC",
-                    Contact = "(075) 555-0322",
-                    Motto = "Every Child a Reader, Every Child a Star",
-                    Bio = "Serving young learners with compassionate guidance and foundational literacy programs.",
-                    Status = "Operational",
-                    Address = "Brgy. Flores, Umingan, Pangasinan",
-                    GradeLevels = "Kinder to Grade 6",
-                    TotalEnrollment = 340,
-                    TeachingCount = 14,
-                    NonTeachingCount = 2,
-                    OtherPersonnelCount = 3,
-                    ClassroomsCount = 12,
-                    Facilities = "School Garden (Gulayan sa Paaralan), Playground, Reading Corner",
-                    Programs = "Catch-up Fridays, Early Language Literacy",
-                    Classification = "Public Elementary School",
-                    SpecialCurricular = "Scouting, Math Olympiad"
-                }
-            );
+            donMontano.Motto = "Excellence in Service, Integrity in Character";
+            donMontano.Bio = "Leading the charge in digital transformation, curriculum innovation, learner equity, and child-friendly educational environments across UMINGAN DISTRICT II.";
+            donMontano.Contact = "09171148527";
+            donMontano.Address = "Don Montano, Umingan, Pangasinan";
+            donMontano.GradeLevels = "Kindergarten to Grade 9, ALS";
+            donMontano.TotalEnrollment = 582;
+            donMontano.TeachingCount = 25;
+            donMontano.NonTeachingCount = 8;
+            donMontano.OtherPersonnelCount = 10;
+            donMontano.ClassroomsCount = 18;
+            donMontano.Facilities = "E-Classroom (DCP), Science Lab, Covered Gym, Reading Center, Gulayan sa Paaralan";
+            donMontano.Programs = "ALS (Elementary & JHS), Catch-up Fridays, Early Language Literacy, Reading Remediation";
+            donMontano.SpecialCurricular = "Special Program in Journalism (SPJ), Science Class, Scouting";
             db.SaveChanges();
         }
 
@@ -921,83 +836,7 @@ public static class SeedData
             db.SaveChanges();
         }
 
-        // 5B. Seed Isolated Baseline Personnel for Umingan Central NHS (101928) and Flores ES (101929)
-        if (!db.Personnel.Any(p => p.SchoolId == "101928"))
-        {
-            db.Personnel.AddRange(
-                new SchoolPersonnel
-                {
-                    SchoolId = "101928", EmployeeNumber = "101928-001", ItemNumber = "OSEC-DECSB-SP3-101928-01",
-                    FullName = "SANTOS, MARIA CRUZ", LastName = "SANTOS", FirstName = "MARIA", MiddleName = "CRUZ",
-                    Position = "SCHOOL PRINCIPAL III", SalaryGrade = 21, Step = 2, MonthlySalary = 67005,
-                    EmploymentStatus = "Permanent", CivilServiceEligibility = "PBET / CESO", YearsInService = "22 Years",
-                    Sex = "F", Age = 49, EmailAddress = "principal.umingan@deped.gov.ph", ContactNumber = "(075) 555-0211",
-                    PermanentAddress = "Poblacion, Umingan, Pangasinan", PersonnelType = "Non-Teaching", Department = "Secondary", GradeAssignment = "School Head"
-                },
-                new SchoolPersonnel
-                {
-                    SchoolId = "101928", EmployeeNumber = "101928-002", ItemNumber = "OSEC-DECSB-MT1-101928-02",
-                    FullName = "MENDOZA, ROBERTO REYES", LastName = "MENDOZA", FirstName = "ROBERTO", MiddleName = "REYES",
-                    Position = "MASTER TEACHER I", SalaryGrade = 18, Step = 1, MonthlySalary = 49015,
-                    EmploymentStatus = "Permanent", CivilServiceEligibility = "RA 1080 (LET)", YearsInService = "14 Years",
-                    Sex = "M", Age = 41, EmailAddress = "roberto.mendoza.101928@deped.gov.ph", ContactNumber = "09181110202",
-                    PermanentAddress = "Poblacion, Umingan, Pangasinan", PersonnelType = "Teaching", Department = "Senior High School", GradeAssignment = "Grade 12", SectionAssignment = "TVL-ICT"
-                },
-                new SchoolPersonnel
-                {
-                    SchoolId = "101928", EmployeeNumber = "101928-003", ItemNumber = "OSEC-DECSB-TCH3-101928-03",
-                    FullName = "AQUINO, CLARISSA DELOS REYES", LastName = "AQUINO", FirstName = "CLARISSA", MiddleName = "DELOS REYES",
-                    Position = "TEACHER III", SalaryGrade = 13, Step = 1, MonthlySalary = 34421,
-                    EmploymentStatus = "Permanent", CivilServiceEligibility = "RA 1080 (LET)", YearsInService = "9 Years",
-                    Sex = "F", Age = 34, EmailAddress = "clarissa.aquino.101928@deped.gov.ph", ContactNumber = "09181110203",
-                    PermanentAddress = "Poblacion, Umingan, Pangasinan", PersonnelType = "Teaching", Department = "Junior High School", GradeAssignment = "Grade 8", SectionAssignment = "Narva"
-                },
-                new SchoolPersonnel
-                {
-                    SchoolId = "101928", EmployeeNumber = "101928-004", ItemNumber = "OSEC-DECSB-ADOF2-101928-04",
-                    FullName = "GARCIA, PAULO LIM", LastName = "GARCIA", FirstName = "PAULO", MiddleName = "LIM",
-                    Position = "ADMINISTRATIVE OFFICER II", SalaryGrade = 11, Step = 1, MonthlySalary = 30024,
-                    EmploymentStatus = "Permanent", CivilServiceEligibility = "CS Professional", YearsInService = "5 Years",
-                    Sex = "M", Age = 29, EmailAddress = "paulo.garcia.101928@deped.gov.ph", ContactNumber = "09181110204",
-                    PermanentAddress = "Poblacion, Umingan, Pangasinan", PersonnelType = "Non-Teaching", Department = "Administrative", GradeAssignment = "Finance & LIS"
-                }
-            );
-            db.SaveChanges();
-        }
-
-        if (!db.Personnel.Any(p => p.SchoolId == "101929"))
-        {
-            db.Personnel.AddRange(
-                new SchoolPersonnel
-                {
-                    SchoolId = "101929", EmployeeNumber = "101929-001", ItemNumber = "OSEC-DECSB-MT2-101929-01",
-                    FullName = "RAMOS, ELENA BAUTISTA", LastName = "RAMOS", FirstName = "ELENA", MiddleName = "BAUTISTA",
-                    Position = "MASTER TEACHER II / TIC", SalaryGrade = 19, Step = 2, MonthlySalary = 54784,
-                    EmploymentStatus = "Permanent", CivilServiceEligibility = "PBET", YearsInService = "21 Years",
-                    Sex = "F", Age = 47, EmailAddress = "principal.flores@deped.gov.ph", ContactNumber = "(075) 555-0322",
-                    PermanentAddress = "Brgy. Flores, Umingan, Pangasinan", PersonnelType = "Non-Teaching", Department = "Elementary", GradeAssignment = "School Head"
-                },
-                new SchoolPersonnel
-                {
-                    SchoolId = "101929", EmployeeNumber = "101929-002", ItemNumber = "OSEC-DECSB-TCH2-101929-02",
-                    FullName = "PEREZ, GRACELING ALVAREZ", LastName = "PEREZ", FirstName = "GRACELING", MiddleName = "ALVAREZ",
-                    Position = "TEACHER II", SalaryGrade = 12, Step = 1, MonthlySalary = 32245,
-                    EmploymentStatus = "Permanent", CivilServiceEligibility = "RA 1080 (LET)", YearsInService = "8 Years",
-                    Sex = "F", Age = 32, EmailAddress = "graceling.perez.101929@deped.gov.ph", ContactNumber = "09182220302",
-                    PermanentAddress = "Brgy. Flores, Umingan, Pangasinan", PersonnelType = "Teaching", Department = "Elementary", GradeAssignment = "Grade 3", SectionAssignment = "Sampaguita"
-                },
-                new SchoolPersonnel
-                {
-                    SchoolId = "101929", EmployeeNumber = "101929-003", ItemNumber = "OSEC-DECSB-TCH1-101929-03",
-                    FullName = "CASTRO, MARK ANTHONY SORIANO", LastName = "CASTRO", FirstName = "MARK ANTHONY", MiddleName = "SORIANO",
-                    Position = "TEACHER I", SalaryGrade = 11, Step = 1, MonthlySalary = 30024,
-                    EmploymentStatus = "Permanent", CivilServiceEligibility = "RA 1080 (LET)", YearsInService = "4 Years",
-                    Sex = "M", Age = 27, EmailAddress = "mark.castro.101929@deped.gov.ph", ContactNumber = "09182220303",
-                    PermanentAddress = "Brgy. Flores, Umingan, Pangasinan", PersonnelType = "Teaching", Department = "Elementary", GradeAssignment = "Grade 6", SectionAssignment = "Rizal"
-                }
-            );
-            db.SaveChanges();
-        }
+        // 5B. Ensure isolated login credentials cover real staff without re-seeding removed dummy schools
 
         // 5C. Provision Isolated School Login Credentials for Every Registered Personnel
         var allUsers = db.Users.ToList();
@@ -1098,9 +937,7 @@ public static class SeedData
         if (!db.SchoolMonitoringRecords.Any())
         {
             db.SchoolMonitoringRecords.AddRange(
-                new SchoolMonitoring { SchoolId = "502792", MaleStudents = 285, FemaleStudents = 264, AttendanceRate = 96.8, AcademicPerformance = 89.2 },
-                new SchoolMonitoring { SchoolId = "101928", MaleStudents = 710, FemaleStudents = 710, AttendanceRate = 95.8, AcademicPerformance = 89.2 },
-                new SchoolMonitoring { SchoolId = "101929", MaleStudents = 175, FemaleStudents = 165, AttendanceRate = 97.4, AcademicPerformance = 87.5 }
+                new SchoolMonitoring { SchoolId = "502792", MaleStudents = 285, FemaleStudents = 264, AttendanceRate = 96.8, AcademicPerformance = 89.2 }
             );
             db.SaveChanges();
         }
@@ -1196,14 +1033,6 @@ public static class SeedData
                     Sex = "Male", BirthDate = "2007-01-15", Age = 19, GradeLevel = "ALS", Section = "Community Center", Adviser = "SALVADOR, JANETH RIVERA",
                     GuardianName = "Self / Rommel Mendoza", GuardianContact = "09269012345", Address = "Brgy. Don Montano, Umingan", Is4PsBeneficiary = true,
                     NutritionalStatus = "Normal", EnrollmentStatus = "Enrolled", SchoolYear = "SY 2026-2027"
-                },
-                // Umingan Central NHS Sample Learner (101928)
-                new SchoolLearner
-                {
-                    SchoolId = "101928", LRN = "101928200001", FullName = "VILLANUEVA, JAYSON MARIANO", LastName = "VILLANUEVA", FirstName = "JAYSON", MiddleName = "MARIANO",
-                    Sex = "Male", BirthDate = "2010-07-11", Age = 16, GradeLevel = "Grade 10", Section = "Rizal", Adviser = "Mrs. Santos",
-                    GuardianName = "Jayson Villanueva Sr.", GuardianContact = "09270123456", Address = "Poblacion, Umingan, Pangasinan", Is4PsBeneficiary = false,
-                    NutritionalStatus = "Normal", EnrollmentStatus = "Enrolled", SchoolYear = "SY 2026-2027"
                 }
             );
             db.SaveChanges();
@@ -1243,13 +1072,6 @@ public static class SeedData
                     SchoolId = "502792", PropertyNumber = "TV-2026-SMART-04", ItemName = "Samsung 55\" 4K UHD Smart Classroom Television",
                     Category = "Office Appliance / Smart TV", Quantity = 18, Unit = "Units", Condition = "Serviceable", Location = "Kinder to Grade 9 Classrooms",
                     SourceOfFund = "PTA Donation / Adopt-A-School", DateAcquired = "2026-01-20", EstimatedValue = 450000, CustodianPerson = "DE GUZMAN, ARMANDO VILLA"
-                },
-                // Umingan Central NHS Inventory Sample
-                new SchoolInventoryItem
-                {
-                    SchoolId = "101928", PropertyNumber = "UCNHS-TVL-2025-01", ItemName = "Computer Servicing & Networking Lab Racks",
-                    Category = "DCP IT Package / Computer", Quantity = 40, Unit = "Units", Condition = "Serviceable", Location = "TVL ICT Laboratory",
-                    SourceOfFund = "DepEd Central DCP", DateAcquired = "2025-03-15", EstimatedValue = 980000, CustodianPerson = "ICT Coordinator"
                 }
             );
             db.SaveChanges();
@@ -1298,14 +1120,6 @@ public static class SeedData
                     SbfpBeneficiaries = 47, DewormedCount = 520, FourPsCount = 142,
                     WashFacilitiesStatus = "Complete WASH facilities with handwashing stations",
                     SchoolNurseOrCoordinator = "MARISSA VELASCO CABRERA (Health & Nutrition Focal)"
-                },
-                new SchoolHealthRecord
-                {
-                    SchoolId = "101928", SchoolYear = "SY 2026-2027", BaselinePeriod = "Beginning of School Year (BoSY)",
-                    TotalWeighed = 1420, NormalCount = 1290, WastedCount = 85, SeverelyWastedCount = 15, OverweightCount = 30,
-                    SbfpBeneficiaries = 100, DewormedCount = 1350, FourPsCount = 310,
-                    WashFacilitiesStatus = "Complete WASH facilities",
-                    SchoolNurseOrCoordinator = "Division Nurse Coordinator"
                 }
             );
             db.SaveChanges();
@@ -1425,16 +1239,6 @@ public static class SeedData
                     SchoolYear = "SY 2025-2026", ActivityDate = "2025-09-18", FileType = "pdf", FileName = "moa_lgu_covered_court_usage.pdf",
                     FileSize = "1.8 MB", ReferenceNumber = "MOA-LGU-502792-2025", Tags = "MOA, Legal Agreement, LGU Umingan, School Gymnasium, Partnership",
                     CustodianOrUploader = "Dr. Armando Villa De Guzman", FileUrl = ""
-                },
-
-                // Umingan Central NHS sample files
-                new SchoolFileItem
-                {
-                    SchoolId = "101928", Category = "Photo Documentation", Title = "Senior High School TVL-ICT Networking Showcase & Demo",
-                    Description = "Grade 12 learners presenting live LAN configurations and server deployments.",
-                    SchoolYear = "SY 2026-2027", ActivityDate = "2026-09-15", FileType = "image", FileName = "ucnhs_tvl_expo.jpg",
-                    FileSize = "3.4 MB", Tags = "TVL, ICT, Senior High, Showcase, MOV", CustodianOrUploader = "TVL Department Head",
-                    FileUrl = "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80"
                 }
             );
             db.SaveChanges();

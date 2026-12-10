@@ -7812,17 +7812,17 @@ function App() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => { setEmail('principal.umingan@deped.gov.ph'); setPassword('school123'); }}
+                        onClick={() => { setEmail('principal.sanvicente@deped.gov.ph'); setPassword('school123'); }}
                         className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1 rounded-lg text-[10px] font-bold"
                       >
-                        🏫 Umingan Central NHS
+                        🏫 San Vicente IS
                       </button>
                       <button
                         type="button"
-                        onClick={() => { setEmail('principal.flores@deped.gov.ph'); setPassword('school123'); }}
+                        onClick={() => { setEmail('principal.starosa@deped.gov.ph'); setPassword('school123'); }}
                         className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-200 px-2.5 py-1 rounded-lg text-[10px] font-bold"
                       >
-                        🏫 Flores Elementary School
+                        🏫 Sta. Rosa ES
                       </button>
                     </div>
                   </div>
