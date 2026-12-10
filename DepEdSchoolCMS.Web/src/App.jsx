@@ -999,6 +999,8 @@ function App() {
         schoolId: sid
       };
       setCurrentUser(normalizedUser);
+      setEmail('');
+      setPassword('');
       showToast('Successfully signed in to portal!', 'success');
 
       if (sid) {
@@ -1040,6 +1042,10 @@ function App() {
 
   const handleSaveSchool = async (e) => {
     e.preventDefault();
+    if (!isSystemAdmin) {
+      showToast('Access denied: Only the PSDS / Superintendent account can manage district schools.', 'error');
+      return;
+    }
     setActionMessage('');
 
     try {
@@ -1063,6 +1069,10 @@ function App() {
 
   const handleSavePsdsProfile = async (e) => {
     e.preventDefault();
+    if (!isSystemAdmin) {
+      showToast('Access denied: Only the authorized PSDS account can edit the PSDS profile.', 'error');
+      return;
+    }
     setPsdsSuccess('');
     try {
       await savePsdsProfile(psdsForm);
@@ -1077,6 +1087,10 @@ function App() {
 
   const handleSavePsdsAchievement = async (e) => {
     e.preventDefault();
+    if (!isSystemAdmin) {
+      showToast('Access denied: Only the authorized PSDS account can add PSDS achievements.', 'error');
+      return;
+    }
     try {
       await savePsdsAchievement(psdsAchForm);
       setPsdsAchForm({ category: 'Awards', title: '', description: '', fileUrl: '' });
@@ -1088,6 +1102,10 @@ function App() {
   };
 
   const handleDeletePsdsAchievement = async (id) => {
+    if (!isSystemAdmin) {
+      showToast('Access denied: Only the authorized PSDS account can delete PSDS achievements.', 'error');
+      return;
+    }
     if (!window.confirm('Delete this achievement record?')) return;
     try {
       await deletePsdsAchievement(id);
@@ -1122,6 +1140,10 @@ function App() {
   };
 
   const handleStartEdit = (school) => {
+    if (!isSystemAdmin) {
+      showToast('Access denied: Only the authorized PSDS account can edit school credentials.', 'error');
+      return;
+    }
     setEditingSchoolId(school.school_id);
     setSchoolForm({
       schoolId: school.school_id,
@@ -1144,6 +1166,10 @@ function App() {
   };
 
   const handleDeleteSchool = async (schoolId, schoolName) => {
+    if (!isSystemAdmin) {
+      showToast('Access denied: Only the authorized PSDS account can delete schools.', 'error');
+      return;
+    }
     if (!window.confirm(`Are you sure you want to delete ${schoolName} (ID: ${schoolId})?`)) return;
     try {
       await deleteSchool(schoolId);
@@ -2806,12 +2832,6 @@ function App() {
                       <div className="bg-amber-950/30 p-3 rounded-xl border border-amber-500/20 text-xs text-amber-200 font-medium whitespace-pre-line leading-relaxed">
                         {psdsInfo.achievements}
                       </div>
-                    </div>
-
-                    <div className="pt-2">
-                      <button onClick={() => setCurrentTab('admin')} className="w-full bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-400/20 hover:bg-amber-300 transition transform active:scale-95">
-                        Superintendent Access ⚡
-                      </button>
                     </div>
                   </div>
                 </div>
@@ -5127,15 +5147,8 @@ function App() {
                   </div>
 
                   <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-700/60 text-[11px] space-y-1.5 text-slate-300">
-                    <div className="font-bold text-amber-300 uppercase tracking-wider text-[10px]">Quick Demo Sign-In:</div>
+                    <div className="font-bold text-amber-300 uppercase tracking-wider text-[10px]">Quick School Demo Sign-In (PSDS requires authorized credentials):</div>
                     <div className="flex flex-wrap gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => { setEmail('admin@deped.gov.ph'); setPassword('admin123'); }}
-                        className="bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 px-2.5 py-1 rounded-lg text-[10px] font-bold"
-                      >
-                        ⚡ Superintendent (Admin)
-                      </button>
                       <button
                         type="button"
                         onClick={() => { setEmail('principal.donmontano@deped.gov.ph'); setPassword('school123'); }}
