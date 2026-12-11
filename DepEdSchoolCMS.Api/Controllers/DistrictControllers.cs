@@ -1220,7 +1220,15 @@ public class PostsController(SchoolCmsDbContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] SchoolPost post)
     {
-        if (SessionAuth.EnsureSchoolOwner(Request, post.SchoolId, out _) is { } authErr) return authErr;
+        if (string.Equals(post.SchoolId, "DISTRICT", StringComparison.OrdinalIgnoreCase))
+        {
+            if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } adminErr) return adminErr;
+            post.SchoolId = "DISTRICT";
+        }
+        else if (SessionAuth.EnsureSchoolOwner(Request, post.SchoolId, out _) is { } authErr)
+        {
+            return authErr;
+        }
         post.Id = 0;
         post.CreatedAt = DateTime.UtcNow;
         db.SchoolPosts.Add(post);
@@ -1233,7 +1241,14 @@ public class PostsController(SchoolCmsDbContext db) : ControllerBase
     {
         var post = await db.SchoolPosts.FindAsync(id);
         if (post is null) return NotFound();
-        if (SessionAuth.EnsureSchoolOwner(Request, post.SchoolId, out _) is { } authErr) return authErr;
+        if (string.Equals(post.SchoolId, "DISTRICT", StringComparison.OrdinalIgnoreCase))
+        {
+            if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } adminErr) return adminErr;
+        }
+        else if (SessionAuth.EnsureSchoolOwner(Request, post.SchoolId, out _) is { } authErr)
+        {
+            return authErr;
+        }
 
         post.Title = input.Title;
         post.Description = input.Description;
@@ -1247,7 +1262,14 @@ public class PostsController(SchoolCmsDbContext db) : ControllerBase
     {
         var post = await db.SchoolPosts.FindAsync(id);
         if (post is null) return NotFound();
-        if (SessionAuth.EnsureSchoolOwner(Request, post.SchoolId, out _) is { } authErr) return authErr;
+        if (string.Equals(post.SchoolId, "DISTRICT", StringComparison.OrdinalIgnoreCase))
+        {
+            if (SessionAuth.EnsureSystemAdmin(Request, out _) is { } adminErr) return adminErr;
+        }
+        else if (SessionAuth.EnsureSchoolOwner(Request, post.SchoolId, out _) is { } authErr)
+        {
+            return authErr;
+        }
 
         db.SchoolPosts.Remove(post);
         await db.SaveChangesAsync();

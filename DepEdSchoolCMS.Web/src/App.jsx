@@ -17,6 +17,8 @@ import {
   getPosts,
   savePost,
   deletePost,
+  savePsdsPublication,
+  deletePsdsPublication,
   getTeachers,
   saveTeacher,
   deleteTeacher,
@@ -65,6 +67,8 @@ import {
 } from './services/api';
 import LeaveManagementSection from './components/LeaveManagementSection';
 import ProgramsEventsSection from './components/ProgramsEventsSection';
+import PsdsPublicationManager from './components/PsdsPublicationManager';
+import { getPublicationAttachmentInfo, parsePublicationDescription } from './utils/publicationUtils';
 
 function App() {
   const [isVerified, setIsVerified] = useState(() => {
@@ -1365,6 +1369,39 @@ function App() {
     }
   };
 
+  const handleSavePsdsPublication = async (pubPayload) => {
+    if (!isSystemAdmin) {
+      showToast('Access denied: Only the authorized PSDS account can publish PSDS publications.', 'error');
+      return;
+    }
+    try {
+      await savePsdsPublication(pubPayload);
+      showToast(
+        pubPayload.id ? 'PSDS Publication updated successfully! 📚' : 'PSDS Publication published to portal! 🚀',
+        'success'
+      );
+      await fetchAllDistrictPosts();
+    } catch (err) {
+      showToast(err.message || 'Failed to save PSDS publication.', 'error');
+      throw err;
+    }
+  };
+
+  const handleDeletePsdsPublication = async (post) => {
+    if (!isSystemAdmin) {
+      showToast('Access denied: Only the authorized PSDS account can remove PSDS publications.', 'error');
+      return;
+    }
+    if (!window.confirm(`Remove PSDS publication "${post?.title || 'this item'}"?`)) return;
+    try {
+      await deletePsdsPublication(post.id);
+      showToast('PSDS Publication removed.', 'success');
+      await fetchAllDistrictPosts();
+    } catch (err) {
+      showToast(err.message || 'Failed to remove PSDS publication.', 'error');
+    }
+  };
+
   const handleSaveDocument = async (e) => {
     e.preventDefault();
     const sid = currentUser?.school_id || currentUser?.schoolId;
@@ -1589,24 +1626,33 @@ function App() {
         const m = String(p.module_type || '').toLowerCase();
         return activityPostModules.has(m) || Boolean(p.file_url);
       })
-      .map((p) => ({
-        key: `post-${p.id}`,
-        source: 'post',
-        rawId: p.id,
-        schoolId: String(p.school_id || ''),
-        moduleType: String(p.module_type || 'events').toLowerCase(),
-        categoryLabel:
-          String(p.module_type || '').toLowerCase() === 'events'
-            ? 'Programs & Events'
-            : String(p.module_type || '').toLowerCase() === 'media' || String(p.module_type || '').toLowerCase() === 'gallery'
-              ? 'Gallery & Media'
-              : String(p.module_type || 'Activity').toUpperCase(),
-        title: p.title,
-        description: p.description || '',
-        fileUrl: p.file_url || '',
-        date: p.created_at || new Date().toISOString(),
-        tags: ''
-      }));
+      .map((p) => {
+        const parsedPub =
+          String(p.module_type || '').toLowerCase() === 'publications'
+            ? parsePublicationDescription(p.description, p)
+            : null;
+        const m = String(p.module_type || 'events').toLowerCase();
+        return {
+          key: `post-${p.id}`,
+          source: 'post',
+          rawId: p.id,
+          schoolId: String(p.school_id || ''),
+          moduleType: m,
+          categoryLabel:
+            m === 'events'
+              ? 'Programs & Events'
+              : m === 'media' || m === 'gallery'
+                ? 'Gallery & Media'
+                : m === 'publications' && parsedPub?.pubType
+                  ? parsedPub.pubType
+                  : String(p.module_type || 'Activity').toUpperCase(),
+          title: p.title,
+          description: parsedPub ? parsedPub.summary : (p.description || ''),
+          fileUrl: p.file_url || '',
+          date: parsedPub?.publishDate || p.created_at || new Date().toISOString(),
+          tags: parsedPub?.tags?.join(', ') || ''
+        };
+      });
 
     const vaultSource = scopedSid ? schoolFilesList : galleryPhotoFiles;
     const photoVaultItems = (vaultSource || [])
@@ -4457,15 +4503,30 @@ function App() {
                     </h2>
                     <p className="text-xs text-slate-400">Aggregated real-time broadcasts, institutional memos, and public feeds across all district public schools.</p>
                   </div>
-                  {homeFeedFilter !== 'ALL' && (
-                    <button
-                      type="button"
-                      onClick={() => setHomeFeedFilter('ALL')}
-                      className="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700 shrink-0"
-                    >
-                      Show All Updates
-                    </button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {isSystemAdmin && homeFeedFilter === 'publications' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCurrentTab('admin');
+                          setAdminSubTab('psds-manager');
+                          setSelectedSchool(null);
+                        }}
+                        className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black px-3.5 py-1.5 rounded-xl transition"
+                      >
+                        ✍️ Manage PSDS Publications
+                      </button>
+                    )}
+                    {homeFeedFilter !== 'ALL' && (
+                      <button
+                        type="button"
+                        onClick={() => setHomeFeedFilter('ALL')}
+                        className="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700"
+                      >
+                        Show All Updates
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-4">
@@ -4476,33 +4537,78 @@ function App() {
                     if (visibleFeed.length === 0) {
                       return (
                         <div className="glass-card p-10 rounded-2xl text-center text-slate-500 text-xs italic">
-                          No {homeFeedFilter === 'ALL' ? 'district updates' : homeFeedFilter} broadcasted yet. School principals & staff can publish updates via their portals!
+                          No {homeFeedFilter === 'ALL' ? 'district updates' : homeFeedFilter} broadcasted yet. PSDS &amp; school principals can publish updates via their portals!
                         </div>
                       );
                     }
-                    return visibleFeed.map((post) => (
-                      <div key={post.id} className="glass-card p-6 rounded-2xl space-y-3 hover-lift">
-                        <div className="flex justify-between items-center">
-                          <span className="bg-blue-950 text-amber-300 text-[10px] font-black px-3 py-1 rounded uppercase font-mono border border-blue-800">
-                            School ID: {post.school_id} • {post.module_type?.toUpperCase()}
-                          </span>
-                          <span className="text-[10px] text-slate-400 font-mono">{new Date(post.created_at).toLocaleDateString()}</span>
-                        </div>
-                        <h3 className="text-base font-black text-white hover:text-amber-300 transition">{post.title}</h3>
-                        <p className="text-xs text-slate-300 leading-relaxed">{post.description}</p>
-                        {post.file_url && (
-                          <div className="pt-2 overflow-hidden rounded-xl border border-slate-700/60">
-                            {post.file_url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || post.file_url.startsWith('data:image') ? (
-                              <img src={post.file_url} alt="Attachment" className="max-h-72 rounded-xl object-cover hover-zoom-img w-full" />
-                            ) : (
-                              <a href={post.file_url} target="_blank" rel="noreferrer" className="inline-block bg-blue-950 text-blue-300 border border-blue-800 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-900 transition">
-                                📎 Access Attached Document File
-                              </a>
-                            )}
+                    return visibleFeed.map((post) => {
+                      const isPub = String(post.module_type || '').toLowerCase() === 'publications';
+                      const isPsdsPost = String(post.school_id || '').toUpperCase() === 'DISTRICT';
+                      const pubMeta = isPub ? parsePublicationDescription(post.description, post) : null;
+                      const attachInfo = getPublicationAttachmentInfo(post.file_url);
+
+                      return (
+                        <div key={post.id} className="glass-card p-6 rounded-2xl space-y-3 hover-lift">
+                          <div className="flex flex-wrap justify-between items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="bg-blue-950 text-amber-300 text-[10px] font-black px-3 py-1 rounded uppercase font-mono border border-blue-800">
+                                {isPsdsPost
+                                  ? `📢 PSDS / UMINGAN DISTRICT II • ${post.module_type?.toUpperCase()}`
+                                  : `School ID: ${post.school_id} • ${post.module_type?.toUpperCase()}`}
+                              </span>
+                              {pubMeta?.pubType && (
+                                <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-black px-2.5 py-1 rounded uppercase">
+                                  {pubMeta.pubType}
+                                </span>
+                              )}
+                              {pubMeta?.issueRef && (
+                                <span className="text-[10px] text-amber-200/90 font-semibold">
+                                  🔖 {pubMeta.issueRef}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[10px] text-slate-400 font-mono">
+                              {pubMeta?.publishDate || new Date(post.created_at).toLocaleDateString()}
+                            </span>
                           </div>
-                        )}
-                      </div>
-                    ));
+                          <h3 className="text-base font-black text-white hover:text-amber-300 transition">{post.title}</h3>
+                          {pubMeta?.author && (
+                            <div className="text-[11px] text-amber-300/90 font-semibold">
+                              ✍️ By {pubMeta.author}{pubMeta.coAuthors ? `, ${pubMeta.coAuthors}` : ''}
+                            </div>
+                          )}
+                          <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">
+                            {pubMeta ? pubMeta.summary : post.description}
+                          </p>
+                          {pubMeta?.tags?.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-0.5">
+                              {pubMeta.tags.map((tag) => (
+                                <span key={tag} className="text-[10px] bg-slate-900 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">
+                                  #{tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {attachInfo.kind !== 'none' && (
+                            <div className="pt-2 overflow-hidden rounded-xl border border-slate-700/60">
+                              {attachInfo.kind === 'image' ? (
+                                <img src={attachInfo.url} alt={post.title} className="max-h-72 rounded-xl object-cover hover-zoom-img w-full" />
+                              ) : (
+                                <a
+                                  href={attachInfo.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  download={attachInfo.url.startsWith('data:') ? `${String(post.title || 'publication').replace(/[^a-z0-9]/gi, '_')}.pdf` : undefined}
+                                  className="inline-block bg-blue-950 text-blue-300 border border-blue-800 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-900 transition"
+                                >
+                                  {attachInfo.kind === 'document' ? '📥 Open / Download Publication File' : '🔗 Open Attached Publication Link'}
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    });
                   })()}
                 </div>
               </div>
@@ -8115,6 +8221,21 @@ function App() {
                             )}
                           </div>
                         </div>
+
+                        {/* PSDS Dedicated Publication Creation & Update Studio */}
+                        <PsdsPublicationManager
+                          psdsName={psdsInfo?.name || 'Dr. Ruby Almonte Balignasay, PSDS'}
+                          districtFeed={districtFeed}
+                          onSavePublication={handleSavePsdsPublication}
+                          onDeletePublication={handleDeletePsdsPublication}
+                          onViewPublicPublications={() => {
+                            setHomeFeedFilter('publications');
+                            setSchoolTab('publications');
+                            setCurrentTab('home');
+                            setSelectedSchool(null);
+                          }}
+                          showToast={showToast}
+                        />
                       </div>
                     )}
                   </div>

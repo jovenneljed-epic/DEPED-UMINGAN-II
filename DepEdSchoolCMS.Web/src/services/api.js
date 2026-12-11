@@ -996,6 +996,73 @@ export const deletePost = async (id) =>
     id
   });
 
+export const savePsdsPublication = async (data) => {
+  const payload = {
+    schoolId: 'DISTRICT',
+    moduleType: 'publications',
+    title: String(data.title || '').trim(),
+    description: data.description || '',
+    fileUrl: data.file_url || data.fileUrl || ''
+  };
+  return withBackendFallback({
+    fallbackMessage: 'Failed to save PSDS publication.',
+    apiCall: async () => {
+      requireAdminAccess();
+      if (data.id) {
+        return normalizePost((await client.put(`/posts/${data.id}`, payload)).data);
+      }
+      return normalizePost((await client.post('/posts', payload)).data);
+    },
+    supabaseCall: async () => {
+      requireAdminAccess();
+      if (data.id) {
+        const existing = await sbGetById('school_posts', data.id);
+        if (!existing) throw new Error('Publication record not found.');
+        return normalizePost(await sbSavePost(data.id, payload, getRecordSchoolId(existing) || 'DISTRICT'));
+      }
+      return normalizePost(await sbSavePost(null, payload, 'DISTRICT'));
+    },
+    offlineCall: () => {
+      requireAdminAccess();
+      const store = getStore('posts', seededData.posts || []);
+      if (data.id) {
+        const idx = store.findIndex((p) => p.id === data.id);
+        if (idx < 0) throw new Error('Publication record not found.');
+        const updated = { ...store[idx], ...payload, schoolId: 'DISTRICT', id: data.id };
+        store[idx] = updated;
+        setStore('posts', store);
+        return normalizePost(updated);
+      }
+      const created = {
+        ...payload,
+        id: Date.now(),
+        createdAt: new Date().toISOString()
+      };
+      store.unshift(created);
+      setStore('posts', store);
+      return normalizePost(created);
+    }
+  });
+};
+
+export const deletePsdsPublication = async (id) =>
+  withBackendFallback({
+    fallbackMessage: 'Failed to delete PSDS publication.',
+    apiCall: async () => {
+      requireAdminAccess();
+      await client.delete(`/posts/${id}`);
+    },
+    supabaseCall: async () => {
+      requireAdminAccess();
+      await sbDeleteById('school_posts', id);
+    },
+    offlineCall: () => {
+      requireAdminAccess();
+      const store = getStore('posts', seededData.posts || []);
+      setStore('posts', store.filter((p) => p.id !== id));
+    }
+  });
+
 // 10. Teachers / Faculty
 export const getTeachers = async (schoolId) =>
   withBackendFallback({
