@@ -31,11 +31,11 @@ const formatMoney = (n) =>
   Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 const STATUS_BADGE = {
-  Approved: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-  Recommended: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
-  Pending: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-  Disapproved: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
-  Cancelled: 'bg-slate-600/25 text-slate-300 border-slate-500/40'
+  Approved: 'bg-emerald-50 text-emerald-700 border-emerald-300',
+  Recommended: 'bg-sky-50 text-sky-700 border-sky-300',
+  Pending: 'bg-amber-50 text-amber-700 border-amber-300',
+  Disapproved: 'bg-rose-50 text-rose-700 border-rose-300',
+  Cancelled: 'bg-slate-600/25 text-slate-700 border-slate-500/40'
 };
 
 export default function LeaveManagementSection({
@@ -804,23 +804,23 @@ export default function LeaveManagementSection({
   const totalApprovedSchool = (leaveApplicationsList || []).filter((a) => a.status === 'Approved').length;
 
   return (
-    <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
+    <div className="p-6 md:p-8 space-y-6 bg-slate-50 rounded-2xl border border-slate-200">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+            <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
               Civil Service Form No. 6 (Revised 2020, Annex A) • DepEd Automated Leave System
             </span>
-            <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+            <span className="text-[11px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
               School ID: {activeSid} • {leaveApplicationsList.length} Filings ({totalApprovedSchool} Approved{totalPendingSchool > 0 ? `, ${totalPendingSchool} Pending` : ''})
             </span>
           </div>
-          <h3 className="text-xl md:text-2xl font-black text-white mt-1.5 flex items-center gap-2">
+          <h3 className="text-xl md:text-2xl font-black text-slate-900 mt-1.5 flex items-center gap-2">
             <span>🏖️</span>
             <span>Automated Leave Credits &amp; CS Form No. 6 History</span>
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5 max-w-3xl leading-relaxed">
+          <p className="text-xs text-slate-500 mt-0.5 max-w-3xl leading-relaxed">
             Grounded on E.O. No. 292 (Rule XVI), DepEd Order No. 53, s. 2003 (Teacher PVP / Service Credits), and CSC MC No. 01 / DepEd Order No. 002, s. 2026 (5-Day Wellness Leave).
           </p>
         </div>
@@ -829,7 +829,7 @@ export default function LeaveManagementSection({
           <button
             type="button"
             onClick={() => setShowRulesDrawer((v) => !v)}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5"
+            className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5"
           >
             <span>📘</span>
             <span>DepEd Leave Memos</span>
@@ -837,7 +837,7 @@ export default function LeaveManagementSection({
           <button
             type="button"
             onClick={handleExportLeaveCsv}
-            className="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 font-black px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5"
+            className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-300 font-black px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5"
           >
             <span>📥</span>
             <span>Export CSV</span>
@@ -848,7 +848,7 @@ export default function LeaveManagementSection({
                 type="button"
                 disabled={accruing}
                 onClick={handleAutoAccrueMonthly}
-                className="bg-sky-600/25 hover:bg-sky-600 text-sky-200 hover:text-white border border-sky-500/40 font-black px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5 disabled:opacity-50"
+                className="bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-300 font-black px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5 disabled:opacity-50"
                 title="Automatically add +1.25 VL & +1.25 SL for all Non-Teaching personnel for the current month"
               >
                 <span>⚡</span>
@@ -868,7 +868,7 @@ export default function LeaveManagementSection({
       </div>
 
       {/* Prominent Workspace Switcher: Clickable Template vs Monitor & History */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-2 rounded-2xl border border-slate-800 print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-slate-200 print:hidden">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -876,7 +876,7 @@ export default function LeaveManagementSection({
             className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center gap-2 ${
               leaveSubView === 'template'
                 ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20'
-                : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+                : 'bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200'
             }`}
           >
             <span>📝</span>
@@ -888,7 +888,7 @@ export default function LeaveManagementSection({
             className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center gap-2 ${
               leaveSubView === 'onleave'
                 ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20'
-                : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+                : 'bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200'
             }`}
           >
             <span>🚦</span>
@@ -909,14 +909,14 @@ export default function LeaveManagementSection({
             className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center gap-2 ${
               leaveSubView === 'monitor'
                 ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20'
-                : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
+                : 'bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200'
             }`}
           >
             <span>📊</span>
             <span>Leave Credits Monitor &amp; History ({syncedLeaveApplications.length})</span>
           </button>
         </div>
-        <span className="text-[11px] text-slate-400 px-2">
+        <span className="text-[11px] text-slate-500 px-2">
           {leaveSubView === 'template'
             ? 'Zero-typing interactive form — staff info & leave credits pre-fill automatically.'
             : leaveSubView === 'onleave'
@@ -927,9 +927,9 @@ export default function LeaveManagementSection({
 
       {/* Non-blocking Supabase schema upgrade note if running over cloud bridge before SQL migration */}
       {storageStatus.cloudBridge && (
-        <div className="bg-amber-950/50 border border-amber-500/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-200">
+        <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-700">
           <span>
-            ☁️ <strong>Online Cloud Sync Active (Bridge Mode):</strong> All leaves are saving to Supabase online storage. For dedicated SQL analytics tables, run the updated <code className="text-amber-300 font-mono">supabase_setup.sql</code> in Supabase SQL Editor.
+            ☁️ <strong>Online Cloud Sync Active (Bridge Mode):</strong> All leaves are saving to Supabase online storage. For dedicated SQL analytics tables, run the updated <code className="text-amber-700 font-mono">supabase_setup.sql</code> in Supabase SQL Editor.
           </span>
           <button
             type="button"
@@ -943,34 +943,34 @@ export default function LeaveManagementSection({
 
       {/* Signed-in Personnel Self-Service Quick Banner */}
       {canEdit && myRosterEntry && (
-        <div className="bg-gradient-to-r from-emerald-950/70 via-blue-950/70 to-slate-900/90 border border-emerald-500/40 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
+        <div className="bg-gradient-to-r from-emerald-50 via-blue-50 to-white border border-emerald-300 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
           <div className="space-y-1">
-            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300">
+            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700">
               👤 Signed-In Personnel Leave Quick-Track
             </span>
-            <div className="text-sm font-black text-white">
+            <div className="text-sm font-black text-slate-900">
               {myRosterEntry.displayName}{' '}
-              <span className="text-xs font-semibold text-slate-300">({myRosterEntry.position || 'School Personnel'} • {myRosterEntry.personnelGroup})</span>
+              <span className="text-xs font-semibold text-slate-700">({myRosterEntry.position || 'School Personnel'} • {myRosterEntry.personnelGroup})</span>
             </div>
             <div className="flex flex-wrap gap-2 text-[11px] font-bold pt-0.5">
               {myRosterEntry.personnelGroup === 'Teaching' ? (
-                <span className="bg-slate-950/80 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-500/30">
+                <span className="bg-slate-50 text-emerald-700 px-2.5 py-0.5 rounded border border-emerald-300">
                   VSC Balance: {myRosterEntry.summary.vscRemaining}d
                 </span>
               ) : (
                 <>
-                  <span className="bg-slate-950/80 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-500/30">
+                  <span className="bg-slate-50 text-emerald-700 px-2.5 py-0.5 rounded border border-emerald-300">
                     VL: {myRosterEntry.summary.vlRemaining}d
                   </span>
-                  <span className="bg-slate-950/80 text-sky-300 px-2.5 py-0.5 rounded border border-sky-500/30">
+                  <span className="bg-slate-50 text-sky-700 px-2.5 py-0.5 rounded border border-sky-300">
                     SL: {myRosterEntry.summary.slRemaining}d
                   </span>
-                  <span className="bg-slate-950/80 text-amber-300 px-2.5 py-0.5 rounded border border-amber-500/30">
+                  <span className="bg-slate-50 text-amber-700 px-2.5 py-0.5 rounded border border-amber-300">
                     SPL: {myRosterEntry.summary.splRemainingYear}/{myRosterEntry.summary.splQuota}d left
                   </span>
                 </>
               )}
-              <span className="bg-slate-950/80 text-purple-300 px-2.5 py-0.5 rounded border border-purple-500/30">
+              <span className="bg-slate-50 text-purple-700 px-2.5 py-0.5 rounded border border-purple-300">
                 Wellness: {myRosterEntry.summary.wlRemainingYear}/{myRosterEntry.summary.wlQuota}d left
               </span>
             </div>
@@ -982,7 +982,7 @@ export default function LeaveManagementSection({
                 setHistoryScope('selected');
                 if (setSelectedEmployeeKey) setSelectedEmployeeKey(myRosterEntry.employeeKey);
               }}
-              className="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold px-3.5 py-2 rounded-xl text-xs transition"
             >
               View My History ({myRosterEntry.applications.length})
             </button>
@@ -999,37 +999,37 @@ export default function LeaveManagementSection({
 
       {/* Collapsible DepEd Memos & Policy Quick Guide */}
       {showRulesDrawer && (
-        <div className="bg-slate-900/90 border border-blue-500/30 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-            <h4 className="text-xs font-black uppercase text-blue-300 tracking-wider">
+        <div className="bg-white border border-blue-300 rounded-2xl p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h4 className="text-xs font-black uppercase text-blue-700 tracking-wider">
               📘 Official DepEd &amp; CSC Leave Policy Reference (Automated Enforcement Rules)
             </h4>
-            <button onClick={() => setShowRulesDrawer(false)} className="text-slate-400 hover:text-white text-xs font-bold">
+            <button onClick={() => setShowRulesDrawer(false)} className="text-slate-500 hover:text-slate-900 text-xs font-bold">
               ✕ Close
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-1">
-              <div className="font-black text-amber-300">Non-Teaching (EO 292 Rule XVI)</div>
-              <p className="text-slate-300 text-[11px] leading-relaxed">
+            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+              <div className="font-black text-amber-700">Non-Teaching (EO 292 Rule XVI)</div>
+              <p className="text-slate-700 text-[11px] leading-relaxed">
                 Earns <strong>1.25 VL + 1.25 SL/month</strong> (15d/yr). Mandatory 5-day <strong>Forced Leave</strong> (Sec. 25) deducts from VL unless disapproved for <em>Exigency of Service</em>. <strong>SPL</strong> = 3 days/yr (non-cumulative).
               </p>
             </div>
-            <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-1">
-              <div className="font-black text-emerald-300">Teachers (DepEd Order No. 53, s. 2003)</div>
-              <p className="text-slate-300 text-[11px] leading-relaxed">
+            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+              <div className="font-black text-emerald-700">Teachers (DepEd Order No. 53, s. 2003)</div>
+              <p className="text-slate-700 text-[11px] leading-relaxed">
                 Classroom teachers enjoy <strong>Proportional Vacation Pay (PVP)</strong> instead of VL/SL. They earn <strong>Vacation Service Credits (VSC)</strong> for authorized break/weekend work to offset absences.
               </p>
             </div>
-            <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-1">
-              <div className="font-black text-purple-300">Wellness Leave (CSC MC 01 / DO 002, s. 2026)</div>
-              <p className="text-slate-300 text-[11px] leading-relaxed">
+            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+              <div className="font-black text-purple-700">Wellness Leave (CSC MC 01 / DO 002, s. 2026)</div>
+              <p className="text-slate-700 text-[11px] leading-relaxed">
                 Separate <strong>5 days/year</strong> for ALL DepEd personnel (Teaching &amp; Non-Teaching). Up to 3 consecutive days or staggered; non-cumulative, non-commutable, filed 5 days prior except emergencies.
               </p>
             </div>
-            <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-1">
-              <div className="font-black text-sky-300">Special &amp; Statutory Leaves</div>
-              <p className="text-slate-300 text-[11px] leading-relaxed">
+            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+              <div className="font-black text-sky-700">Special &amp; Statutory Leaves</div>
+              <p className="text-slate-700 text-[11px] leading-relaxed">
                 Calamity Leave (5d/yr, CSC MC 2 s. 2012), Maternity (105d RA 11210), Paternity (7d RA 8187), Solo Parent (7d RA 8972), VAWC (10d RA 9262), Magna Carta Women (60d RA 9710), 30+ day Clearance (CSC MC 2 s. 1985).
               </p>
             </div>
@@ -1081,9 +1081,9 @@ export default function LeaveManagementSection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* LEFT: Employee Roster & Live Credit Badges */}
         <div className="lg:col-span-4 space-y-3">
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-black uppercase text-amber-300 tracking-wider">
+              <h4 className="text-xs font-black uppercase text-amber-700 tracking-wider">
                 Personnel Leave Directory ({employeeRoster.length})
               </h4>
               <button
@@ -1092,7 +1092,7 @@ export default function LeaveManagementSection({
                 className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase border transition ${
                   historyScope === 'all'
                     ? 'bg-amber-400 text-slate-950 border-amber-300'
-                    : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'
+                    : 'bg-slate-100 text-slate-700 border-slate-300 hover:text-slate-900'
                 }`}
               >
                 {historyScope === 'all' ? 'Showing All Staff' : 'Show All History'}
@@ -1104,7 +1104,7 @@ export default function LeaveManagementSection({
               placeholder="Search personnel name, position..."
               value={rosterSearch}
               onChange={(e) => setRosterSearch(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-400 outline-none"
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:border-amber-400 outline-none"
             />
 
             <div className="max-h-[540px] overflow-y-auto space-y-2 pr-1">
@@ -1121,20 +1121,20 @@ export default function LeaveManagementSection({
                     }}
                     className={`w-full text-left p-3 rounded-xl border transition space-y-1.5 ${
                       isSelected
-                        ? 'bg-amber-400/15 border-amber-400 shadow-md shadow-amber-400/10'
-                        : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 hover:bg-slate-900/70'
+                        ? 'bg-amber-50 border-amber-400 shadow-md shadow-amber-400/10'
+                        : 'bg-slate-50 border-slate-200 hover:border-slate-300 hover:bg-white'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-xs font-black text-white truncate">{emp.displayName}</div>
-                        <div className="text-[10px] text-slate-400 truncate">{emp.position || 'School Personnel'}</div>
+                        <div className="text-xs font-black text-slate-900 truncate">{emp.displayName}</div>
+                        <div className="text-[10px] text-slate-500 truncate">{emp.position || 'School Personnel'}</div>
                       </div>
                       <span
                         className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase whitespace-nowrap border ${
                           isT
-                            ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                            : 'bg-blue-500/10 text-blue-300 border-blue-500/30'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                            : 'bg-blue-50 text-blue-700 border-blue-300'
                         }`}
                       >
                         {isT ? 'Teaching' : 'Non-Teach'}
@@ -1143,23 +1143,23 @@ export default function LeaveManagementSection({
 
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
                       {isT ? (
-                        <span className="text-emerald-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+                        <span className="text-emerald-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">
                           VSC: {emp.summary.vscRemaining}d
                         </span>
                       ) : (
                         <>
-                          <span className="text-emerald-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+                          <span className="text-emerald-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">
                             VL: {emp.summary.vlRemaining}d
                           </span>
-                          <span className="text-sky-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+                          <span className="text-sky-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">
                             SL: {emp.summary.slRemaining}d
                           </span>
                         </>
                       )}
-                      <span className="text-purple-300 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+                      <span className="text-purple-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">
                         WL: {emp.summary.wlRemainingYear}d
                       </span>
-                      <span className="text-slate-400 ml-auto">
+                      <span className="text-slate-500 ml-auto">
                         {emp.applications.length} {emp.applications.length === 1 ? 'filing' : 'filings'}
                       </span>
                     </div>
@@ -1177,27 +1177,27 @@ export default function LeaveManagementSection({
         <div className="lg:col-span-8 space-y-5">
           {/* Active Employee Balance Card */}
           {activeEmployee && (
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-amber-700">
                       Automated Leave Ledger ({activeEmployee.summary.year})
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
                       {activeEmployee.personnelGroup === 'Teaching'
                         ? 'Classroom Teaching (PVP & Service Credits)'
                         : 'Non-Teaching / Admin (1.25 VL & 1.25 SL/mo)'}
                     </span>
                   </div>
-                  <h4 className="text-lg font-black text-white mt-0.5">{activeEmployee.displayName}</h4>
-                  <p className="text-xs text-slate-400">
-                    Position: <strong className="text-slate-200">{activeEmployee.position || 'N/A'}</strong> • Monthly Salary:{' '}
-                    <strong className="text-emerald-300">
+                  <h4 className="text-lg font-black text-slate-900 mt-0.5">{activeEmployee.displayName}</h4>
+                  <p className="text-xs text-slate-500">
+                    Position: <strong className="text-slate-800">{activeEmployee.position || 'N/A'}</strong> • Monthly Salary:{' '}
+                    <strong className="text-emerald-700">
                       {activeEmployee.monthlySalary ? `₱${formatMoney(activeEmployee.monthlySalary)}` : 'N/A'}
                     </strong>
                     {activeEmployee.balanceRecord?.lastAccrualMonth && (
-                      <> • Last Accrual: <strong className="text-sky-300">{activeEmployee.balanceRecord.lastAccrualMonth}</strong></>
+                      <> • Last Accrual: <strong className="text-sky-700">{activeEmployee.balanceRecord.lastAccrualMonth}</strong></>
                     )}
                   </p>
                 </div>
@@ -1207,7 +1207,7 @@ export default function LeaveManagementSection({
                     <button
                       type="button"
                       onClick={() => openEditBalanceModal(activeEmployee)}
-                      className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold px-3 py-2 rounded-xl text-xs transition"
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-3 py-2 rounded-xl text-xs transition"
                     >
                       ⚖️ Adjust Credits
                     </button>
@@ -1226,62 +1226,62 @@ export default function LeaveManagementSection({
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 {activeEmployee.personnelGroup === 'Teaching' ? (
                   <>
-                    <div className="bg-slate-950/80 p-3 rounded-xl border border-emerald-500/30">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase">Vacation Service Credits</div>
-                      <div className="text-xl font-black text-emerald-300 font-mono mt-0.5">
+                    <div className="bg-slate-50 p-3 rounded-xl border border-emerald-300">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">Vacation Service Credits</div>
+                      <div className="text-xl font-black text-emerald-700 font-mono mt-0.5">
                         {activeEmployee.summary.vscRemaining}d
                       </div>
                       <div className="text-[10px] text-slate-500">Earned {activeEmployee.summary.vscBase}d • Used {activeEmployee.summary.vscUsedTotal}d</div>
                     </div>
-                    <div className="bg-slate-950/80 p-3 rounded-xl border border-blue-500/30">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase">PVP Status (DO 53)</div>
-                      <div className="text-sm font-black text-blue-300 mt-1">Covered</div>
+                    <div className="bg-slate-50 p-3 rounded-xl border border-blue-300">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">PVP Status (DO 53)</div>
+                      <div className="text-sm font-black text-blue-700 mt-1">Covered</div>
                       <div className="text-[10px] text-slate-500">Summer/Break Pay</div>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="bg-slate-950/80 p-3 rounded-xl border border-emerald-500/30">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase">Vacation Leave (VL)</div>
-                      <div className="text-xl font-black text-emerald-300 font-mono mt-0.5">
+                    <div className="bg-slate-50 p-3 rounded-xl border border-emerald-300">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">Vacation Leave (VL)</div>
+                      <div className="text-xl font-black text-emerald-700 font-mono mt-0.5">
                         {activeEmployee.summary.vlRemaining}d
                       </div>
                       <div className="text-[10px] text-slate-500">Base {activeEmployee.summary.vlBase}d • Less {activeEmployee.summary.vlUsedTotal}d</div>
                     </div>
-                    <div className="bg-slate-950/80 p-3 rounded-xl border border-sky-500/30">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase">Sick Leave (SL)</div>
-                      <div className="text-xl font-black text-sky-300 font-mono mt-0.5">
+                    <div className="bg-slate-50 p-3 rounded-xl border border-sky-300">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">Sick Leave (SL)</div>
+                      <div className="text-xl font-black text-sky-700 font-mono mt-0.5">
                         {activeEmployee.summary.slRemaining}d
                       </div>
                       <div className="text-[10px] text-slate-500">Base {activeEmployee.summary.slBase}d • Less {activeEmployee.summary.slUsedTotal}d</div>
                     </div>
-                    <div className="bg-slate-950/80 p-3 rounded-xl border border-amber-500/30">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase">Mandatory Forced ({activeEmployee.summary.year})</div>
-                      <div className="text-xl font-black text-amber-300 font-mono mt-0.5">
+                    <div className="bg-slate-50 p-3 rounded-xl border border-amber-300">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">Mandatory Forced ({activeEmployee.summary.year})</div>
+                      <div className="text-xl font-black text-amber-700 font-mono mt-0.5">
                         {activeEmployee.summary.flUsedYear}/{activeEmployee.summary.flQuota}d
                       </div>
                       <div className="text-[10px] text-slate-500">{activeEmployee.summary.flRemainingYear}d left to comply</div>
                     </div>
-                    <div className="bg-slate-950/80 p-3 rounded-xl border border-indigo-500/30">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase">Special Privilege ({activeEmployee.summary.year})</div>
-                      <div className="text-xl font-black text-indigo-300 font-mono mt-0.5">
+                    <div className="bg-slate-50 p-3 rounded-xl border border-indigo-300">
+                      <div className="text-[10px] font-bold text-slate-500 uppercase">Special Privilege ({activeEmployee.summary.year})</div>
+                      <div className="text-xl font-black text-indigo-700 font-mono mt-0.5">
                         {activeEmployee.summary.splRemainingYear}/{activeEmployee.summary.splQuota}d
                       </div>
                       <div className="text-[10px] text-slate-500">Used {activeEmployee.summary.splUsedYear}d (Sec. 21)</div>
                     </div>
                   </>
                 )}
-                <div className="bg-slate-950/80 p-3 rounded-xl border border-purple-500/30">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase">Wellness ({activeEmployee.summary.year})</div>
-                  <div className="text-xl font-black text-purple-300 font-mono mt-0.5">
+                <div className="bg-slate-50 p-3 rounded-xl border border-purple-300">
+                  <div className="text-[10px] font-bold text-slate-500 uppercase">Wellness ({activeEmployee.summary.year})</div>
+                  <div className="text-xl font-black text-purple-700 font-mono mt-0.5">
                     {activeEmployee.summary.wlRemainingYear}/{activeEmployee.summary.wlQuota}d
                   </div>
                   <div className="text-[10px] text-slate-500">DO 002 s. 2026 (Used {activeEmployee.summary.wlUsedYear}d)</div>
                 </div>
                 {activeEmployee.personnelGroup === 'Teaching' && (
-                  <div className="bg-slate-950/80 p-3 rounded-xl border border-rose-500/30">
-                    <div className="text-[10px] font-bold text-slate-400 uppercase">Calamity ({activeEmployee.summary.year})</div>
-                    <div className="text-xl font-black text-rose-300 font-mono mt-0.5">
+                  <div className="bg-slate-50 p-3 rounded-xl border border-rose-300">
+                    <div className="text-[10px] font-bold text-slate-500 uppercase">Calamity ({activeEmployee.summary.year})</div>
+                    <div className="text-xl font-black text-rose-700 font-mono mt-0.5">
                       {activeEmployee.summary.calamityRemainingYear}/{activeEmployee.summary.calamityQuota}d
                     </div>
                     <div className="text-[10px] text-slate-500">CSC MC 2, s. 2012</div>
@@ -1292,15 +1292,15 @@ export default function LeaveManagementSection({
           )}
 
           {/* Leave History Filters + Chronological Table */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <h4 className="text-sm font-black text-white uppercase tracking-wide">
+                <h4 className="text-sm font-black text-slate-900 uppercase tracking-wide">
                   {historyScope === 'all'
                     ? `All School Leave Filings (${visibleHistory.length})`
                     : `Leave Filing History — ${activeEmployee?.displayName || 'Select Personnel'} (${visibleHistory.length})`}
                 </h4>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-500">
                   Click <strong>CS Form 6</strong> on any row to preview &amp; print the official Revised 2020 form. Disapproved (Exigency) items deduct 0 credits.
                 </p>
               </div>
@@ -1308,7 +1308,7 @@ export default function LeaveManagementSection({
                 <select
                   value={historyYearFilter}
                   onChange={(e) => setHistoryYearFilter(e.target.value)}
-                  className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 font-bold"
+                  className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 font-bold"
                 >
                   <option value="ALL">All Years</option>
                   {availableYears.map((y) => (
@@ -1318,7 +1318,7 @@ export default function LeaveManagementSection({
                 <select
                   value={historyTypeFilter}
                   onChange={(e) => setHistoryTypeFilter(e.target.value)}
-                  className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 font-bold"
+                  className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 font-bold"
                 >
                   <option value="ALL">All Leave Types</option>
                   {LEAVE_TYPES.map((t) => (
@@ -1328,7 +1328,7 @@ export default function LeaveManagementSection({
                 <select
                   value={historyStatusFilter}
                   onChange={(e) => setHistoryStatusFilter(e.target.value)}
-                  className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 font-bold"
+                  className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 font-bold"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="Approved">Approved</option>
@@ -1339,9 +1339,9 @@ export default function LeaveManagementSection({
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-800">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-950 text-[10px] font-black uppercase text-amber-300 border-b border-slate-800">
+            <div className="overflow-x-auto rounded-xl border border-slate-200">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-slate-50 text-[10px] font-black uppercase text-amber-700 border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-3">Date Filed</th>
                     {historyScope === 'all' && <th className="py-3 px-3">Applicant</th>}
@@ -1351,45 +1351,45 @@ export default function LeaveManagementSection({
                     <th className="py-3 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70 bg-slate-950/40">
+                <tbody className="divide-y divide-slate-200 bg-slate-50">
                   {visibleHistory.map((app) => {
                     const statusStyle = STATUS_BADGE[app.status] || STATUS_BADGE.Pending;
                     const deducts = doesApplicationDeduct(app);
                     return (
-                      <tr key={app.id} className="hover:bg-slate-900/60 transition align-top">
+                      <tr key={app.id} className="hover:bg-white transition align-top">
                         <td className="py-3 px-3 font-mono whitespace-nowrap">
-                          <div className="font-bold text-white">{app.dateOfFiling || '—'}</div>
+                          <div className="font-bold text-slate-900">{app.dateOfFiling || '—'}</div>
                           <div className="text-[10px] text-slate-500">₱{formatMoney(app.salary)}</div>
                         </td>
                         {historyScope === 'all' && (
                           <td className="py-3 px-3">
-                            <div className="font-black text-white">{app.employeeKey || `${app.lastName}, ${app.firstName}`}</div>
-                            <div className="text-[10px] text-slate-400">{app.position}</div>
+                            <div className="font-black text-slate-900">{app.employeeKey || `${app.lastName}, ${app.firstName}`}</div>
+                            <div className="text-[10px] text-slate-500">{app.position}</div>
                           </td>
                         )}
                         <td className="py-3 px-3">
-                          <div className="font-black text-amber-200">{app.leaveType}</div>
+                          <div className="font-black text-amber-700">{app.leaveType}</div>
                           {app.leaveDetailsSpecify && (
-                            <div className="text-[10px] text-purple-300 font-semibold">{app.leaveDetailsSpecify}</div>
+                            <div className="text-[10px] text-purple-700 font-semibold">{app.leaveDetailsSpecify}</div>
                           )}
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-[10px] text-slate-500">
                             {app.leaveDetailsType} • Commutation: {app.commutation}
                           </div>
                         </td>
                         <td className="py-3 px-3">
-                          <span className="inline-block bg-slate-800 text-white font-black px-2 py-0.5 rounded text-[11px]">
+                          <span className="inline-block bg-slate-100 text-slate-900 font-black px-2 py-0.5 rounded text-[11px]">
                             {app.workingDaysApplied} {Number(app.workingDaysApplied) === 1 ? 'Day' : 'Days'}
                           </span>
-                          <div className="text-[11px] text-slate-300 mt-1 font-medium">{app.inclusiveDates || '—'}</div>
+                          <div className="text-[11px] text-slate-700 mt-1 font-medium">{app.inclusiveDates || '—'}</div>
                         </td>
                         <td className="py-3 px-3 space-y-1">
                           <span className={`inline-block text-[10px] font-black px-2 py-0.5 rounded border uppercase ${statusStyle}`}>
                             {app.status}
                           </span>
                           {app.disapprovalReason && (
-                            <div className="text-[10px] text-rose-300 font-semibold">Reason: {app.disapprovalReason}</div>
+                            <div className="text-[10px] text-rose-700 font-semibold">Reason: {app.disapprovalReason}</div>
                           )}
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[10px] text-slate-500 font-mono">
                             {deducts
                               ? `Deducted: ${app.vlLessThisApp || app.slLessThisApp || app.workingDaysApplied}d`
                               : '0d deducted (Not charged)'}
@@ -1404,7 +1404,7 @@ export default function LeaveManagementSection({
                           <button
                             type="button"
                             onClick={() => setPrintableApp(app)}
-                            className="bg-blue-600/25 hover:bg-blue-600 text-blue-200 hover:text-white border border-blue-500/40 px-2.5 py-1 rounded text-[10px] font-black transition"
+                            className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-300 px-2.5 py-1 rounded text-[10px] font-black transition"
                             title="Open official Civil Service Form No. 6 printout"
                           >
                             🖨️ CS Form 6
@@ -1415,7 +1415,7 @@ export default function LeaveManagementSection({
                                 <button
                                   type="button"
                                   onClick={() => handleQuickDecision(app, 'Approved')}
-                                  className="bg-emerald-600/25 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 px-2 py-1 rounded text-[10px] font-black transition"
+                                  className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-300 px-2 py-1 rounded text-[10px] font-black transition"
                                   title="Approve application & compute Section 7.A"
                                 >
                                   ✅
@@ -1425,7 +1425,7 @@ export default function LeaveManagementSection({
                                 <button
                                   type="button"
                                   onClick={() => handleQuickDecision(app, 'Disapproved')}
-                                  className="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 px-2 py-1 rounded text-[10px] font-black transition"
+                                  className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 px-2 py-1 rounded text-[10px] font-black transition"
                                   title="Disapprove (Exigency of Service — 0 deducted)"
                                 >
                                   ⛔
@@ -1434,14 +1434,14 @@ export default function LeaveManagementSection({
                               <button
                                 type="button"
                                 onClick={() => openEditApplicationModal(app)}
-                                className="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 px-2 py-1 rounded text-[10px] font-bold transition"
+                                className="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-slate-950 border border-amber-300 px-2 py-1 rounded text-[10px] font-bold transition"
                               >
                                 ✏️
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteApp(app)}
-                                className="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 px-2 py-1 rounded text-[10px] font-bold transition"
+                                className="bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-300 px-2 py-1 rounded text-[10px] font-bold transition"
                               >
                                 🗑️
                               </button>
@@ -1468,16 +1468,16 @@ export default function LeaveManagementSection({
 
       {/* MODAL 2: EDIT / SET LEAVE CREDITS LEDGER */}
       {showBalanceModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-white backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-300 rounded-2xl w-full max-w-xl p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
-                <span className="text-[10px] font-black uppercase text-emerald-400 tracking-widest">
+                <span className="text-[10px] font-black uppercase text-emerald-700 tracking-widest">
                   Leave Credits Baseline &amp; Service Credits
                 </span>
-                <h4 className="text-base font-black text-white">{balForm.employeeName || balForm.employeeKey}</h4>
+                <h4 className="text-base font-black text-slate-900">{balForm.employeeName || balForm.employeeKey}</h4>
               </div>
-              <button type="button" onClick={() => setShowBalanceModal(false)} className="text-slate-400 hover:text-white font-black">
+              <button type="button" onClick={() => setShowBalanceModal(false)} className="text-slate-500 hover:text-slate-900 font-black">
                 ✕
               </button>
             </div>
@@ -1485,112 +1485,112 @@ export default function LeaveManagementSection({
             <form onSubmit={handleSaveBalance} className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Personnel Leave Framework</label>
+                  <label className="text-[10px] font-bold uppercase text-slate-500">Personnel Leave Framework</label>
                   <select
                     value={balForm.personnelGroup}
                     onChange={(e) => setBalForm({ ...balForm, personnelGroup: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold"
+                    className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-bold"
                   >
                     <option value="Non-Teaching">Non-Teaching (VL / SL / FL / SPL)</option>
                     <option value="Teaching">Teaching (PVP / Service Credits / WL)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">As Of Date</label>
+                  <label className="text-[10px] font-bold uppercase text-slate-500">As Of Date</label>
                   <input
                     type="date"
                     value={balForm.asOfDate}
                     onChange={(e) => setBalForm({ ...balForm, asOfDate: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-[10px] font-bold uppercase text-emerald-300">Total VL Earned</label>
+                  <label className="text-[10px] font-bold uppercase text-emerald-700">Total VL Earned</label>
                   <input
                     type="number"
                     step="0.001"
                     value={balForm.vlEarned}
                     onChange={(e) => setBalForm({ ...balForm, vlEarned: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                    className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold uppercase text-sky-300">Total SL Earned</label>
+                  <label className="text-[10px] font-bold uppercase text-sky-700">Total SL Earned</label>
                   <input
                     type="number"
                     step="0.001"
                     value={balForm.slEarned}
                     onChange={(e) => setBalForm({ ...balForm, slEarned: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                    className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold uppercase text-amber-300">Service Credits (VSC)</label>
+                  <label className="text-[10px] font-bold uppercase text-amber-700">Service Credits (VSC)</label>
                   <input
                     type="number"
                     step="0.5"
                     value={balForm.serviceCredits}
                     onChange={(e) => setBalForm({ ...balForm, serviceCredits: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                    className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-4 gap-2">
                 <div>
-                  <label className="text-[10px] font-bold text-slate-400">Wellness/yr</label>
+                  <label className="text-[10px] font-bold text-slate-500">Wellness/yr</label>
                   <input
                     type="number"
                     value={balForm.wellnessQuota}
                     onChange={(e) => setBalForm({ ...balForm, wellnessQuota: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white font-mono"
+                    className="w-full mt-1 bg-slate-50 border border-slate-300 rounded px-2 py-1.5 text-slate-900 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-slate-400">SPL/yr</label>
+                  <label className="text-[10px] font-bold text-slate-500">SPL/yr</label>
                   <input
                     type="number"
                     value={balForm.splQuota}
                     onChange={(e) => setBalForm({ ...balForm, splQuota: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white font-mono"
+                    className="w-full mt-1 bg-slate-50 border border-slate-300 rounded px-2 py-1.5 text-slate-900 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-slate-400">Forced/yr</label>
+                  <label className="text-[10px] font-bold text-slate-500">Forced/yr</label>
                   <input
                     type="number"
                     value={balForm.forcedLeaveQuota}
                     onChange={(e) => setBalForm({ ...balForm, forcedLeaveQuota: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white font-mono"
+                    className="w-full mt-1 bg-slate-50 border border-slate-300 rounded px-2 py-1.5 text-slate-900 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-slate-400">Calamity/yr</label>
+                  <label className="text-[10px] font-bold text-slate-500">Calamity/yr</label>
                   <input
                     type="number"
                     value={balForm.calamityQuota}
                     onChange={(e) => setBalForm({ ...balForm, calamityQuota: e.target.value })}
-                    className="w-full mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white font-mono"
+                    className="w-full mt-1 bg-slate-50 border border-slate-300 rounded px-2 py-1.5 text-slate-900 font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] font-bold uppercase text-slate-400">Remarks / Basis</label>
+                <label className="text-[10px] font-bold uppercase text-slate-500">Remarks / Basis</label>
                 <input
                   type="text"
                   value={balForm.remarks}
                   onChange={(e) => setBalForm({ ...balForm, remarks: e.target.value })}
-                  className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-900"
                   placeholder="e.g. Verified Leave Card Balance + DO 53 VSC"
                 />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowBalanceModal(false)} className="bg-slate-800 text-slate-300 px-4 py-2 rounded-xl font-bold">
+                <button type="button" onClick={() => setShowBalanceModal(false)} className="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl font-bold">
                   Cancel
                 </button>
                 <button type="submit" disabled={savingBal} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-2 rounded-xl">
@@ -1604,7 +1604,7 @@ export default function LeaveManagementSection({
 
       {/* MODAL 3: PRINTABLE OFFICIAL CIVIL SERVICE FORM NO. 6 (REVISED 2020, ANNEX A) */}
       {printableApp && (
-        <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto print:static print:bg-white print:p-0">
+        <div className="fixed inset-0 z-50 bg-white backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto print:static print:bg-white print:p-0">
           <div className="bg-white text-slate-900 rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto shadow-2xl p-6 md:p-8 space-y-4 print:shadow-none print:max-h-none print:rounded-none print:p-4">
             <div className="flex items-center justify-between border-b border-slate-300 pb-3 print:hidden">
               <span className="text-xs font-black uppercase text-slate-700">
@@ -1629,7 +1629,7 @@ export default function LeaveManagementSection({
             </div>
 
             {/* Government Form Body */}
-            <div className="border-2 border-slate-900 p-4 text-[11px] leading-snug font-serif space-y-3">
+            <div className="border-2 border-slate-200 p-4 text-[11px] leading-snug font-serif space-y-3">
               <div className="flex justify-between text-[10px] font-sans font-bold">
                 <span>Civil Service Form No. 6<br />Revised 2020</span>
                 <span>ANNEX A</span>
@@ -1639,27 +1639,27 @@ export default function LeaveManagementSection({
                 <div className="text-xs font-bold">Department of Education</div>
                 <div className="text-xs font-black uppercase">SCHOOLS DIVISION OFFICE OF PANGASINAN II</div>
                 <div className="text-[10px]">Canarvacanan, Binalonan, Pangasinan</div>
-                <div className="text-sm font-black uppercase tracking-wider mt-2 border-y border-slate-900 py-1 bg-slate-100">
+                <div className="text-sm font-black uppercase tracking-wider mt-2 border-y border-slate-200 py-1 bg-slate-100">
                   APPLICATION FOR LEAVE
                 </div>
               </div>
 
-              <div className="grid grid-cols-12 border border-slate-900">
-                <div className="col-span-5 p-2 border-r border-b border-slate-900">
+              <div className="grid grid-cols-12 border border-slate-200">
+                <div className="col-span-5 p-2 border-r border-b border-slate-200">
                   <div className="text-[9px] font-sans font-bold uppercase">1. OFFICE / DEPARTMENT</div>
                   <div className="font-bold mt-0.5">{printableApp.officeDepartment}</div>
                 </div>
-                <div className="col-span-7 p-2 border-b border-slate-900">
+                <div className="col-span-7 p-2 border-b border-slate-200">
                   <div className="text-[9px] font-sans font-bold uppercase">2. NAME (Last, First, Middle)</div>
                   <div className="font-black text-xs mt-0.5">
                     {printableApp.lastName}, {printableApp.firstName} {printableApp.middleName}
                   </div>
                 </div>
-                <div className="col-span-4 p-2 border-r border-slate-900">
+                <div className="col-span-4 p-2 border-r border-slate-200">
                   <div className="text-[9px] font-sans font-bold uppercase">3. DATE OF FILING</div>
                   <div className="font-bold mt-0.5">{printableApp.dateOfFiling}</div>
                 </div>
-                <div className="col-span-5 p-2 border-r border-slate-900">
+                <div className="col-span-5 p-2 border-r border-slate-200">
                   <div className="text-[9px] font-sans font-bold uppercase">4. POSITION</div>
                   <div className="font-bold mt-0.5">{printableApp.position}</div>
                 </div>
@@ -1669,12 +1669,12 @@ export default function LeaveManagementSection({
                 </div>
               </div>
 
-              <div className="text-center font-sans text-[11px] font-black uppercase border border-slate-900 bg-slate-100 py-0.5">
+              <div className="text-center font-sans text-[11px] font-black uppercase border border-slate-200 bg-slate-100 py-0.5">
                 6. DETAILS OF APPLICATION
               </div>
 
-              <div className="grid grid-cols-12 border border-slate-900">
-                <div className="col-span-7 p-2 border-r border-b border-slate-900 space-y-0.5">
+              <div className="grid grid-cols-12 border border-slate-200">
+                <div className="col-span-7 p-2 border-r border-b border-slate-200 space-y-0.5">
                   <div className="text-[9px] font-sans font-bold uppercase mb-1">6.A TYPE OF LEAVE TO BE AVAILED OF</div>
                   {LEAVE_TYPES.filter((t) => t.code !== 'VSC').map((t) => {
                     const selectedMeta = getLeaveTypeMeta(printableApp.leaveType);
@@ -1683,7 +1683,7 @@ export default function LeaveManagementSection({
                       (t.code === 'OTHERS' && (selectedMeta.code === 'WL' || selectedMeta.code === 'OTHERS'));
                     return (
                       <div key={t.code} className="flex items-start gap-1.5 text-[10px]">
-                        <span className="inline-block w-3.5 h-3.5 border border-slate-900 text-center leading-3 font-bold flex-shrink-0">
+                        <span className="inline-block w-3.5 h-3.5 border border-slate-200 text-center leading-3 font-bold flex-shrink-0">
                           {checked ? '✓' : ''}
                         </span>
                         <span>
@@ -1698,7 +1698,7 @@ export default function LeaveManagementSection({
                     );
                   })}
                 </div>
-                <div className="col-span-5 p-2 border-b border-slate-900 space-y-1.5 text-[10px]">
+                <div className="col-span-5 p-2 border-b border-slate-200 space-y-1.5 text-[10px]">
                   <div className="text-[9px] font-sans font-bold uppercase">6.B DETAILS OF LEAVE</div>
                   <div><strong>Detail Category:</strong> {printableApp.leaveDetailsType}</div>
                   {printableApp.leaveDetailsSpecify && (
@@ -1706,7 +1706,7 @@ export default function LeaveManagementSection({
                   )}
                 </div>
 
-                <div className="col-span-7 p-2 border-r border-slate-900">
+                <div className="col-span-7 p-2 border-r border-slate-200">
                   <div className="text-[9px] font-sans font-bold uppercase">6.C NUMBER OF WORKING DAYS APPLIED FOR</div>
                   <div className="font-black text-xs mt-0.5">{printableApp.workingDaysApplied} DAY(S)</div>
                   <div className="text-[9px] font-sans font-bold uppercase mt-2">INCLUSIVE DATES</div>
@@ -1718,45 +1718,45 @@ export default function LeaveManagementSection({
                     <div>[{printableApp.commutation === 'Not Requested' ? '✓' : ' '}] Not Requested</div>
                     <div>[{printableApp.commutation === 'Requested' ? '✓' : ' '}] Requested</div>
                   </div>
-                  <div className="mt-6 border-t border-slate-900 text-center text-[9px] pt-0.5">
+                  <div className="mt-6 border-t border-slate-200 text-center text-[9px] pt-0.5">
                     (Signature of Applicant)
                   </div>
                 </div>
               </div>
 
-              <div className="text-center font-sans text-[11px] font-black uppercase border border-slate-900 bg-slate-100 py-0.5">
+              <div className="text-center font-sans text-[11px] font-black uppercase border border-slate-200 bg-slate-100 py-0.5">
                 7. DETAILS OF ACTION ON APPLICATION
               </div>
 
-              <div className="grid grid-cols-12 border border-slate-900">
-                <div className="col-span-6 p-2 border-r border-b border-slate-900 space-y-1.5">
+              <div className="grid grid-cols-12 border border-slate-200">
+                <div className="col-span-6 p-2 border-r border-b border-slate-200 space-y-1.5">
                   <div className="text-[9px] font-sans font-bold uppercase">
                     7.A CERTIFICATION OF LEAVE CREDITS (As of {printableApp.certAsOfDate || printableApp.dateOfFiling})
                   </div>
-                  <table className="w-full border border-slate-900 text-center text-[10px]">
+                  <table className="w-full border border-slate-200 text-center text-[10px]">
                     <thead>
-                      <tr className="border-b border-slate-900 bg-slate-100">
-                        <th className="p-1 text-left border-r border-slate-900">Particulars</th>
-                        <th className="p-1 border-r border-slate-900">
+                      <tr className="border-b border-slate-200 bg-slate-100">
+                        <th className="p-1 text-left border-r border-slate-200">Particulars</th>
+                        <th className="p-1 border-r border-slate-200">
                           {getLeaveTypeMeta(printableApp.leaveType).code === 'WL' ? 'Wellness / VL' : 'Vacation Leave'}
                         </th>
                         <th className="p-1">Sick Leave / VSC</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-b border-slate-900">
-                        <td className="p-1 text-left border-r border-slate-900">Total Earned</td>
-                        <td className="p-1 border-r border-slate-900 font-bold">{printableApp.vlTotalEarned}</td>
+                      <tr className="border-b border-slate-200">
+                        <td className="p-1 text-left border-r border-slate-200">Total Earned</td>
+                        <td className="p-1 border-r border-slate-200 font-bold">{printableApp.vlTotalEarned}</td>
                         <td className="p-1 font-bold">{printableApp.slTotalEarned}</td>
                       </tr>
-                      <tr className="border-b border-slate-900">
-                        <td className="p-1 text-left border-r border-slate-900">Less this application</td>
-                        <td className="p-1 border-r border-slate-900 font-bold">{printableApp.vlLessThisApp}</td>
+                      <tr className="border-b border-slate-200">
+                        <td className="p-1 text-left border-r border-slate-200">Less this application</td>
+                        <td className="p-1 border-r border-slate-200 font-bold">{printableApp.vlLessThisApp}</td>
                         <td className="p-1 font-bold">{printableApp.slLessThisApp}</td>
                       </tr>
                       <tr>
-                        <td className="p-1 text-left border-r border-slate-900 font-bold">Balance</td>
-                        <td className="p-1 border-r border-slate-900 font-black">{printableApp.vlBalance}</td>
+                        <td className="p-1 text-left border-r border-slate-200 font-bold">Balance</td>
+                        <td className="p-1 border-r border-slate-200 font-black">{printableApp.vlBalance}</td>
                         <td className="p-1 font-black">{printableApp.slBalance}</td>
                       </tr>
                     </tbody>
@@ -1767,7 +1767,7 @@ export default function LeaveManagementSection({
                   </div>
                 </div>
 
-                <div className="col-span-6 p-2 border-b border-slate-900 space-y-2">
+                <div className="col-span-6 p-2 border-b border-slate-200 space-y-2">
                   <div className="text-[9px] font-sans font-bold uppercase">7.B RECOMMENDATION</div>
                   <div className="text-[10px] space-y-1">
                     <div>[{printableApp.recommendation === 'For approval' ? '✓' : ' '}] For approval</div>
@@ -1782,7 +1782,7 @@ export default function LeaveManagementSection({
                   </div>
                 </div>
 
-                <div className="col-span-6 p-2 border-r border-slate-900 text-[10px]">
+                <div className="col-span-6 p-2 border-r border-slate-200 text-[10px]">
                   <div className="text-[9px] font-sans font-bold uppercase">7.C APPROVED FOR:</div>
                   <div className="mt-1">{printableApp.approvedDaysWithPay || 0} days with pay</div>
                   <div>{printableApp.approvedDaysWithoutPay || 0} days without pay</div>

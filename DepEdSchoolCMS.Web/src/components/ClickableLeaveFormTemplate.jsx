@@ -193,7 +193,7 @@ export default function ClickableLeaveFormTemplate({
               ? Math.max(0, Number((prior.vscRemaining - days).toFixed(2)))
               : null,
           active: selectedMeta.code === 'VSC' || selectedMeta.code === 'SL',
-          accent: 'border-emerald-500/40 text-emerald-300'
+          accent: 'border-emerald-300 text-emerald-700'
         },
         {
           code: 'WL',
@@ -205,7 +205,7 @@ export default function ClickableLeaveFormTemplate({
               ? `${Math.max(0, Number((prior.wlRemainingYear - days).toFixed(2)))}/${prior.wlQuota}`
               : null,
           active: selectedMeta.code === 'WL',
-          accent: 'border-purple-500/40 text-purple-300'
+          accent: 'border-purple-300 text-purple-700'
         },
         {
           code: 'CALAMITY',
@@ -217,7 +217,7 @@ export default function ClickableLeaveFormTemplate({
               ? `${Math.max(0, Number((prior.calamityRemainingYear - days).toFixed(2)))}/${prior.calamityQuota}`
               : null,
           active: selectedMeta.code === 'CALAMITY',
-          accent: 'border-rose-500/40 text-rose-300'
+          accent: 'border-rose-300 text-rose-700'
         },
         {
           code: 'SOLO',
@@ -229,7 +229,7 @@ export default function ClickableLeaveFormTemplate({
               ? `${Math.max(0, Number((prior.soloRemainingYear - days).toFixed(2)))}/7`
               : null,
           active: selectedMeta.code === 'SOLO',
-          accent: 'border-sky-500/40 text-sky-300'
+          accent: 'border-sky-300 text-sky-700'
         }
       ];
     }
@@ -245,7 +245,7 @@ export default function ClickableLeaveFormTemplate({
             ? Math.max(0, Number((prior.vlRemaining - days).toFixed(3)))
             : null,
         active: selectedMeta.code === 'VL',
-        accent: 'border-emerald-500/40 text-emerald-300'
+        accent: 'border-emerald-300 text-emerald-700'
       },
       {
         code: 'SL',
@@ -257,7 +257,7 @@ export default function ClickableLeaveFormTemplate({
             ? Math.max(0, Number((prior.slRemaining - days).toFixed(3)))
             : null,
         active: selectedMeta.code === 'SL',
-        accent: 'border-sky-500/40 text-sky-300'
+        accent: 'border-sky-300 text-sky-700'
       },
       {
         code: 'FL',
@@ -269,7 +269,7 @@ export default function ClickableLeaveFormTemplate({
             ? `${Math.max(0, Number((prior.flRemainingYear - days).toFixed(2)))}/${prior.flQuota}`
             : null,
         active: selectedMeta.code === 'FL',
-        accent: 'border-amber-500/40 text-amber-300'
+        accent: 'border-amber-300 text-amber-700'
       },
       {
         code: 'SPL',
@@ -281,7 +281,7 @@ export default function ClickableLeaveFormTemplate({
             ? `${Math.max(0, Number((prior.splRemainingYear - days).toFixed(2)))}/${prior.splQuota}`
             : null,
         active: selectedMeta.code === 'SPL',
-        accent: 'border-indigo-500/40 text-indigo-300'
+        accent: 'border-indigo-300 text-indigo-700'
       },
       {
         code: 'WL',
@@ -293,7 +293,7 @@ export default function ClickableLeaveFormTemplate({
             ? `${Math.max(0, Number((prior.wlRemainingYear - days).toFixed(2)))}/${prior.wlQuota}`
             : null,
         active: selectedMeta.code === 'WL',
-        accent: 'border-purple-500/40 text-purple-300'
+        accent: 'border-purple-300 text-purple-700'
       },
       {
         code: 'CALAMITY',
@@ -305,7 +305,7 @@ export default function ClickableLeaveFormTemplate({
             ? `${Math.max(0, Number((prior.calamityRemainingYear - days).toFixed(2)))}/${prior.calamityQuota}`
             : null,
         active: selectedMeta.code === 'CALAMITY',
-        accent: 'border-rose-500/40 text-rose-300'
+        accent: 'border-rose-300 text-rose-700'
       }
     ];
   }, [prior, appForm.workingDaysApplied, appForm.status, appForm.recommendation, isTeaching, selectedMeta.code]);
@@ -315,13 +315,13 @@ export default function ClickableLeaveFormTemplate({
   return (
     <form onSubmit={onSubmitApplication} className="space-y-5 print:space-y-2">
       {/* STEP 1 BAR: ZERO-TYPING STAFF SELECTOR & LIVE CREDIT MONITOR */}
-      <div className="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 md:p-5 space-y-4 print:hidden">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5 space-y-4 print:hidden">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+            <span className="text-[10px] font-black uppercase tracking-widest text-amber-700">
               1-Click Automated Filing &amp; Credit Monitor
             </span>
-            <h4 className="text-sm font-black text-white">
+            <h4 className="text-sm font-black text-slate-900">
               Select Staff Account &rarr; Click Leave Checkboxes Below &rarr; Submit or Print CS Form No. 6
             </h4>
           </div>
@@ -332,7 +332,7 @@ export default function ClickableLeaveFormTemplate({
               onChange={(e) => {
                 if (onSelectEmployeeKey) onSelectEmployeeKey(e.target.value);
               }}
-              className="bg-slate-950 border border-amber-400/50 rounded-xl px-3 py-2 text-xs text-white font-black min-w-[260px]"
+              className="bg-slate-50 border border-amber-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-black min-w-[260px]"
             >
               <option value="">-- Choose Personnel (Auto-Fills Form) --</option>
               {employeeRoster.map((emp) => (
@@ -344,7 +344,7 @@ export default function ClickableLeaveFormTemplate({
             <button
               type="button"
               onClick={() => setShowHeaderOverrides((v) => !v)}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold px-3 py-2 rounded-xl text-[11px]"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold px-3 py-2 rounded-xl text-[11px]"
             >
               {showHeaderOverrides ? 'Hide Manual Edits' : '✏️ Edit Header / Signatories'}
             </button>
@@ -353,8 +353,8 @@ export default function ClickableLeaveFormTemplate({
 
         {/* Clickable Live Leave Credit Monitor Cards */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[10px] text-slate-400">
-            <span className="font-bold uppercase tracking-wider text-emerald-300">
+          <div className="flex items-center justify-between text-[10px] text-slate-500">
+            <span className="font-bold uppercase tracking-wider text-emerald-700">
               📊 Live Leave Credits Monitor (Click any card to select that leave on CS Form No. 6)
             </span>
             <span>
@@ -371,64 +371,64 @@ export default function ClickableLeaveFormTemplate({
                   const found = LEAVE_TYPES.find((t) => t.code === tile.code);
                   if (found) selectLeaveTypeOnForm(found);
                 }}
-                className={`text-left p-3 rounded-xl border transition bg-slate-950/85 hover:bg-slate-900 ${
+                className={`text-left p-3 rounded-xl border transition bg-slate-50 hover:bg-white ${
                   tile.active
-                    ? 'ring-2 ring-amber-400 border-amber-400 bg-amber-400/10'
+                    ? 'ring-2 ring-amber-400 border-amber-400 bg-amber-50'
                     : tile.accent
                 }`}
               >
-                <div className="text-[10px] font-black uppercase text-slate-300 truncate">{tile.title}</div>
+                <div className="text-[10px] font-black uppercase text-slate-700 truncate">{tile.title}</div>
                 <div className={`text-lg font-black font-mono mt-0.5 ${tile.accent.split(' ')[1]}`}>
                   {tile.current}d
                   {tile.after !== null && (
-                    <span className="text-xs text-amber-300 ml-1.5">&rarr; {tile.after}d</span>
+                    <span className="text-xs text-amber-700 ml-1.5">&rarr; {tile.after}d</span>
                   )}
                 </div>
-                <div className="text-[9px] text-slate-400 truncate">{tile.sub}</div>
+                <div className="text-[9px] text-slate-500 truncate">{tile.sub}</div>
               </button>
             ))}
           </div>
         </div>
 
         {/* Quick 1-Click Date Presets + Multi-Date Tag Builder */}
-        <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-3 space-y-2.5">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] font-black uppercase text-sky-300">
+            <span className="text-[10px] font-black uppercase text-sky-700">
               📅 Quick Inclusive Dates Builder (No Typing Required)
             </span>
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => applyQuickDates(nextWorkdays(1, 0))}
-                className="bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
+                className="bg-slate-100 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
               >
                 Today (1d)
               </button>
               <button
                 type="button"
                 onClick={() => applyQuickDates(nextWorkdays(1, 1))}
-                className="bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
+                className="bg-slate-100 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
               >
                 Next Workday (1d)
               </button>
               <button
                 type="button"
                 onClick={() => applyQuickDates(nextWorkdays(2, 1))}
-                className="bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
+                className="bg-slate-100 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
               >
                 Next 2 Workdays
               </button>
               <button
                 type="button"
                 onClick={() => applyQuickDates(nextWorkdays(3, 1))}
-                className="bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
+                className="bg-slate-100 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
               >
                 Next 3 Workdays
               </button>
               <button
                 type="button"
                 onClick={() => applyQuickDates(nextWorkdays(5, 1))}
-                className="bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
+                className="bg-slate-100 hover:bg-blue-600 text-slate-200 hover:text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition"
               >
                 5 Workdays (FL/WL)
               </button>
@@ -437,33 +437,33 @@ export default function ClickableLeaveFormTemplate({
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end text-xs">
             <div className="md:col-span-3">
-              <label className="text-[10px] text-slate-400">Pick Staggered Date (Click to Add)</label>
+              <label className="text-[10px] text-slate-500">Pick Staggered Date (Click to Add)</label>
               <div className="flex gap-1 mt-0.5">
                 <input
                   type="date"
                   value={singlePickDate}
                   onChange={(e) => handleAddSingleDate(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-[11px]"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900 text-[11px]"
                 />
               </div>
             </div>
 
             <div className="md:col-span-2">
-              <label className="text-[10px] text-slate-400">Or Range From</label>
+              <label className="text-[10px] text-slate-500">Or Range From</label>
               <input
                 type="date"
                 value={rangeStart}
                 onChange={(e) => setRangeStart(e.target.value)}
-                className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-[11px]"
+                className="w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900 text-[11px]"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="text-[10px] text-slate-400">To Date</label>
+              <label className="text-[10px] text-slate-500">To Date</label>
               <input
                 type="date"
                 value={rangeEnd}
                 onChange={(e) => setRangeEnd(e.target.value)}
-                className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white text-[11px]"
+                className="w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900 text-[11px]"
               />
             </div>
             <div className="md:col-span-2 flex items-center gap-2">
@@ -476,7 +476,7 @@ export default function ClickableLeaveFormTemplate({
               </button>
             </div>
             <div className="md:col-span-3 flex items-center justify-between gap-2">
-              <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={excludeWeekends}
@@ -488,7 +488,7 @@ export default function ClickableLeaveFormTemplate({
                 <button
                   type="button"
                   onClick={() => applyQuickDates([])}
-                  className="text-[10px] text-rose-300 hover:text-rose-200 font-bold"
+                  className="text-[10px] text-rose-700 hover:text-rose-700 font-bold"
                 >
                   Clear Dates
                 </button>
@@ -503,7 +503,7 @@ export default function ClickableLeaveFormTemplate({
                   key={d}
                   type="button"
                   onClick={() => handleAddSingleDate(d)}
-                  className="bg-blue-600/25 border border-blue-400/40 text-blue-200 px-2 py-0.5 rounded-full text-[10px] font-bold hover:bg-rose-600/30 hover:border-rose-400"
+                  className="bg-blue-50 border border-blue-300 text-blue-700 px-2 py-0.5 rounded-full text-[10px] font-bold hover:bg-rose-50 hover:border-rose-400"
                   title="Click to remove date"
                 >
                   {d} ✕
@@ -513,8 +513,8 @@ export default function ClickableLeaveFormTemplate({
           )}
 
           {/* Quick Reason Chips for 6.B */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800/80">
-            <span className="text-[10px] font-bold text-slate-400 mr-1">6.B Quick Details:</span>
+          <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200">
+            <span className="text-[10px] font-bold text-slate-500 mr-1">6.B Quick Details:</span>
             {reasonChips.map((chip) => (
               <button
                 key={chip}
@@ -523,7 +523,7 @@ export default function ClickableLeaveFormTemplate({
                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
                   appForm.leaveDetailsSpecify === chip
                     ? 'bg-amber-400 text-slate-950 border-amber-300'
-                    : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-slate-500'
                 }`}
               >
                 {chip}
@@ -536,12 +536,12 @@ export default function ClickableLeaveFormTemplate({
         {(computedSec7?.compliance?.warnings?.length > 0 || computedSec7?.compliance?.infos?.length > 0) && (
           <div className="space-y-1.5">
             {computedSec7.compliance.warnings.map((w, idx) => (
-              <div key={idx} className="bg-rose-950/70 border border-rose-500/40 text-rose-200 px-3 py-1.5 rounded-lg text-[11px] font-bold">
+              <div key={idx} className="bg-rose-50 border border-rose-300 text-rose-700 px-3 py-1.5 rounded-lg text-[11px] font-bold">
                 ⚠️ {w}
               </div>
             ))}
             {computedSec7.compliance.infos.map((inf, idx) => (
-              <div key={idx} className="bg-sky-950/70 border border-sky-500/40 text-sky-200 px-3 py-1.5 rounded-lg text-[11px]">
+              <div key={idx} className="bg-sky-50 border border-sky-300 text-sky-700 px-3 py-1.5 rounded-lg text-[11px]">
                 ℹ️ {inf}
               </div>
             ))}
@@ -550,59 +550,59 @@ export default function ClickableLeaveFormTemplate({
 
         {/* Optional Manual Overrides Drawer */}
         {showHeaderOverrides && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
             <div>
-              <label className="text-[10px] text-slate-400 font-bold">Office / Department</label>
+              <label className="text-[10px] text-slate-500 font-bold">Office / Department</label>
               <input
                 type="text"
                 value={appForm.officeDepartment}
                 onChange={(e) => setAppForm({ ...appForm, officeDepartment: e.target.value })}
-                className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                className="w-full mt-0.5 bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900"
               />
             </div>
             <div>
-              <label className="text-[10px] text-slate-400 font-bold">Position</label>
+              <label className="text-[10px] text-slate-500 font-bold">Position</label>
               <input
                 type="text"
                 value={appForm.position}
                 onChange={(e) => setAppForm({ ...appForm, position: e.target.value })}
-                className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                className="w-full mt-0.5 bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900"
               />
             </div>
             <div>
-              <label className="text-[10px] text-slate-400 font-bold">Monthly Salary (₱)</label>
+              <label className="text-[10px] text-slate-500 font-bold">Monthly Salary (₱)</label>
               <input
                 type="number"
                 value={appForm.salary}
                 onChange={(e) => setAppForm({ ...appForm, salary: e.target.value })}
-                className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono"
+                className="w-full mt-0.5 bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900 font-mono"
               />
             </div>
             <div>
-              <label className="text-[10px] text-slate-400 font-bold">Certifying AO (7.A)</label>
+              <label className="text-[10px] text-slate-500 font-bold">Certifying AO (7.A)</label>
               <input
                 type="text"
                 value={appForm.certifyingOfficerName}
                 onChange={(e) => setAppForm({ ...appForm, certifyingOfficerName: e.target.value })}
-                className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                className="w-full mt-0.5 bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900"
               />
             </div>
             <div>
-              <label className="text-[10px] text-slate-400 font-bold">Recommending Principal/TIC (7.B)</label>
+              <label className="text-[10px] text-slate-500 font-bold">Recommending Principal/TIC (7.B)</label>
               <input
                 type="text"
                 value={appForm.recommendingOfficerName}
                 onChange={(e) => setAppForm({ ...appForm, recommendingOfficerName: e.target.value })}
-                className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                className="w-full mt-0.5 bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900"
               />
             </div>
             <div>
-              <label className="text-[10px] text-slate-400 font-bold">Approving Official (7.C)</label>
+              <label className="text-[10px] text-slate-500 font-bold">Approving Official (7.C)</label>
               <input
                 type="text"
                 value={appForm.approvingOfficerName}
                 onChange={(e) => setAppForm({ ...appForm, approvingOfficerName: e.target.value })}
-                className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                className="w-full mt-0.5 bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900"
               />
             </div>
           </div>
@@ -611,7 +611,7 @@ export default function ClickableLeaveFormTemplate({
 
       {/* OFFICIAL INTERACTIVE CLICKABLE CS FORM NO. 6 (REVISED 2020, ANNEX A) PAPER TEMPLATE */}
       <div className="bg-white text-slate-900 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl border border-slate-300 print:shadow-none print:border-0 print:rounded-none print:p-2">
-        <div className="border-2 border-slate-900 p-3 sm:p-4 text-[11px] leading-snug font-serif space-y-2.5">
+        <div className="border-2 border-slate-200 p-3 sm:p-4 text-[11px] leading-snug font-serif space-y-2.5">
           <div className="flex justify-between text-[10px] font-sans font-bold">
             <span>
               Civil Service Form No. 6
@@ -626,24 +626,24 @@ export default function ClickableLeaveFormTemplate({
             <div className="text-xs font-bold">Department of Education</div>
             <div className="text-xs font-black uppercase">SCHOOLS DIVISION OFFICE OF PANGASINAN II</div>
             <div className="text-[10px]">Canarvacanan, Binalonan, Pangasinan</div>
-            <div className="text-sm font-black uppercase tracking-wider mt-1.5 border-y border-slate-900 py-1 bg-slate-100">
+            <div className="text-sm font-black uppercase tracking-wider mt-1.5 border-y border-slate-200 py-1 bg-slate-100">
               APPLICATION FOR LEAVE
             </div>
           </div>
 
           {/* 1 - 5 Header Auto-Populated */}
-          <div className="grid grid-cols-12 border border-slate-900 font-sans">
-            <div className="col-span-12 md:col-span-5 p-2 border-b md:border-r border-slate-900">
+          <div className="grid grid-cols-12 border border-slate-200 font-sans">
+            <div className="col-span-12 md:col-span-5 p-2 border-b md:border-r border-slate-200">
               <div className="text-[9px] font-bold uppercase text-slate-600">1. OFFICE / DEPARTMENT (Auto-Filled)</div>
               <div className="font-bold text-xs text-slate-950 mt-0.5">{appForm.officeDepartment || '—'}</div>
             </div>
-            <div className="col-span-12 md:col-span-7 p-2 border-b border-slate-900">
+            <div className="col-span-12 md:col-span-7 p-2 border-b border-slate-200">
               <div className="text-[9px] font-bold uppercase text-slate-600">2. NAME (Last, First, Middle — Auto-Filled)</div>
               <div className="font-black text-xs text-blue-950 mt-0.5">
                 {appForm.lastName || 'SELECT STAFF'}, {appForm.firstName || ''} {appForm.middleName || ''}
               </div>
             </div>
-            <div className="col-span-6 md:col-span-4 p-2 border-r border-slate-900">
+            <div className="col-span-6 md:col-span-4 p-2 border-r border-slate-200">
               <div className="text-[9px] font-bold uppercase text-slate-600">3. DATE OF FILING</div>
               <input
                 type="date"
@@ -652,11 +652,11 @@ export default function ClickableLeaveFormTemplate({
                 className="font-bold text-xs bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5 mt-0.5 print:border-0 print:bg-transparent print:p-0"
               />
             </div>
-            <div className="col-span-6 md:col-span-5 p-2 md:border-r border-slate-900">
+            <div className="col-span-6 md:col-span-5 p-2 md:border-r border-slate-200">
               <div className="text-[9px] font-bold uppercase text-slate-600">4. POSITION</div>
               <div className="font-bold text-xs mt-0.5">{appForm.position || '—'}</div>
             </div>
-            <div className="col-span-12 md:col-span-3 p-2 border-t md:border-t-0 border-slate-900">
+            <div className="col-span-12 md:col-span-3 p-2 border-t md:border-t-0 border-slate-200">
               <div className="text-[9px] font-bold uppercase text-slate-600">5. SALARY</div>
               <div className="font-bold text-xs mt-0.5">
                 {appForm.salary ? `₱${Number(appForm.salary).toLocaleString('en-US')}` : '—'}
@@ -664,13 +664,13 @@ export default function ClickableLeaveFormTemplate({
             </div>
           </div>
 
-          <div className="text-center font-sans text-[11px] font-black uppercase border border-slate-900 bg-slate-100 py-0.5">
+          <div className="text-center font-sans text-[11px] font-black uppercase border border-slate-200 bg-slate-100 py-0.5">
             6. DETAILS OF APPLICATION (CLICK TO SELECT — NO MANUAL TYPING)
           </div>
 
-          <div className="grid grid-cols-12 border border-slate-900">
+          <div className="grid grid-cols-12 border border-slate-200">
             {/* 6.A Clickable Checkboxes */}
-            <div className="col-span-12 md:col-span-7 p-2 border-b md:border-r border-slate-900 space-y-1">
+            <div className="col-span-12 md:col-span-7 p-2 border-b md:border-r border-slate-200 space-y-1">
               <div className="text-[9px] font-sans font-bold uppercase mb-1 text-slate-700">
                 6.A TYPE OF LEAVE TO BE AVAILED OF (Click any box below)
               </div>
@@ -689,7 +689,7 @@ export default function ClickableLeaveFormTemplate({
                   >
                     <span
                       className={`inline-flex items-center justify-center w-4 h-4 border text-[11px] font-black flex-shrink-0 mt-0.5 ${
-                        isChecked ? 'border-blue-700 bg-blue-700 text-white print:bg-white print:text-black print:border-black' : 'border-slate-800 bg-white'
+                        isChecked ? 'border-blue-200 bg-blue-700 text-white print:bg-white print:text-black print:border-black' : 'border-slate-200 bg-white'
                       }`}
                     >
                       {isChecked ? '✓' : ''}
@@ -704,7 +704,7 @@ export default function ClickableLeaveFormTemplate({
             </div>
 
             {/* 6.B Clickable Details */}
-            <div className="col-span-12 md:col-span-5 p-2.5 border-b border-slate-900 space-y-2 text-[10.5px]">
+            <div className="col-span-12 md:col-span-5 p-2.5 border-b border-slate-200 space-y-2 text-[10.5px]">
               <div className="text-[9px] font-sans font-bold uppercase text-slate-700">
                 6.B DETAILS OF LEAVE (Click to check)
               </div>
@@ -722,7 +722,7 @@ export default function ClickableLeaveFormTemplate({
                     >
                       <span
                         className={`inline-flex items-center justify-center w-3.5 h-3.5 border text-[10px] font-black flex-shrink-0 ${
-                          isSel ? 'border-blue-700 bg-blue-700 text-white print:bg-white print:text-black print:border-black' : 'border-slate-700 bg-white'
+                          isSel ? 'border-blue-200 bg-blue-700 text-white print:bg-white print:text-black print:border-black' : 'border-slate-300 bg-white'
                         }`}
                       >
                         {isSel ? '✓' : ''}
@@ -740,13 +740,13 @@ export default function ClickableLeaveFormTemplate({
                   placeholder="Optional details or click a Quick Detail chip above..."
                   value={appForm.leaveDetailsSpecify}
                   onChange={(e) => setAppForm({ ...appForm, leaveDetailsSpecify: e.target.value })}
-                  className="w-full mt-0.5 bg-slate-50 border-b border-slate-700 px-1.5 py-1 text-[10.5px] font-bold text-slate-950 print:bg-transparent"
+                  className="w-full mt-0.5 bg-slate-50 border-b border-slate-300 px-1.5 py-1 text-[10.5px] font-bold text-slate-950 print:bg-transparent"
                 />
               </div>
             </div>
 
             {/* 6.C Working Days & Inclusive Dates */}
-            <div className="col-span-12 md:col-span-7 p-2.5 border-b md:border-b-0 md:border-r border-slate-900 space-y-2">
+            <div className="col-span-12 md:col-span-7 p-2.5 border-b md:border-b-0 md:border-r border-slate-200 space-y-2">
               <div className="text-[9px] font-sans font-bold uppercase text-slate-700">
                 6.C NUMBER OF WORKING DAYS APPLIED FOR
               </div>
@@ -778,7 +778,7 @@ export default function ClickableLeaveFormTemplate({
                 placeholder="Click Today / Range / Calendar Date above or enter dates..."
                 value={appForm.inclusiveDates}
                 onChange={(e) => setAppForm({ ...appForm, inclusiveDates: e.target.value })}
-                className="w-full bg-slate-50 border-b border-slate-700 px-1.5 py-1 font-sans font-bold text-xs text-slate-950 print:bg-transparent"
+                className="w-full bg-slate-50 border-b border-slate-300 px-1.5 py-1 font-sans font-bold text-xs text-slate-950 print:bg-transparent"
               />
             </div>
 
@@ -799,7 +799,7 @@ export default function ClickableLeaveFormTemplate({
                     >
                       <span
                         className={`inline-flex items-center justify-center w-3.5 h-3.5 border text-[10px] font-black ${
-                          isSel ? 'border-blue-700 bg-blue-700 text-white print:bg-white print:text-black print:border-black' : 'border-slate-700 bg-white'
+                          isSel ? 'border-blue-200 bg-blue-700 text-white print:bg-white print:text-black print:border-black' : 'border-slate-300 bg-white'
                         }`}
                       >
                         {isSel ? '✓' : ''}
@@ -809,13 +809,13 @@ export default function ClickableLeaveFormTemplate({
                   );
                 })}
               </div>
-              <div className="mt-5 border-t border-slate-900 text-center text-[9px] pt-0.5">
+              <div className="mt-5 border-t border-slate-200 text-center text-[9px] pt-0.5">
                 {appForm.firstName ? `${appForm.firstName} ${appForm.lastName}` : '(Signature of Applicant)'}
               </div>
             </div>
           </div>
 
-          <div className="text-center font-sans text-[11px] font-black uppercase border border-slate-900 bg-slate-100 py-0.5 flex items-center justify-between px-2">
+          <div className="text-center font-sans text-[11px] font-black uppercase border border-slate-200 bg-slate-100 py-0.5 flex items-center justify-between px-2">
             <span>7. DETAILS OF ACTION ON APPLICATION</span>
             <label className="flex items-center gap-1 text-[9.5px] font-bold text-blue-900 cursor-pointer print:hidden">
               <input
@@ -827,17 +827,17 @@ export default function ClickableLeaveFormTemplate({
             </label>
           </div>
 
-          <div className="grid grid-cols-12 border border-slate-900">
+          <div className="grid grid-cols-12 border border-slate-200">
             {/* 7.A Auto-Calculated Live Table */}
-            <div className="col-span-12 md:col-span-6 p-2.5 border-b md:border-r border-slate-900 space-y-1.5">
+            <div className="col-span-12 md:col-span-6 p-2.5 border-b md:border-r border-slate-200 space-y-1.5">
               <div className="text-[9px] font-sans font-bold uppercase">
                 7.A CERTIFICATION OF LEAVE CREDITS (As of {appForm.dateOfFiling || '—'})
               </div>
-              <table className="w-full border border-slate-900 text-center text-[10px] font-sans">
+              <table className="w-full border border-slate-200 text-center text-[10px] font-sans">
                 <thead>
-                  <tr className="border-b border-slate-900 bg-slate-100">
-                    <th className="p-1 text-left border-r border-slate-900">Particulars</th>
-                    <th className="p-1 border-r border-slate-900">
+                  <tr className="border-b border-slate-200 bg-slate-100">
+                    <th className="p-1 text-left border-r border-slate-200">Particulars</th>
+                    <th className="p-1 border-r border-slate-200">
                       {selectedMeta.code === 'WL'
                         ? 'Wellness Leave'
                         : selectedMeta.code === 'SPL'
@@ -848,18 +848,18 @@ export default function ClickableLeaveFormTemplate({
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-b border-slate-900">
-                    <td className="p-1 text-left border-r border-slate-900">Total Earned</td>
-                    <td className="p-1 border-r border-slate-900 font-bold">
+                  <tr className="border-b border-slate-200">
+                    <td className="p-1 text-left border-r border-slate-200">Total Earned</td>
+                    <td className="p-1 border-r border-slate-200 font-bold">
                       {autoCalcSec7 ? computedSec7?.vlEarnedBefore : appForm.vlTotalEarned}
                     </td>
                     <td className="p-1 font-bold">
                       {autoCalcSec7 ? computedSec7?.slEarnedBefore : appForm.slTotalEarned}
                     </td>
                   </tr>
-                  <tr className="border-b border-slate-900">
-                    <td className="p-1 text-left border-r border-slate-900">Less this application</td>
-                    <td className="p-1 border-r border-slate-900 font-bold text-amber-800 print:text-black">
+                  <tr className="border-b border-slate-200">
+                    <td className="p-1 text-left border-r border-slate-200">Less this application</td>
+                    <td className="p-1 border-r border-slate-200 font-bold text-amber-800 print:text-black">
                       {autoCalcSec7 ? computedSec7?.vlLess : appForm.vlLessThisApp}
                     </td>
                     <td className="p-1 font-bold text-amber-800 print:text-black">
@@ -867,8 +867,8 @@ export default function ClickableLeaveFormTemplate({
                     </td>
                   </tr>
                   <tr className="bg-emerald-50/70 print:bg-transparent">
-                    <td className="p-1 text-left border-r border-slate-900 font-bold">Balance</td>
-                    <td className="p-1 border-r border-slate-900 font-black">
+                    <td className="p-1 text-left border-r border-slate-200 font-bold">Balance</td>
+                    <td className="p-1 border-r border-slate-200 font-black">
                       {autoCalcSec7 ? computedSec7?.vlAfter : appForm.vlBalance}
                     </td>
                     <td className="p-1 font-black">
@@ -884,7 +884,7 @@ export default function ClickableLeaveFormTemplate({
             </div>
 
             {/* 7.B Clickable Recommendation */}
-            <div className="col-span-12 md:col-span-6 p-2.5 border-b border-slate-900 space-y-2">
+            <div className="col-span-12 md:col-span-6 p-2.5 border-b border-slate-200 space-y-2">
               <div className="text-[9px] font-sans font-bold uppercase">7.B RECOMMENDATION (Click Action)</div>
               <div className="text-[10.5px] space-y-1">
                 <button
@@ -900,7 +900,7 @@ export default function ClickableLeaveFormTemplate({
                   }
                   className="flex items-center gap-2 hover:bg-slate-100 px-1 py-0.5 rounded w-full text-left"
                 >
-                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 border border-slate-800 text-[10px] font-black">
+                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 border border-slate-200 text-[10px] font-black">
                     {appForm.recommendation === 'For approval' ? '✓' : ''}
                   </span>
                   <span>For approval</span>
@@ -918,7 +918,7 @@ export default function ClickableLeaveFormTemplate({
                   }
                   className="flex items-center gap-2 hover:bg-slate-100 px-1 py-0.5 rounded w-full text-left"
                 >
-                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 border border-slate-800 text-[10px] font-black">
+                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 border border-slate-200 text-[10px] font-black">
                     {appForm.recommendation === 'Disapproval' ? '✓' : ''}
                   </span>
                   <span>For disapproval due to: {appForm.disapprovalReason || 'Exigency of Service'}</span>
@@ -930,7 +930,7 @@ export default function ClickableLeaveFormTemplate({
               </div>
             </div>
 
-            <div className="col-span-12 md:col-span-6 p-2.5 border-b md:border-b-0 md:border-r border-slate-900 text-[10px]">
+            <div className="col-span-12 md:col-span-6 p-2.5 border-b md:border-b-0 md:border-r border-slate-200 text-[10px]">
               <div className="text-[9px] font-sans font-bold uppercase">7.C APPROVED FOR:</div>
               <div className="mt-1 font-sans">
                 {appForm.status === 'Disapproved' ? 0 : appForm.approvedDaysWithPay || appForm.workingDaysApplied || 0} days with pay
@@ -959,9 +959,9 @@ export default function ClickableLeaveFormTemplate({
       </div>
 
       {/* Bottom Action Bar */}
-      <div className="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-400 font-bold">Filing Status:</span>
+          <span className="text-slate-500 font-bold">Filing Status:</span>
           {['Pending', 'Recommended', 'Approved', 'Disapproved'].map((st) => (
             <button
               key={st}
@@ -978,7 +978,7 @@ export default function ClickableLeaveFormTemplate({
               className={`px-2.5 py-1 rounded-lg text-[11px] font-black border transition ${
                 appForm.status === st
                   ? 'bg-amber-400 text-slate-950 border-amber-300'
-                  : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
+                  : 'bg-slate-50 text-slate-700 border-slate-300 hover:border-slate-500'
               }`}
             >
               {st}
@@ -990,14 +990,14 @@ export default function ClickableLeaveFormTemplate({
           <button
             type="button"
             onClick={onBackToHistory}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3.5 py-2 rounded-xl text-xs"
+            className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3.5 py-2 rounded-xl text-xs"
           >
             📋 View History
           </button>
           <button
             type="button"
             onClick={onResetNew}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3.5 py-2 rounded-xl text-xs"
+            className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs"
           >
             🔄 Reset Form
           </button>

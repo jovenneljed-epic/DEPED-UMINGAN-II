@@ -18,9 +18,9 @@ const CATEGORY_OPTIONS = [
 ];
 
 const PRIORITY_STYLE = {
-  Urgent: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
-  High: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-  Normal: 'bg-sky-500/15 text-sky-300 border-sky-500/40'
+  Urgent: 'bg-rose-50 text-rose-700 border-rose-300',
+  High: 'bg-amber-50 text-amber-700 border-amber-300',
+  Normal: 'bg-sky-50 text-sky-700 border-sky-300'
 };
 
 const computeDaysCountdown = (dateStr) => {
@@ -37,7 +37,7 @@ const renderCountdownBadge = (dateStr, labelPrefix = 'Starts') => {
   if (diff === null) return null;
   if (diff < 0) {
     return (
-      <span className="bg-slate-800 text-slate-400 border border-slate-700 text-[10px] font-black px-2 py-0.5 rounded uppercase">
+      <span className="bg-slate-100 text-slate-500 border border-slate-300 text-[10px] font-black px-2 py-0.5 rounded uppercase">
         ⚪ {labelPrefix} {Math.abs(diff)}d ago ({dateStr})
       </span>
     );
@@ -51,20 +51,20 @@ const renderCountdownBadge = (dateStr, labelPrefix = 'Starts') => {
   }
   if (diff <= 3) {
     return (
-      <span className="bg-rose-500/20 text-rose-200 border border-rose-500/50 text-[10px] font-black px-2 py-0.5 rounded uppercase">
+      <span className="bg-rose-50 text-rose-700 border border-rose-300 text-[10px] font-black px-2 py-0.5 rounded uppercase">
         ⏰ {labelPrefix} IN {diff} {diff === 1 ? 'DAY' : 'DAYS'} ({dateStr})
       </span>
     );
   }
   if (diff <= 7) {
     return (
-      <span className="bg-amber-500/20 text-amber-200 border border-amber-500/40 text-[10px] font-black px-2 py-0.5 rounded uppercase">
+      <span className="bg-amber-50 text-amber-700 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded uppercase">
         🟠 {labelPrefix} IN {diff} DAYS ({dateStr})
       </span>
     );
   }
   return (
-    <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-black px-2 py-0.5 rounded uppercase">
+    <span className="bg-emerald-50 text-emerald-700 border border-emerald-300 text-[10px] font-black px-2 py-0.5 rounded uppercase">
       📅 {labelPrefix} {dateStr} ({diff}d left)
     </span>
   );
@@ -364,17 +364,17 @@ export default function ProgramsEventsSection({
       <div className="glass-card rounded-2xl p-6 md:p-8 border-t-8 border-t-amber-400 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-rose-500/15 text-rose-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-rose-500/30 uppercase tracking-widest">
+            <span className="bg-rose-50 text-rose-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-rose-300 uppercase tracking-widest">
               🔔 Notifications, Advisories &amp; Updates Hub
             </span>
-            <span className="text-[11px] font-mono text-emerald-300 font-bold bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+            <span className="text-[11px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
               {schoolsDirectory.length} Connected Schools • Real-Time Dispatch
             </span>
           </div>
-          <h2 className="text-2xl md:text-3xl font-black text-white">
+          <h2 className="text-2xl md:text-3xl font-black text-slate-900">
             UMINGAN DISTRICT II Notifications &amp; Updates System
           </h2>
-          <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
+          <p className="text-xs text-slate-700 max-w-3xl leading-relaxed">
             Centralized rapid-alert board so <strong>School Heads</strong>, <strong>Teaching Personnel</strong>, and <strong>Non-Teaching Staff</strong> receive district memos, deadlines, ManCom schedules, and school activities at the earliest time — with 1-click Messenger/GC blast &amp; read-receipt confirmation.
           </p>
         </div>
@@ -406,89 +406,89 @@ export default function ProgramsEventsSection({
         <button
           type="button"
           onClick={() => setAudienceTab('URGENT')}
-          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-rose-500 hover:bg-slate-900/80 transition"
+          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-rose-500 hover:bg-white transition"
         >
-          <div className="text-[10px] font-bold text-slate-400 uppercase">Urgent / Pinned Alerts</div>
-          <div className="text-2xl font-black text-rose-300 font-mono">{urgentCount}</div>
+          <div className="text-[10px] font-bold text-slate-500 uppercase">Urgent / Pinned Alerts</div>
+          <div className="text-2xl font-black text-rose-700 font-mono">{urgentCount}</div>
         </button>
         <button
           type="button"
           onClick={() => setAudienceTab('DEADLINES')}
-          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-amber-400 hover:bg-slate-900/80 transition"
+          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-amber-400 hover:bg-white transition"
         >
-          <div className="text-[10px] font-bold text-slate-400 uppercase">Next 7 Days Deadlines</div>
-          <div className="text-2xl font-black text-amber-300 font-mono">{upcomingDeadlinesCount}</div>
+          <div className="text-[10px] font-bold text-slate-500 uppercase">Next 7 Days Deadlines</div>
+          <div className="text-2xl font-black text-amber-700 font-mono">{upcomingDeadlinesCount}</div>
         </button>
         <button
           type="button"
           onClick={() => setAudienceTab('SCHOOL_HEADS')}
-          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-blue-400 hover:bg-slate-900/80 transition"
+          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-blue-400 hover:bg-white transition"
         >
-          <div className="text-[10px] font-bold text-slate-400 uppercase">For School Heads</div>
-          <div className="text-2xl font-black text-blue-300 font-mono">{headsCount}</div>
+          <div className="text-[10px] font-bold text-slate-500 uppercase">For School Heads</div>
+          <div className="text-2xl font-black text-blue-700 font-mono">{headsCount}</div>
         </button>
         <button
           type="button"
           onClick={() => setAudienceTab('TEACHING')}
-          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-emerald-400 hover:bg-slate-900/80 transition"
+          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-emerald-400 hover:bg-white transition"
         >
-          <div className="text-[10px] font-bold text-slate-400 uppercase">For Teaching Staff</div>
-          <div className="text-2xl font-black text-emerald-300 font-mono">{teachingCount}</div>
+          <div className="text-[10px] font-bold text-slate-500 uppercase">For Teaching Staff</div>
+          <div className="text-2xl font-black text-emerald-700 font-mono">{teachingCount}</div>
         </button>
         <button
           type="button"
           onClick={() => setAudienceTab('NON_TEACHING')}
-          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-purple-400 hover:bg-slate-900/80 transition"
+          className="glass-card p-3.5 rounded-xl text-left border-l-4 border-l-purple-400 hover:bg-white transition"
         >
-          <div className="text-[10px] font-bold text-slate-400 uppercase">For Non-Teaching Staff</div>
-          <div className="text-2xl font-black text-purple-300 font-mono">{nonTeachingCount}</div>
+          <div className="text-[10px] font-bold text-slate-500 uppercase">For Non-Teaching Staff</div>
+          <div className="text-2xl font-black text-purple-700 font-mono">{nonTeachingCount}</div>
         </button>
       </div>
 
       {/* Inline Broadcast Publisher */}
       {showComposer && canPublish && (
-        <form onSubmit={handleSave} className="glass-panel p-5 md:p-6 rounded-2xl border-2 border-amber-400/50 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <form onSubmit={handleSave} className="glass-panel p-5 md:p-6 rounded-2xl border-2 border-amber-300 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
             <div>
-              <span className="text-[10px] font-black uppercase text-amber-400 tracking-widest">
+              <span className="text-[10px] font-black uppercase text-amber-700 tracking-widest">
                 Early Notification Broadcaster ({isSystemAdmin ? 'PSDS District-Wide Dispatch' : `School ${loggedInSchoolId} Dispatch`})
               </span>
-              <h3 className="text-base font-black text-white">
+              <h3 className="text-base font-black text-slate-900">
                 {form.id ? 'Edit Advisory / Event Dispatch' : 'Publish Early Advisory, Program or Deadline'}
               </h3>
             </div>
-            <button type="button" onClick={() => setShowComposer(false)} className="text-slate-400 hover:text-white text-xs font-black">
+            <button type="button" onClick={() => setShowComposer(false)} className="text-slate-500 hover:text-slate-900 text-xs font-black">
               ✕ Cancel
             </button>
           </div>
 
           {/* 1-Click Presets */}
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className="text-slate-400 font-bold mr-1">⚡ Quick Templates:</span>
-            <button type="button" onClick={() => applyBroadcastPreset('URGENT')} className="bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 px-2.5 py-1 rounded-lg font-bold">
+            <span className="text-slate-500 font-bold mr-1">⚡ Quick Templates:</span>
+            <button type="button" onClick={() => applyBroadcastPreset('URGENT')} className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 px-2.5 py-1 rounded-lg font-bold">
               🔴 Urgent Advisory
             </button>
-            <button type="button" onClick={() => applyBroadcastPreset('MANCOM')} className="bg-blue-600/20 hover:bg-blue-600 text-blue-200 hover:text-white border border-blue-500/40 px-2.5 py-1 rounded-lg font-bold">
+            <button type="button" onClick={() => applyBroadcastPreset('MANCOM')} className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-300 px-2.5 py-1 rounded-lg font-bold">
               🏛️ School Heads ManCom
             </button>
-            <button type="button" onClick={() => applyBroadcastPreset('TEACHING')} className="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 px-2.5 py-1 rounded-lg font-bold">
+            <button type="button" onClick={() => applyBroadcastPreset('TEACHING')} className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-300 px-2.5 py-1 rounded-lg font-bold">
               👩‍🏫 Teaching INSET / LAC
             </button>
-            <button type="button" onClick={() => applyBroadcastPreset('NON_TEACHING')} className="bg-purple-600/20 hover:bg-purple-600 text-purple-200 hover:text-white border border-purple-500/40 px-2.5 py-1 rounded-lg font-bold">
+            <button type="button" onClick={() => applyBroadcastPreset('NON_TEACHING')} className="bg-purple-50 hover:bg-purple-600 text-purple-700 hover:text-white border border-purple-300 px-2.5 py-1 rounded-lg font-bold">
               🧾 Non-Teaching Staff Update
             </button>
-            <button type="button" onClick={() => applyBroadcastPreset('DEADLINE')} className="bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-slate-950 border border-amber-500/40 px-2.5 py-1 rounded-lg font-bold">
+            <button type="button" onClick={() => applyBroadcastPreset('DEADLINE')} className="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-slate-950 border border-amber-300 px-2.5 py-1 rounded-lg font-bold">
               ⏳ Compliance Cut-Off
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div>
-              <label className="text-[10px] font-bold uppercase text-slate-400">Category</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Category</label>
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-bold"
               >
                 {CATEGORY_OPTIONS.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -496,11 +496,11 @@ export default function ProgramsEventsSection({
               </select>
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase text-slate-400">Urgency Priority</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Urgency Priority</label>
               <select
                 value={form.priority}
                 onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-bold"
               >
                 <option value="Urgent">🔴 Urgent (Top Alert Ticker)</option>
                 <option value="High">🟠 High Priority</option>
@@ -508,23 +508,23 @@ export default function ProgramsEventsSection({
               </select>
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase text-slate-400">Memo / Advisory Ref #</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Memo / Advisory Ref #</label>
               <input
                 type="text"
                 placeholder="e.g. Dist-Memo-2026-125"
                 value={form.memoRefNumber}
                 onChange={(e) => setForm({ ...form, memoRefNumber: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
               />
             </div>
 
             {isSystemAdmin && (
               <div>
-                <label className="text-[10px] font-bold uppercase text-slate-400">Broadcast Scope</label>
+                <label className="text-[10px] font-bold uppercase text-slate-500">Broadcast Scope</label>
                 <select
                   value={form.schoolId}
                   onChange={(e) => setForm({ ...form, schoolId: e.target.value })}
-                  className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-amber-300 font-bold"
+                  className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-amber-700 font-bold"
                 >
                   <option value="DISTRICT">🌐 All Schools (UMINGAN DISTRICT II)</option>
                   {schoolsDirectory.map((s) => (
@@ -535,7 +535,7 @@ export default function ProgramsEventsSection({
             )}
 
             <div className={isSystemAdmin ? 'md:col-span-2' : 'md:col-span-3'}>
-              <label className="text-[10px] font-bold uppercase text-slate-400">Target Personnel (Click all that need early notice)</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Target Personnel (Click all that need early notice)</label>
               <div className="flex flex-wrap gap-2 mt-1">
                 {AUDIENCE_OPTIONS.map((aud) => {
                   const active = form.targetAudiences.includes(aud);
@@ -547,7 +547,7 @@ export default function ProgramsEventsSection({
                       className={`px-3 py-1.5 rounded-xl text-xs font-black border transition ${
                         active
                           ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                          : 'bg-slate-950 text-slate-300 border-slate-700'
+                          : 'bg-slate-50 text-slate-700 border-slate-300'
                       }`}
                     >
                       {active ? '✓ ' : ''}{aud}
@@ -558,93 +558,93 @@ export default function ProgramsEventsSection({
             </div>
 
             <div className="md:col-span-3">
-              <label className="text-[10px] font-bold uppercase text-slate-400">Headline / Subject *</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Headline / Subject *</label>
               <input
                 type="text"
                 required
                 placeholder="e.g. URGENT: Early Submission of Q4 Reports & District INSET Schedule"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-bold"
               />
             </div>
 
             <div className="md:col-span-3">
-              <label className="text-[10px] font-bold uppercase text-slate-400">Full Advisory Details *</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Full Advisory Details *</label>
               <textarea
                 required
                 rows={3}
                 placeholder="Clear instructions for School Heads, Teachers, and Non-Teaching Staff..."
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-bold uppercase text-slate-400">Event / Implementation Date *</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Event / Implementation Date *</label>
               <input
                 type="date"
                 required
                 value={form.eventDate}
                 onChange={(e) => setForm({ ...form, eventDate: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
               />
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase text-slate-400">Time</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Time</label>
               <input
                 type="text"
                 placeholder="e.g. 08:30 AM - 04:00 PM"
                 value={form.eventTime}
                 onChange={(e) => setForm({ ...form, eventTime: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
               />
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase text-amber-300">Submission / Action Deadline</label>
+              <label className="text-[10px] font-bold uppercase text-amber-700">Submission / Action Deadline</label>
               <input
                 type="date"
                 value={form.deadlineDate}
                 onChange={(e) => setForm({ ...form, deadlineDate: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-bold uppercase text-slate-400">Venue or Google Meet / Zoom Link</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Venue or Google Meet / Zoom Link</label>
               <input
                 type="text"
                 placeholder="e.g. Covered Court or https://meet.google.com/..."
                 value={form.venueOrLink}
                 onChange={(e) => setForm({ ...form, venueOrLink: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
               />
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase text-slate-400">Required Action Checklist</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Required Action Checklist</label>
               <input
                 type="text"
                 placeholder="e.g. Bring signed SF1 / Acknowledge receipt"
                 value={form.requiredAction}
                 onChange={(e) => setForm({ ...form, requiredAction: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
               />
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase text-slate-400">Attachment / Memo URL (Optional)</label>
+              <label className="text-[10px] font-bold uppercase text-slate-500">Attachment / Memo URL (Optional)</label>
               <input
                 type="url"
                 placeholder="https://..."
                 value={form.attachmentUrl}
                 onChange={(e) => setForm({ ...form, attachmentUrl: e.target.value })}
-                className="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                className="w-full mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-            <label className="flex items-center gap-2 text-xs font-bold text-rose-300 cursor-pointer">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+            <label className="flex items-center gap-2 text-xs font-bold text-rose-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isPinned}
@@ -653,7 +653,7 @@ export default function ProgramsEventsSection({
               📌 Pin to Top Global Early-Warning Ticker Across Portal
             </label>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setShowComposer(false)} className="bg-slate-800 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold">
+              <button type="button" onClick={() => setShowComposer(false)} className="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">
                 Cancel
               </button>
               <button type="submit" disabled={saving} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs uppercase disabled:opacity-50">
@@ -682,7 +682,7 @@ export default function ProgramsEventsSection({
               className={`px-3 py-1.5 rounded-xl text-[11px] font-black uppercase transition ${
                 audienceTab === tab.id
                   ? 'bg-amber-400 text-slate-950 shadow'
-                  : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
+                  : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200'
               }`}
             >
               {tab.label}
@@ -696,12 +696,12 @@ export default function ProgramsEventsSection({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="🔍 Search advisory title, memo #, required action, venue..."
-            className="md:col-span-8 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-400 outline-none"
+            className="md:col-span-8 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:border-amber-400 outline-none"
           />
           <select
             value={schoolFilter}
             onChange={(e) => setSchoolFilter(e.target.value)}
-            className="md:col-span-4 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 font-bold outline-none"
+            className="md:col-span-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-800 font-bold outline-none"
           >
             <option value="ALL">All Issuers (District + Schools)</option>
             <option value="DISTRICT">UMINGAN DISTRICT II (PSDS Office)</option>
@@ -715,7 +715,7 @@ export default function ProgramsEventsSection({
       {/* Dispatches Feed */}
       <div className="space-y-4">
         {filteredEvents.length === 0 ? (
-          <div className="glass-card p-10 rounded-2xl text-center text-xs text-slate-400 italic">
+          <div className="glass-card p-10 rounded-2xl text-center text-xs text-slate-500 italic">
             No notifications, advisories, or updates match the selected filters.
           </div>
         ) : (
@@ -752,16 +752,16 @@ export default function ProgramsEventsSection({
                     <span className={`text-[10px] font-black px-2 py-0.5 rounded border uppercase ${pBadge}`}>
                       {ev.priority === 'Urgent' ? '🔴 URGENT' : ev.priority === 'High' ? '🟠 IMPORTANT' : '🔵 SCHEDULED'}
                     </span>
-                    <span className="bg-slate-800 text-amber-200 text-[10px] font-black px-2 py-0.5 rounded border border-slate-700 uppercase">
+                    <span className="bg-slate-100 text-amber-700 text-[10px] font-black px-2 py-0.5 rounded border border-slate-300 uppercase">
                       {ev.category}
                     </span>
                     {ev.memoRefNumber && (
-                      <span className="bg-blue-950 text-blue-300 text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-blue-800">
+                      <span className="bg-blue-50 text-blue-700 text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-blue-200">
                         {ev.memoRefNumber}
                       </span>
                     )}
                     {ev.isPinned && (
-                      <span className="text-[10px] font-black text-rose-300">📌 PINNED ALERT</span>
+                      <span className="text-[10px] font-black text-rose-700">📌 PINNED ALERT</span>
                     )}
                   </div>
 
@@ -773,44 +773,44 @@ export default function ProgramsEventsSection({
 
                 {/* Title & Issuer */}
                 <div>
-                  <h3 className="text-lg font-black text-white leading-snug">{ev.title}</h3>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    Issued by: <strong className="text-amber-300">{ev.postedBy || 'UMINGAN DISTRICT II'}</strong> ({ev.scopeLabel})
+                  <h3 className="text-lg font-black text-slate-900 leading-snug">{ev.title}</h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Issued by: <strong className="text-amber-700">{ev.postedBy || 'UMINGAN DISTRICT II'}</strong> ({ev.scopeLabel})
                   </p>
                 </div>
 
                 {/* Target Audience Chips */}
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase mr-1">Target Audience:</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase mr-1">Target Audience:</span>
                   {(ev.targetAudiences || []).map((aud) => (
-                    <span key={aud} className="bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 text-[10px] font-black px-2 py-0.5 rounded-full">
+                    <span key={aud} className="bg-emerald-50 text-emerald-700 border border-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full">
                       ✓ {aud}
                     </span>
                   ))}
                 </div>
 
                 {/* Body */}
-                <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-line">{ev.description}</p>
+                <p className="text-xs text-slate-800 leading-relaxed whitespace-pre-line">{ev.description}</p>
 
                 {/* Logistics & Action Required Box */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 bg-slate-950/75 p-3.5 rounded-xl border border-slate-800 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
                   <div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase">📅 Schedule &amp; Venue</div>
-                    <div className="font-bold text-white mt-0.5">
+                    <div className="text-[10px] font-bold text-slate-500 uppercase">📅 Schedule &amp; Venue</div>
+                    <div className="font-bold text-slate-900 mt-0.5">
                       {ev.eventDate || 'TBA'} {ev.eventTime ? `• ${ev.eventTime}` : ''}
                     </div>
                     {isVenueUrl ? (
-                      <a href={ev.venueOrLink} target="_blank" rel="noreferrer" className="text-[11px] text-blue-400 hover:underline font-bold">
+                      <a href={ev.venueOrLink} target="_blank" rel="noreferrer" className="text-[11px] text-blue-700 hover:underline font-bold">
                         🔗 Join / Open Link →
                       </a>
                     ) : (
-                      <div className="text-[11px] text-slate-300">{ev.venueOrLink || 'TBA'}</div>
+                      <div className="text-[11px] text-slate-700">{ev.venueOrLink || 'TBA'}</div>
                     )}
                   </div>
 
                   <div className="md:col-span-2">
-                    <div className="text-[10px] font-bold text-amber-300 uppercase">✅ Required Action / Early Compliance</div>
-                    <div className="text-[11px] text-slate-200 mt-0.5 font-medium">
+                    <div className="text-[10px] font-bold text-amber-700 uppercase">✅ Required Action / Early Compliance</div>
+                    <div className="text-[11px] text-slate-800 mt-0.5 font-medium">
                       {ev.requiredAction || 'Disseminate immediately to concerned school heads and personnel.'}
                     </div>
                     {ev.attachmentUrl && (
@@ -818,7 +818,7 @@ export default function ProgramsEventsSection({
                         href={ev.attachmentUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-block mt-1 text-[11px] text-sky-300 font-bold hover:underline"
+                        className="inline-block mt-1 text-[11px] text-sky-700 font-bold hover:underline"
                       >
                         📎 Open Attached Memorandum / Guidelines
                       </a>
@@ -827,7 +827,7 @@ export default function ProgramsEventsSection({
                 </div>
 
                 {/* Early Action Bar + Acknowledgement Tracker */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 border-t border-slate-800/80">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 border-t border-slate-200">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -835,7 +835,7 @@ export default function ProgramsEventsSection({
                       disabled={alreadyAcked}
                       className={`px-3 py-1.5 rounded-xl text-[11px] font-black uppercase transition flex items-center gap-1.5 ${
                         alreadyAcked
-                          ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 cursor-default'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 cursor-default'
                           : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow'
                       }`}
                     >
@@ -845,7 +845,7 @@ export default function ProgramsEventsSection({
                     <button
                       type="button"
                       onClick={() => setExpandedAckId(expandedAckId === ev.id ? null : ev.id)}
-                      className="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                      className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
                     >
                       👁️ Informed: {ackedSchoolIds.size}/{schoolsDirectory.length} Schools ({acks.length} Staff)
                     </button>
@@ -855,14 +855,14 @@ export default function ProgramsEventsSection({
                     <button
                       type="button"
                       onClick={() => handleCopyBlastText(ev)}
-                      className="bg-blue-600/25 hover:bg-blue-600 text-blue-200 hover:text-white border border-blue-500/40 px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase transition"
+                      className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-300 px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase transition"
                     >
                       📲 Copy GC / SMS Blast
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDownloadIcs(ev)}
-                      className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase transition"
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase transition"
                     >
                       📅 Calendar (.ICS)
                     </button>
@@ -871,14 +871,14 @@ export default function ProgramsEventsSection({
                         <button
                           type="button"
                           onClick={() => openEditForm(ev)}
-                          className="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 px-2.5 py-1.5 rounded-xl text-[10px] font-bold"
+                          className="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-slate-950 border border-amber-300 px-2.5 py-1.5 rounded-xl text-[10px] font-bold"
                         >
                           ✏️
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(ev)}
-                          className="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 px-2.5 py-1.5 rounded-xl text-[10px] font-bold"
+                          className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 px-2.5 py-1.5 rounded-xl text-[10px] font-bold"
                         >
                           🗑️
                         </button>
@@ -889,10 +889,10 @@ export default function ProgramsEventsSection({
 
                 {/* Expandable Read-Receipt Compliance Drawer */}
                 {expandedAckId === ev.id && (
-                  <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <div className="text-[10px] font-black uppercase text-emerald-300 mb-1.5">
+                        <div className="text-[10px] font-black uppercase text-emerald-700 mb-1.5">
                           ✅ Confirmed Informed ({acks.length})
                         </div>
                         {acks.length === 0 ? (
@@ -900,12 +900,12 @@ export default function ProgramsEventsSection({
                         ) : (
                           <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
                             {acks.map((a, i) => (
-                              <div key={i} className="bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 flex justify-between items-center text-[11px]">
+                              <div key={i} className="bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 flex justify-between items-center text-[11px]">
                                 <span>
-                                  <strong className="text-white">{a.name}</strong>{' '}
-                                  <span className="text-slate-400">({a.role} • {a.schoolId})</span>
+                                  <strong className="text-slate-900">{a.name}</strong>{' '}
+                                  <span className="text-slate-500">({a.role} • {a.schoolId})</span>
                                 </span>
-                                <span className="text-[10px] text-emerald-400 font-mono">
+                                <span className="text-[10px] text-emerald-700 font-mono">
                                   {a.acknowledgedAt ? new Date(a.acknowledgedAt).toLocaleDateString() : 'Confirmed'}
                                 </span>
                               </div>
@@ -915,7 +915,7 @@ export default function ProgramsEventsSection({
                       </div>
 
                       <div>
-                        <div className="text-[10px] font-black uppercase text-amber-300 mb-1.5">
+                        <div className="text-[10px] font-black uppercase text-amber-700 mb-1.5">
                           ⏳ Awaiting School Confirmation ({pendingSchools.length})
                         </div>
                         <div className="flex flex-wrap gap-1 max-h-40 overflow-y-auto">
@@ -924,7 +924,7 @@ export default function ProgramsEventsSection({
                               key={s.school_id}
                               type="button"
                               onClick={() => onVisitSchool && onVisitSchool(s)}
-                              className="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded text-[10px]"
+                              className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-0.5 rounded text-[10px]"
                               title={`Open ${s.name}`}
                             >
                               {s.school_id} • {s.name.split(' ').slice(0, 2).join(' ')}
@@ -943,23 +943,23 @@ export default function ProgramsEventsSection({
 
       {/* Unified School Campus Event Posts Feed */}
       {schoolEventPosts.length > 0 && (
-        <div className="space-y-3 pt-4 border-t border-slate-800">
-          <h3 className="text-sm font-black text-amber-300 uppercase tracking-wider">
+        <div className="space-y-3 pt-4 border-t border-slate-200">
+          <h3 className="text-sm font-black text-amber-700 uppercase tracking-wider">
             🏫 Campus Events Published via School Workspaces ({schoolEventPosts.length})
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {schoolEventPosts.map((post) => {
               const sMatch = schoolsDirectory.find((s) => String(s.school_id) === String(post.school_id));
               return (
-                <div key={post.id} className="glass-card p-4 rounded-xl space-y-2 border border-slate-800">
+                <div key={post.id} className="glass-card p-4 rounded-xl space-y-2 border border-slate-200">
                   <div className="flex items-center justify-between text-[10px]">
-                    <span className="font-black text-amber-300 uppercase">
+                    <span className="font-black text-amber-700 uppercase">
                       {sMatch?.name || `School ${post.school_id}`} ({post.school_id})
                     </span>
-                    <span className="text-slate-400 font-mono">{new Date(post.created_at).toLocaleDateString()}</span>
+                    <span className="text-slate-500 font-mono">{new Date(post.created_at).toLocaleDateString()}</span>
                   </div>
-                  <div className="text-sm font-black text-white">{post.title}</div>
-                  <p className="text-xs text-slate-300 line-clamp-3">{post.description}</p>
+                  <div className="text-sm font-black text-slate-900">{post.title}</div>
+                  <p className="text-xs text-slate-700 line-clamp-3">{post.description}</p>
                 </div>
               );
             })}

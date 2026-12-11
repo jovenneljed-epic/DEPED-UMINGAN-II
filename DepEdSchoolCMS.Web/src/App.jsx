@@ -1703,23 +1703,23 @@ function App() {
     });
 
     return (
-      <div className={`${scopedSid ? 'p-6 md:p-8 bg-slate-950/60 rounded-2xl border border-slate-800' : 'max-w-7xl mx-auto'} space-y-6 animate-fadeIn`}>
+      <div className={`${scopedSid ? 'p-6 md:p-8 bg-slate-50 rounded-2xl border border-slate-200' : 'max-w-7xl mx-auto'} space-y-6 animate-fadeIn`}>
         {/* Header */}
         <div className="glass-card rounded-2xl p-6 md:p-8 border-t-4 border-t-amber-400 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+              <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                 {scopedSid ? `${scopedSchool?.name || scopedSid} • Showcase` : `${districtProfile.districtName} • Official Gallery`}
               </span>
-              <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+              <span className="text-[11px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
                 ● {allGalleryItems.length} Activities, Events & Photos
               </span>
             </div>
-            <h2 className="text-2xl md:text-3xl font-black text-white flex items-center gap-2">
+            <h2 className="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
               <span>🖼️</span>
               <span>Activities, Events & Photo Gallery</span>
             </h2>
-            <p className="text-xs text-slate-400 max-w-3xl">
+            <p className="text-xs text-slate-500 max-w-3xl">
               Every activity, program, school event, and photo documentation published across {scopedSid ? scopedSchool?.name : districtProfile.districtName} appears automatically in this gallery.
             </p>
           </div>
@@ -1744,7 +1744,7 @@ function App() {
                   if (scopedSchool) openSchoolLoginModal(scopedSchool);
                   else setCurrentTab('schools');
                 }}
-                className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold px-4 py-2.5 rounded-xl text-xs uppercase transition"
+                className="bg-slate-100 hover:bg-slate-200 text-amber-700 border border-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase transition"
               >
                 🔑 School Staff Login to Post Activity
               </button>
@@ -1754,20 +1754,20 @@ function App() {
 
         {/* Inline Post Activity / Event Composer for Authenticated School Users */}
         {isScopedEdit && showGalleryComposer && (
-          <div className="glass-panel rounded-2xl p-6 border-2 border-amber-400/60 space-y-4 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+          <div className="glass-panel rounded-2xl p-6 border-2 border-amber-300 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
               <div>
-                <span className="text-[10px] font-black uppercase text-emerald-300 tracking-widest">
+                <span className="text-[10px] font-black uppercase text-emerald-700 tracking-widest">
                   Posting as: {getSchoolName(activeAuthorSchoolId)} (ID: {activeAuthorSchoolId})
                 </span>
-                <h3 className="text-base font-black text-white mt-0.5">
+                <h3 className="text-base font-black text-slate-900 mt-0.5">
                   {galleryPostForm.id ? 'Edit Gallery Activity / Event' : 'Publish School Activity / Event to Gallery'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGalleryComposer(false)}
-                className="text-xs text-slate-400 hover:text-white bg-slate-800 px-3 py-1 rounded-lg font-bold"
+                className="text-xs text-slate-500 hover:text-slate-900 bg-slate-100 px-3 py-1 rounded-lg font-bold"
               >
                 ✕ Close
               </button>
@@ -1776,11 +1776,11 @@ function App() {
             <form onSubmit={handleSaveGalleryPost} className="space-y-3 text-xs">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Post Category</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Post Category</label>
                   <select
                     value={galleryPostForm.moduleType}
                     onChange={(e) => setGalleryPostForm({ ...galleryPostForm, moduleType: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                   >
                     <option value="events">🎉 Programs, Activities & Events</option>
                     <option value="media">🖼️ Gallery & Photo Documentation</option>
@@ -1788,42 +1788,42 @@ function App() {
                   </select>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Activity / Event Headline *</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Activity / Event Headline *</label>
                   <input
                     type="text"
                     required
                     value={galleryPostForm.title}
                     onChange={(e) => setGalleryPostForm({ ...galleryPostForm, title: e.target.value })}
                     placeholder="e.g. Brigada Eskwela Kick-Off, Nutrition Month Celebration, Reading Camp..."
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Activity Details & Narrative</label>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Activity Details & Narrative</label>
                 <textarea
                   rows="3"
                   value={galleryPostForm.description}
                   onChange={(e) => setGalleryPostForm({ ...galleryPostForm, description: e.target.value })}
                   placeholder="Describe the event highlights, participants, dates, and accomplishments..."
-                  className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                 />
               </div>
 
-              <div className="border border-slate-800 rounded-xl p-3 bg-slate-950/60 space-y-2.5">
+              <div className="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2.5">
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setGalleryInputType('photo')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${galleryInputType === 'photo' ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-700'}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${galleryInputType === 'photo' ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-white text-slate-700 border-slate-300'}`}
                   >
                     📷 Upload Event Photo
                   </button>
                   <button
                     type="button"
                     onClick={() => setGalleryInputType('link')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${galleryInputType === 'link' ? 'bg-blue-500 text-white border-blue-400' : 'bg-slate-900 text-slate-300 border-slate-700'}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${galleryInputType === 'link' ? 'bg-blue-500 text-slate-900 border-blue-400' : 'bg-white text-slate-700 border-slate-300'}`}
                   >
                     🔗 Paste Photo URL / Link
                   </button>
@@ -1840,7 +1840,7 @@ function App() {
                         reader.readAsDataURL(file);
                       }
                     }}
-                    className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-slate-300 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-700 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer"
                   />
                 ) : (
                   <input
@@ -1848,11 +1848,11 @@ function App() {
                     value={galleryPostForm.fileUrl}
                     onChange={(e) => setGalleryPostForm({ ...galleryPostForm, fileUrl: e.target.value })}
                     placeholder="https://... or Google Drive / photo URL"
-                    className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 font-mono outline-none"
                   />
                 )}
                 {galleryPostForm.fileUrl && (
-                  <img src={galleryPostForm.fileUrl} alt="Preview" className="max-h-40 rounded-xl border border-slate-700 object-cover" />
+                  <img src={galleryPostForm.fileUrl} alt="Preview" className="max-h-40 rounded-xl border border-slate-300 object-cover" />
                 )}
               </div>
 
@@ -1860,7 +1860,7 @@ function App() {
                 <button
                   type="button"
                   onClick={() => setShowGalleryComposer(false)}
-                  className="bg-slate-800 text-slate-300 font-bold px-4 py-2 rounded-xl uppercase"
+                  className="bg-slate-100 text-slate-700 font-bold px-4 py-2 rounded-xl uppercase"
                 >
                   Cancel
                 </button>
@@ -1876,7 +1876,7 @@ function App() {
         )}
 
         {/* Filters */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/70 p-3.5 rounded-2xl border border-slate-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
           <div className="flex flex-wrap gap-1.5 text-xs font-bold">
             {[
               { key: 'ALL', label: `✨ All Activities & Events (${allGalleryItems.length})` },
@@ -1888,7 +1888,7 @@ function App() {
                 key={pill.key}
                 type="button"
                 onClick={() => setGalleryFilter(pill.key)}
-                className={`px-3 py-1.5 rounded-xl transition ${galleryFilter === pill.key ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                className={`px-3 py-1.5 rounded-xl transition ${galleryFilter === pill.key ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
               >
                 {pill.label}
               </button>
@@ -1900,7 +1900,7 @@ function App() {
               <select
                 value={gallerySchoolFilter}
                 onChange={(e) => setGallerySchoolFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+                className="px-3 py-1.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
               >
                 <option value="ALL">All District Schools</option>
                 {schoolsDirectory.map((s) => (
@@ -1915,17 +1915,17 @@ function App() {
               value={gallerySearch}
               onChange={(e) => setGallerySearch(e.target.value)}
               placeholder="Search activity, event, school..."
-              className="px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400 w-full sm:w-56"
+              className="px-3 py-1.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-amber-400 w-full sm:w-56"
             />
           </div>
         </div>
 
         {/* Gallery Grid */}
         {filteredItems.length === 0 ? (
-          <div className="glass-card p-12 rounded-2xl text-center space-y-2 border border-slate-800">
+          <div className="glass-card p-12 rounded-2xl text-center space-y-2 border border-slate-200">
             <div className="text-3xl">🖼️</div>
-            <h4 className="text-sm font-black text-white">No activities or events found</h4>
-            <p className="text-xs text-slate-400">
+            <h4 className="text-sm font-black text-slate-900">No activities or events found</h4>
+            <p className="text-xs text-slate-500">
               Try changing filters, or sign in to a school account to post new activities and events into the gallery.
             </p>
           </div>
@@ -1941,11 +1941,11 @@ function App() {
               const ownsItem = canEditSchool(item.schoolId);
 
               return (
-                <article key={item.key} className="glass-card rounded-2xl overflow-hidden border border-slate-800 flex flex-col justify-between hover-lift">
+                <article key={item.key} className="glass-card rounded-2xl overflow-hidden border border-slate-200 flex flex-col justify-between hover-lift">
                   <div>
                     {isImage ? (
                       <div
-                        className="relative h-52 bg-slate-950 overflow-hidden cursor-pointer group"
+                        className="relative h-52 bg-slate-50 overflow-hidden cursor-pointer group"
                         onClick={() =>
                           setSelectedPhotoPreview(
                             item.rawFileObj || {
@@ -1966,33 +1966,33 @@ function App() {
                           alt={item.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                         />
-                        <span className="absolute top-3 left-3 bg-slate-950/85 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/30 uppercase">
+                        <span className="absolute top-3 left-3 bg-slate-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase">
                           {item.categoryLabel}
                         </span>
                       </div>
                     ) : (
                       <div className="px-5 pt-5 flex items-center justify-between">
-                        <span className="bg-blue-950 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-800 uppercase">
+                        <span className="bg-blue-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-200 uppercase">
                           {item.categoryLabel}
                         </span>
                       </div>
                     )}
 
                     <div className="p-5 space-y-2">
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
-                        <span className="text-emerald-300 font-bold truncate">{getSchoolName(item.schoolId)}</span>
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-500">
+                        <span className="text-emerald-700 font-bold truncate">{getSchoolName(item.schoolId)}</span>
                         <span className="shrink-0">{item.date ? new Date(item.date).toLocaleDateString() : ''}</span>
                       </div>
-                      <h3 className="text-sm font-black text-white leading-snug">{item.title}</h3>
+                      <h3 className="text-sm font-black text-slate-900 leading-snug">{item.title}</h3>
                       {item.description && (
-                        <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">{item.description}</p>
+                        <p className="text-xs text-slate-700 leading-relaxed line-clamp-3">{item.description}</p>
                       )}
                       {item.fileUrl && !isImage && (
                         <a
                           href={item.fileUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-block mt-1 text-xs font-bold text-blue-300 hover:text-amber-300"
+                          className="inline-block mt-1 text-xs font-bold text-blue-700 hover:text-amber-700"
                         >
                           📎 Open Activity Attachment →
                         </a>
@@ -2001,7 +2001,7 @@ function App() {
                   </div>
 
                   {ownsItem && item.source === 'post' && (
-                    <div className="px-5 py-3 border-t border-slate-800/80 flex justify-end gap-2 bg-slate-950/40 text-xs">
+                    <div className="px-5 py-3 border-t border-slate-200 flex justify-end gap-2 bg-slate-50 text-xs">
                       <button
                         type="button"
                         onClick={() => {
@@ -2015,14 +2015,14 @@ function App() {
                           setGalleryInputType(item.fileUrl && !item.fileUrl.startsWith('data:') ? 'link' : 'photo');
                           setShowGalleryComposer(true);
                         }}
-                        className="bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500 hover:text-slate-950 font-bold px-3 py-1 rounded-lg transition"
+                        className="bg-amber-50 text-amber-700 border border-amber-300 hover:bg-amber-500 hover:text-slate-950 font-bold px-3 py-1 rounded-lg transition"
                       >
                         ✏️ Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteGalleryPost({ id: item.rawId, title: item.title })}
-                        className="bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600 hover:text-white font-bold px-3 py-1 rounded-lg transition"
+                        className="bg-red-50 text-red-700 border border-red-300 hover:bg-red-600 hover:text-white font-bold px-3 py-1 rounded-lg transition"
                       >
                         🗑️ Delete
                       </button>
@@ -2515,23 +2515,23 @@ function App() {
     const plantillaWithoutSr = schoolPersonnelList.filter((p) => !findPersonnelServiceRecord(p));
 
     return (
-      <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
+      <div className="p-6 md:p-8 space-y-6 bg-slate-50 rounded-2xl border border-slate-200">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+              <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                 CSC Form 211 • DepEd Service Record System
               </span>
-              <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+              <span className="text-[11px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
                 School ID: {activeSid} • {schoolServiceRecordsList.length} Personnel Records
               </span>
             </div>
-            <h3 className="text-xl md:text-2xl font-black text-white mt-1.5 flex items-center gap-2">
+            <h3 className="text-xl md:text-2xl font-black text-slate-900 mt-1.5 flex items-center gap-2">
               <span>📜</span>
               <span>Official Personnel Service Records</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5 max-w-3xl leading-relaxed">
+            <p className="text-xs text-slate-500 mt-0.5 max-w-3xl leading-relaxed">
               Verified appointment history, NBC/EO salary steps, station transfers, and signatories — strictly isolated to {schoolCtx?.name || `School ${activeSid}`}.
             </p>
           </div>
@@ -2552,15 +2552,15 @@ function App() {
 
         {/* My Service Record Quick-Access Banner (for signed-in school personnel) */}
         {canEdit && (myOwnServiceRecord || myMatchedPlantilla) && (
-          <div className="bg-gradient-to-r from-emerald-950/70 via-blue-950/70 to-slate-900/90 border border-emerald-500/40 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
+          <div className="bg-gradient-to-r from-emerald-50 via-blue-50 to-white border border-emerald-300 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
             <div className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300">
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700">
                 👤 Signed-In Personnel Self-Service
               </span>
-              <h4 className="text-sm font-black text-white">
+              <h4 className="text-sm font-black text-slate-900">
                 {myOwnServiceRecord?.employeeName || myMatchedPlantilla?.fullName || currentUser?.name}
               </h4>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-700">
                 {myOwnServiceRecord
                   ? `First Day: ${myOwnServiceRecord.firstDayOfService || 'N/A'} • ${(myOwnServiceRecord.entries || []).length} appointment line(s) • Emp #${myOwnServiceRecord.employeeNumber || 'N/A'}`
                   : `Plantilla: ${myMatchedPlantilla?.plantillaPosition || 'Staff'} • No Service Record initialized yet.`}
@@ -2589,7 +2589,7 @@ function App() {
                   <button
                     type="button"
                     onClick={() => openEditServiceRecordModal(myOwnServiceRecord)}
-                    className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-bold px-3.5 py-2 rounded-xl text-xs uppercase transition"
+                    className="bg-slate-100 hover:bg-slate-200 text-amber-700 border border-amber-300 font-bold px-3.5 py-2 rounded-xl text-xs uppercase transition"
                   >
                     ✏️ Update My Profile / IDs
                   </button>
@@ -2610,13 +2610,13 @@ function App() {
         {/* Master-Detail Split Layout */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* LEFT: Search & Employee List */}
-          <div className="xl:col-span-4 space-y-3 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+          <div className="xl:col-span-4 space-y-3 bg-white p-4 rounded-2xl border border-slate-200">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-black uppercase text-amber-300 tracking-wider">
+              <span className="text-[11px] font-black uppercase text-amber-700 tracking-wider">
                 School Roster ({filteredRecords.length})
               </span>
               {canEdit && plantillaWithoutSr.length > 0 && (
-                <span className="text-[10px] font-mono text-slate-400">
+                <span className="text-[10px] font-mono text-slate-500">
                   {plantillaWithoutSr.length} without SR
                 </span>
               )}
@@ -2626,12 +2626,12 @@ function App() {
               value={serviceRecordSearch}
               onChange={(e) => setServiceRecordSearch(e.target.value)}
               placeholder="Search name, Emp #, TIN, GSIS, station..."
-              className="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400"
+              className="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
             />
 
             <div className="max-h-[460px] overflow-y-auto space-y-1.5 pr-1">
               {filteredRecords.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-400 space-y-2">
+                <div className="p-6 text-center text-xs text-slate-500 space-y-2">
                   <p>No Service Records found for {schoolCtx?.name || `School ${activeSid}`}.</p>
                   {canEdit && (
                     <button
@@ -2655,19 +2655,19 @@ function App() {
                       onClick={() => setSelectedServiceRecordId(rec.id)}
                       className={`w-full text-left p-3 rounded-xl border transition ${
                         isActive
-                          ? 'bg-amber-400/15 border-amber-400 shadow-md'
-                          : 'bg-slate-950/60 border-slate-800 hover:border-slate-600'
+                          ? 'bg-amber-50 border-amber-400 shadow-md'
+                          : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="font-black text-xs text-white leading-snug">{rec.employeeName}</div>
-                        <span className="text-[10px] font-mono bg-slate-900 text-amber-300 px-2 py-0.5 rounded border border-slate-700 shrink-0">
+                        <div className="font-black text-xs text-slate-900 leading-snug">{rec.employeeName}</div>
+                        <span className="text-[10px] font-mono bg-white text-amber-700 px-2 py-0.5 rounded border border-slate-300 shrink-0">
                           {(rec.entries || []).length} rows
                         </span>
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono mt-1 flex flex-wrap gap-x-2">
+                      <div className="text-[10px] text-slate-500 font-mono mt-1 flex flex-wrap gap-x-2">
                         <span>Emp #{rec.employeeNumber || 'N/A'}</span>
-                        {last && <span className="text-emerald-400">• {last.resolvedDesignation}</span>}
+                        {last && <span className="text-emerald-700">• {last.resolvedDesignation}</span>}
                       </div>
                     </button>
                   );
@@ -2677,18 +2677,18 @@ function App() {
 
             {/* Quick-Initialize Unencoded Plantilla Staff */}
             {canEdit && plantillaWithoutSr.length > 0 && (
-              <div className="pt-3 border-t border-slate-800 space-y-2">
-                <div className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+              <div className="pt-3 border-t border-slate-200 space-y-2">
+                <div className="text-[10px] font-black uppercase text-slate-500 tracking-wider">
                   Plantilla Staff Not Yet Encoded ({plantillaWithoutSr.length})
                 </div>
                 <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
                   {plantillaWithoutSr.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between gap-2 bg-slate-950/50 px-2.5 py-1.5 rounded-lg border border-slate-800/80 text-[11px]">
-                      <span className="text-slate-300 truncate">{p.fullName}</span>
+                    <div key={p.id} className="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px]">
+                      <span className="text-slate-700 truncate">{p.fullName}</span>
                       <button
                         type="button"
                         onClick={() => openCreateServiceRecordModal(p)}
-                        className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2 py-0.5 rounded text-[10px] font-bold shrink-0"
+                        className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white px-2 py-0.5 rounded text-[10px] font-bold shrink-0"
                       >
                         + Encode
                       </button>
@@ -2702,25 +2702,25 @@ function App() {
           {/* RIGHT: Official DepEd Service Record Viewer & Editor */}
           <div className="xl:col-span-8 space-y-4">
             {!activeRecord ? (
-              <div className="glass-card p-10 rounded-2xl border border-slate-800 text-center space-y-3">
+              <div className="glass-card p-10 rounded-2xl border border-slate-200 text-center space-y-3">
                 <div className="text-3xl">📜</div>
-                <h4 className="text-base font-black text-white">Select or Create a Service Record</h4>
-                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                <h4 className="text-base font-black text-slate-900">Select or Create a Service Record</h4>
+                <p className="text-xs text-slate-500 max-w-md mx-auto">
                   Choose any personnel on the left to inspect or print their CSC/DepEd Service Record, or create a new record for staff in {schoolCtx?.name || `School ${activeSid}`}.
                 </p>
               </div>
             ) : (
-              <div className="glass-card p-5 md:p-6 rounded-2xl border border-slate-800 space-y-5">
+              <div className="glass-card p-5 md:p-6 rounded-2xl border border-slate-200 space-y-5">
                 {/* Official CSC / DepEd Header & Action Controls */}
-                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-slate-800 pb-4">
+                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-slate-200 pb-4">
                   <div>
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-amber-300">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-amber-700">
                       Republic of the Philippines • Department of Education • Region I • SDO Pangasinan II
                     </div>
-                    <h4 className="text-lg md:text-xl font-black text-white mt-1">{activeRecord.employeeName}</h4>
+                    <h4 className="text-lg md:text-xl font-black text-slate-900 mt-1">{activeRecord.employeeName}</h4>
                     {activeRecord.maidenName && activeRecord.maidenName !== 'N/A' && (
-                      <p className="text-xs text-slate-300 mt-0.5">
-                        Maiden Name: <span className="font-semibold text-amber-200">{activeRecord.maidenName}</span>
+                      <p className="text-xs text-slate-700 mt-0.5">
+                        Maiden Name: <span className="font-semibold text-amber-700">{activeRecord.maidenName}</span>
                       </p>
                     )}
                   </div>
@@ -2729,21 +2729,21 @@ function App() {
                     <button
                       type="button"
                       onClick={() => setExpandDittoRows((prev) => !prev)}
-                      className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
                     >
                       {expandDittoRows ? '📄 Show Raw (-do-)' : '✨ Expand (-do-)'}
                     </button>
                     <button
                       type="button"
                       onClick={() => printServiceRecord(activeRecord)}
-                      className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white border border-blue-500/40 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                      className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-300 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
                     >
                       🖨️ Print Form
                     </button>
                     <button
                       type="button"
                       onClick={() => exportServiceRecordCsv(activeRecord)}
-                      className="bg-emerald-600/25 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                      className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-300 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
                     >
                       📥 Export CSV
                     </button>
@@ -2752,7 +2752,7 @@ function App() {
                         <button
                           type="button"
                           onClick={() => openEditServiceRecordModal(activeRecord)}
-                          className="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
+                          className="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-slate-950 border border-amber-300 px-3 py-1.5 rounded-xl text-[11px] font-bold transition"
                         >
                           ✏️ Edit Header
                         </button>
@@ -2766,7 +2766,7 @@ function App() {
                         <button
                           type="button"
                           onClick={() => handleDeleteServiceRecord(activeRecord)}
-                          className="bg-rose-900/30 hover:bg-rose-700 text-rose-300 hover:text-white border border-rose-600/40 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition"
+                          className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-600/40 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition"
                           title="Delete Service Record"
                         >
                           🗑️
@@ -2778,42 +2778,42 @@ function App() {
 
                 {/* Employee Metadata & Gov Identifiers */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Birthdate</span>
-                    <span className="font-mono font-bold text-white">{activeRecord.birthDate || 'N/A'}</span>
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Birthdate</span>
+                    <span className="font-mono font-bold text-slate-900">{activeRecord.birthDate || 'N/A'}</span>
                   </div>
-                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Birthplace</span>
-                    <span className="font-semibold text-white">{activeRecord.birthPlace || 'N/A'}</span>
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Birthplace</span>
+                    <span className="font-semibold text-slate-900">{activeRecord.birthPlace || 'N/A'}</span>
                   </div>
-                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">First Day of Service</span>
-                    <span className="font-semibold text-amber-300">{activeRecord.firstDayOfService || 'N/A'}</span>
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">First Day of Service</span>
+                    <span className="font-semibold text-amber-700">{activeRecord.firstDayOfService || 'N/A'}</span>
                   </div>
-                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Employee #</span>
-                    <span className="font-mono font-bold text-emerald-300">{activeRecord.employeeNumber || 'N/A'}</span>
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Employee #</span>
+                    <span className="font-mono font-bold text-emerald-700">{activeRecord.employeeNumber || 'N/A'}</span>
                   </div>
-                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Tax ID # (TIN)</span>
-                    <span className="font-mono font-bold text-white">{activeRecord.tin || 'N/A'}</span>
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Tax ID # (TIN)</span>
+                    <span className="font-mono font-bold text-slate-900">{activeRecord.tin || 'N/A'}</span>
                   </div>
-                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">GSIS BP #</span>
-                    <span className="font-mono font-bold text-white">{activeRecord.gsisBpNumber || 'N/A'}</span>
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">GSIS BP #</span>
+                    <span className="font-mono font-bold text-slate-900">{activeRecord.gsisBpNumber || 'N/A'}</span>
                   </div>
-                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Latest Designation</span>
-                    <span className="font-bold text-amber-300">{latestEntry?.resolvedDesignation || 'N/A'}</span>
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Latest Designation</span>
+                    <span className="font-bold text-amber-700">{latestEntry?.resolvedDesignation || 'N/A'}</span>
                   </div>
-                  <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Latest Annual Salary</span>
-                    <span className="font-mono font-black text-emerald-400">{formatAnnualSalary(latestEntry?.salary)}</span>
+                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Latest Annual Salary</span>
+                    <span className="font-mono font-black text-emerald-700">{formatAnnualSalary(latestEntry?.salary)}</span>
                   </div>
                 </div>
 
                 {/* Certification Blurb */}
-                <div className="bg-slate-900/60 border border-slate-800 rounded-xl px-4 py-3 text-[11px] text-slate-300 italic leading-relaxed">
+                <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 text-[11px] text-slate-700 italic leading-relaxed">
                   "This is to certify that the employee named herein above actually rendered services in this office as shown by the service record below, each line of which is supported by appointment and other papers actually issued by this office and approved by the authorities concerned."
                 </div>
 
@@ -2822,27 +2822,27 @@ function App() {
                   tabIndex={0}
                   role="region"
                   aria-label={`Service record table for ${activeRecord.employeeName}`}
-                  className="overflow-auto max-h-[500px] rounded-xl border border-slate-800 shadow-inner"
+                  className="overflow-auto max-h-[500px] rounded-xl border border-slate-200 shadow-inner"
                 >
-                  <table className="w-full text-left text-[11px] text-slate-200 border-collapse">
-                    <thead className="sticky top-0 z-10 bg-slate-900 text-[10px] font-black uppercase text-amber-300 border-b border-slate-700">
+                  <table className="w-full text-left text-[11px] text-slate-800 border-collapse">
+                    <thead className="sticky top-0 z-10 bg-white text-[10px] font-black uppercase text-amber-700 border-b border-slate-300">
                       <tr>
-                        <th className="py-2.5 px-2.5 border-r border-slate-800">From</th>
-                        <th className="py-2.5 px-2.5 border-r border-slate-800">To</th>
-                        <th className="py-2.5 px-2.5 border-r border-slate-800">Designation</th>
-                        <th className="py-2.5 px-2.5 border-r border-slate-800">Status</th>
-                        <th className="py-2.5 px-2.5 border-r border-slate-800 text-right">Annual Salary</th>
-                        <th className="py-2.5 px-2.5 border-r border-slate-800">Office / Entity / Station</th>
-                        <th className="py-2.5 px-2.5 border-r border-slate-800">LWOP</th>
-                        <th className="py-2.5 px-2.5 border-r border-slate-800">Sep. Date / Cause</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-200">From</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-200">To</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-200">Designation</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-200">Status</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-200 text-right">Annual Salary</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-200">Office / Entity / Station</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-200">LWOP</th>
+                        <th className="py-2.5 px-2.5 border-r border-slate-200">Sep. Date / Cause</th>
                         <th className="py-2.5 px-2.5">Remarks</th>
-                        {canEdit && <th className="py-2.5 px-2.5 text-center border-l border-slate-800">Actions</th>}
+                        {canEdit && <th className="py-2.5 px-2.5 text-center border-l border-slate-200">Actions</th>}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/70 bg-slate-950/60">
+                    <tbody className="divide-y divide-slate-200 bg-slate-50">
                       {resolvedActiveRows.length === 0 ? (
                         <tr>
-                          <td colSpan={canEdit ? 10 : 9} className="py-6 text-center text-slate-400">
+                          <td colSpan={canEdit ? 10 : 9} className="py-6 text-center text-slate-500">
                             No appointment lines recorded yet.
                           </td>
                         </tr>
@@ -2853,39 +2853,39 @@ function App() {
                               ? `${row.resolvedSeparationDate}${row.resolvedSeparationCause && row.resolvedSeparationCause !== 'None' ? ` (${row.resolvedSeparationCause})` : ''}`
                               : `${row.separationDate || ''}${row.separationCause && row.separationCause !== 'None' && row.separationCause !== '-do-' ? ` / ${row.separationCause}` : ''}`;
                           return (
-                            <tr key={row.id} className="hover:bg-slate-900/70 transition">
-                              <td className="py-2 px-2.5 font-mono whitespace-nowrap border-r border-slate-800/50">{row.dateFrom}</td>
-                              <td className={`py-2 px-2.5 font-mono whitespace-nowrap border-r border-slate-800/50 ${String(row.dateTo).toUpperCase() === 'PRESENT' ? 'text-emerald-400 font-black' : ''}`}>
+                            <tr key={row.id} className="hover:bg-white transition">
+                              <td className="py-2 px-2.5 font-mono whitespace-nowrap border-r border-slate-200">{row.dateFrom}</td>
+                              <td className={`py-2 px-2.5 font-mono whitespace-nowrap border-r border-slate-200 ${String(row.dateTo).toUpperCase() === 'PRESENT' ? 'text-emerald-700 font-black' : ''}`}>
                                 {row.dateTo}
                               </td>
-                              <td className="py-2 px-2.5 font-bold text-amber-200 border-r border-slate-800/50">
+                              <td className="py-2 px-2.5 font-bold text-amber-700 border-r border-slate-200">
                                 {expandDittoRows ? row.resolvedDesignation : row.designation}
                               </td>
-                              <td className="py-2 px-2.5 border-r border-slate-800/50">
+                              <td className="py-2 px-2.5 border-r border-slate-200">
                                 {expandDittoRows ? row.resolvedStatus : row.status}
                               </td>
-                              <td className="py-2 px-2.5 font-mono font-bold text-emerald-400 text-right whitespace-nowrap border-r border-slate-800/50">
+                              <td className="py-2 px-2.5 font-mono font-bold text-emerald-700 text-right whitespace-nowrap border-r border-slate-200">
                                 {formatAnnualSalary(row.salary)}
                               </td>
-                              <td className="py-2 px-2.5 border-r border-slate-800/50">
+                              <td className="py-2 px-2.5 border-r border-slate-200">
                                 {expandDittoRows ? row.resolvedOfficeEntityDiv : row.officeEntityDiv}
                               </td>
-                              <td className="py-2 px-2.5 font-mono border-r border-slate-800/50">
+                              <td className="py-2 px-2.5 font-mono border-r border-slate-200">
                                 {expandDittoRows ? row.resolvedLeaveAbsWop : row.leaveAbsWop}
                               </td>
-                              <td className="py-2 px-2.5 border-r border-slate-800/50">
+                              <td className="py-2 px-2.5 border-r border-slate-200">
                                 {sepSummary || 'None'}
                               </td>
-                              <td className="py-2 px-2.5 text-slate-300">
+                              <td className="py-2 px-2.5 text-slate-700">
                                 {expandDittoRows ? row.resolvedRemarks : row.remarks}
                               </td>
                               {canEdit && (
-                                <td className="py-2 px-2.5 text-center border-l border-slate-800/50 whitespace-nowrap">
+                                <td className="py-2 px-2.5 text-center border-l border-slate-200 whitespace-nowrap">
                                   <div className="inline-flex items-center gap-1">
                                     <button
                                       type="button"
                                       onClick={() => openServiceEntryModal(activeRecord, row)}
-                                      className="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 px-1.5 py-0.5 rounded text-[10px] font-bold"
+                                      className="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-slate-950 px-1.5 py-0.5 rounded text-[10px] font-bold"
                                       title="Edit line"
                                     >
                                       ✏️
@@ -2893,7 +2893,7 @@ function App() {
                                     <button
                                       type="button"
                                       onClick={() => openServiceEntryModal(activeRecord, null, row)}
-                                      className="bg-blue-600/25 hover:bg-blue-600 text-blue-200 hover:text-white px-1.5 py-0.5 rounded text-[10px] font-bold"
+                                      className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white px-1.5 py-0.5 rounded text-[10px] font-bold"
                                       title="Add new row based on this line"
                                     >
                                       ⎘
@@ -2901,7 +2901,7 @@ function App() {
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteServiceEntry(row.id, activeRecord.id)}
-                                      className="bg-rose-900/30 hover:bg-rose-700 text-rose-300 hover:text-white px-1.5 py-0.5 rounded text-[10px] font-bold"
+                                      className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white px-1.5 py-0.5 rounded text-[10px] font-bold"
                                       title="Delete line"
                                     >
                                       🗑️
@@ -2924,19 +2924,19 @@ function App() {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                     {(activeRecord.certifiedCorrectName || activeRecord.certifiedByName) && (
-                      <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
-                        <span className="text-[10px] font-black uppercase text-amber-400 block">
+                      <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <span className="text-[10px] font-black uppercase text-amber-700 block">
                           {activeRecord.certifiedByName ? 'Certified By' : 'Certified Correct'}
                         </span>
-                        <div className="font-bold text-white mt-1">{activeRecord.certifiedCorrectName || activeRecord.certifiedByName}</div>
-                        <div className="text-[11px] text-slate-400">{activeRecord.certifiedCorrectTitle || activeRecord.certifiedByTitle}</div>
+                        <div className="font-bold text-slate-900 mt-1">{activeRecord.certifiedCorrectName || activeRecord.certifiedByName}</div>
+                        <div className="text-[11px] text-slate-500">{activeRecord.certifiedCorrectTitle || activeRecord.certifiedByTitle}</div>
                       </div>
                     )}
                     {activeRecord.notedByName && (
-                      <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
-                        <span className="text-[10px] font-black uppercase text-blue-400 block">Noted By</span>
-                        <div className="font-bold text-white mt-1">{activeRecord.notedByName}</div>
-                        <div className="text-[11px] text-slate-400">{activeRecord.notedByTitle}</div>
+                      <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <span className="text-[10px] font-black uppercase text-blue-700 block">Noted By</span>
+                        <div className="font-bold text-slate-900 mt-1">{activeRecord.notedByName}</div>
+                        <div className="text-[11px] text-slate-500">{activeRecord.notedByTitle}</div>
                       </div>
                     )}
                   </div>
@@ -2973,23 +2973,23 @@ function App() {
     });
 
     return (
-      <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
+      <div className="p-6 md:p-8 space-y-6 bg-slate-50 rounded-2xl border border-slate-200">
         {/* Header & Overview */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+              <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                 DepEd Filing System & Evidence Vault
               </span>
-              <span className="text-xs font-mono text-emerald-400 font-bold bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+              <span className="text-xs font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
                 ● Vault Synchronized ({schoolFilesList.length} items)
               </span>
             </div>
-            <h3 className="text-xl md:text-2xl font-black text-white mt-1.5 flex items-center gap-2">
+            <h3 className="text-xl md:text-2xl font-black text-slate-900 mt-1.5 flex items-center gap-2">
               <span>📁</span>
               <span>School Database Filing System & Photo Archive</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5 max-w-3xl leading-relaxed">
+            <p className="text-xs text-slate-500 mt-0.5 max-w-3xl leading-relaxed">
               Centralized repository for High-Resolution Photo MOVs (Brigada, SBFP, DRRM, COT, NLC), Official Bookkeeping & Accounting Vouchers (OR/DV/MOOE), SMEA Accomplishment Reports, and Administrative Directives for future audit compliance.
             </p>
           </div>
@@ -3029,78 +3029,78 @@ function App() {
 
         {/* 4 Summary Metric Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-          <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Filed Records</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Filed Records</span>
               <span className="text-base">🗂️</span>
             </div>
-            <div className="text-2xl font-black text-white">{schoolFilesList.length}</div>
+            <div className="text-2xl font-black text-slate-900">{schoolFilesList.length}</div>
             <p className="text-[10px] text-slate-500 font-medium">Across all categories & school years</p>
           </div>
 
-          <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Photo MOVs & Evidence</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Photo MOVs & Evidence</span>
               <span className="text-base">📸</span>
             </div>
-            <div className="text-2xl font-black text-amber-400">{photoFiles.length}</div>
+            <div className="text-2xl font-black text-amber-700">{photoFiles.length}</div>
             <p className="text-[10px] text-slate-500 font-medium">Brigada, Feeding, DRRM, COT</p>
           </div>
 
-          <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Bookkeeping & Vouchers</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Bookkeeping & Vouchers</span>
               <span className="text-base">📖</span>
             </div>
-            <div className="text-xl font-black text-emerald-400">
+            <div className="text-xl font-black text-emerald-700">
               ₱ {totalBookkeepingAmount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
             </div>
             <p className="text-[10px] text-slate-500 font-medium">{bookkeepingFiles.length} Audited / Liquidated items</p>
           </div>
 
-          <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-1">
+          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Reports & Directives</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Reports & Directives</span>
               <span className="text-base">📊</span>
             </div>
-            <div className="text-2xl font-black text-blue-400">{reportFiles.length + adminFiles.length}</div>
+            <div className="text-2xl font-black text-blue-700">{reportFiles.length + adminFiles.length}</div>
             <p className="text-[10px] text-slate-500 font-medium">SMEA, SIP, Memos & PTA archives</p>
           </div>
         </div>
 
         {/* Category Drawer Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+        <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-xl border border-slate-200">
           <button
             onClick={() => setFileCategoryFilter('ALL')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'ALL' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'ALL' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}
           >
             <span>📁 All Files</span>
             <span className="text-[10px] opacity-75">({schoolFilesList.length})</span>
           </button>
           <button
             onClick={() => setFileCategoryFilter('Photo Documentation')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'Photo Documentation' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'Photo Documentation' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}
           >
             <span>📸 Photo Documentation & MOVs</span>
             <span className="text-[10px] opacity-75">({photoFiles.length})</span>
           </button>
           <button
             onClick={() => setFileCategoryFilter('Bookkeeping & Finance')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'Bookkeeping & Finance' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'Bookkeeping & Finance' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}
           >
             <span>📖 Bookkeeping & Finance</span>
             <span className="text-[10px] opacity-75">({bookkeepingFiles.length})</span>
           </button>
           <button
             onClick={() => setFileCategoryFilter('Accomplishment Reports')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'Accomplishment Reports' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'Accomplishment Reports' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}
           >
             <span>📊 Accomplishment Reports</span>
             <span className="text-[10px] opacity-75">({reportFiles.length})</span>
           </button>
           <button
             onClick={() => setFileCategoryFilter('General Administrative')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'General Administrative' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${fileCategoryFilter === 'General Administrative' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}
           >
             <span>🗄️ General Administrative</span>
             <span className="text-[10px] opacity-75">({adminFiles.length})</span>
@@ -3108,20 +3108,20 @@ function App() {
         </div>
 
         {/* Search & Filter Controls */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
           <div className="w-full sm:w-80 relative">
-            <span className="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+            <span className="absolute left-3 top-2.5 text-slate-500 text-xs">🔍</span>
             <input
               type="text"
               value={fileSearch}
               onChange={(e) => setFileSearch(e.target.value)}
               placeholder="Search title, tags, voucher #, custodian..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-400 transition"
+              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-amber-400 transition"
             />
             {fileSearch && (
               <button
                 onClick={() => setFileSearch('')}
-                className="absolute right-2.5 top-2 text-slate-400 hover:text-white text-xs"
+                className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-900 text-xs"
               >
                 ✕
               </button>
@@ -3129,11 +3129,11 @@ function App() {
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <span className="text-[11px] font-bold text-slate-400 uppercase">School Year:</span>
+            <span className="text-[11px] font-bold text-slate-500 uppercase">School Year:</span>
             <select
               value={fileYearFilter}
               onChange={(e) => setFileYearFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-amber-400"
+              className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 outline-none focus:border-amber-400"
             >
               <option value="ALL">All School Years</option>
               <option value="SY 2026-2027">SY 2026-2027</option>
@@ -3141,7 +3141,7 @@ function App() {
               <option value="SY 2024-2025">SY 2024-2025</option>
               <option value="SY 2023-2024">SY 2023-2024</option>
             </select>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-slate-500 font-mono">
               ({filteredFiles.length} match{filteredFiles.length === 1 ? '' : 'es'})
             </span>
           </div>
@@ -3149,9 +3149,9 @@ function App() {
 
         {/* Content Views */}
         {filteredFiles.length === 0 ? (
-          <div className="glass-card p-12 text-center rounded-2xl border border-slate-800 space-y-3">
+          <div className="glass-card p-12 text-center rounded-2xl border border-slate-200 space-y-3">
             <span className="text-4xl">📂</span>
-            <h4 className="text-sm font-bold text-slate-300">No records found matching your filters</h4>
+            <h4 className="text-sm font-bold text-slate-700">No records found matching your filters</h4>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
               Try adjusting your search query, selecting another category tab, or archive a new photo documentation or bookkeeping document.
             </p>
@@ -3162,14 +3162,14 @@ function App() {
             {(fileCategoryFilter === 'Photo Documentation' || fileCategoryFilter === 'ALL') && (
               <div className="space-y-3">
                 {fileCategoryFilter === 'ALL' && (
-                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                    <h4 className="text-xs font-black text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <h4 className="text-xs font-black text-amber-700 uppercase tracking-wider flex items-center gap-2">
                       <span>📸</span>
                       <span>Photo Evidence & Documentation ({filteredFiles.filter(f => f.category === 'Photo Documentation').length})</span>
                     </h4>
                     <button
                       onClick={() => setFileCategoryFilter('Photo Documentation')}
-                      className="text-[11px] text-amber-300 hover:underline font-bold"
+                      className="text-[11px] text-amber-700 hover:underline font-bold"
                     >
                       View All Photos →
                     </button>
@@ -3180,10 +3180,10 @@ function App() {
                   {(fileCategoryFilter === 'Photo Documentation' ? filteredFiles : filteredFiles.filter(f => f.category === 'Photo Documentation')).map((item) => (
                     <div
                       key={item.id}
-                      className="glass-card rounded-xl border border-slate-800 overflow-hidden flex flex-col justify-between hover:border-amber-400/50 transition duration-200 group shadow-lg"
+                      className="glass-card rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-amber-300 transition duration-200 group shadow-lg"
                     >
                       {/* Photo Thumbnail */}
-                      <div className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer" onClick={() => setSelectedPhotoPreview(item)}>
+                      <div className="relative aspect-video bg-white overflow-hidden cursor-pointer" onClick={() => setSelectedPhotoPreview(item)}>
                         {item.fileUrl ? (
                           <img
                             src={item.fileUrl}
@@ -3195,9 +3195,9 @@ function App() {
                             }}
                           />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-950 text-slate-500 p-4 text-center">
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-white to-slate-50 text-slate-500 p-4 text-center">
                             <span className="text-3xl mb-1">📸</span>
-                            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">Photo Evidence MOV</span>
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Photo Evidence MOV</span>
                           </div>
                         )}
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
@@ -3206,13 +3206,13 @@ function App() {
                           </span>
                         </div>
                         <div className="absolute top-2 left-2">
-                          <span className="bg-slate-950/80 backdrop-blur-sm text-amber-300 text-[9px] font-mono font-bold px-2 py-0.5 rounded border border-amber-400/30">
+                          <span className="bg-slate-50 backdrop-blur-sm text-amber-700 text-[9px] font-mono font-bold px-2 py-0.5 rounded border border-amber-300">
                             {item.schoolYear}
                           </span>
                         </div>
                         {item.activityDate && (
                           <div className="absolute bottom-2 left-2">
-                            <span className="bg-slate-950/80 backdrop-blur-sm text-slate-300 text-[9px] font-mono px-2 py-0.5 rounded">
+                            <span className="bg-slate-50 backdrop-blur-sm text-slate-700 text-[9px] font-mono px-2 py-0.5 rounded">
                               📅 {item.activityDate}
                             </span>
                           </div>
@@ -3222,28 +3222,28 @@ function App() {
                       {/* Content */}
                       <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
                         <div>
-                          <h5 className="font-bold text-white text-xs leading-snug line-clamp-2 hover:text-amber-300 transition">
+                          <h5 className="font-bold text-slate-900 text-xs leading-snug line-clamp-2 hover:text-amber-700 transition">
                             {item.title}
                           </h5>
                           {item.description && (
-                            <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                            <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
                               {item.description}
                             </p>
                           )}
                         </div>
 
-                        <div className="space-y-2 pt-2 border-t border-slate-800/80">
+                        <div className="space-y-2 pt-2 border-t border-slate-200">
                           {item.tags && (
                             <div className="flex flex-wrap gap-1">
                               {item.tags.split(',').slice(0, 3).map((tag, idx) => (
-                                <span key={idx} className="bg-blue-400/10 text-blue-300 text-[9px] px-1.5 py-0.5 rounded border border-blue-400/20">
+                                <span key={idx} className="bg-blue-50 text-blue-700 text-[9px] px-1.5 py-0.5 rounded border border-blue-300">
                                   #{tag.trim()}
                                 </span>
                               ))}
                             </div>
                           )}
 
-                          <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+                          <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono">
                             <span className="truncate max-w-[130px]">👤 {item.custodianOrUploader || 'DepEd Staff'}</span>
                             {item.fileSize && <span>{item.fileSize}</span>}
                           </div>
@@ -3251,10 +3251,10 @@ function App() {
                       </div>
 
                       {/* Card Actions */}
-                      <div className="px-3.5 py-2.5 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between gap-1 text-[11px]">
+                      <div className="px-3.5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-1 text-[11px]">
                         <button
                           onClick={() => setSelectedPhotoPreview(item)}
-                          className="text-amber-300 hover:text-amber-200 font-bold transition flex items-center gap-1"
+                          className="text-amber-700 hover:text-amber-700 font-bold transition flex items-center gap-1"
                         >
                           <span>🔍 View</span>
                         </button>
@@ -3264,7 +3264,7 @@ function App() {
                             download={item.fileName || 'photo_documentation.jpg'}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-blue-400 hover:text-blue-300 font-bold transition flex items-center gap-1"
+                            className="text-blue-700 hover:text-blue-700 font-bold transition flex items-center gap-1"
                           >
                             <span>⬇️ Download</span>
                           </a>
@@ -3273,14 +3273,14 @@ function App() {
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => handleEditFile(item)}
-                              className="text-slate-400 hover:text-amber-300 p-1 transition"
+                              className="text-slate-500 hover:text-amber-700 p-1 transition"
                               title="Edit Record"
                             >
                               ✏️
                             </button>
                             <button
                               onClick={() => handleDeleteFile(item.id)}
-                              className="text-slate-400 hover:text-red-400 p-1 transition"
+                              className="text-slate-500 hover:text-red-700 p-1 transition"
                               title="Delete Record"
                             >
                               🗑️
@@ -3298,23 +3298,23 @@ function App() {
             {(fileCategoryFilter === 'Bookkeeping & Finance' || fileCategoryFilter === 'ALL') && (
               <div className="space-y-3">
                 {fileCategoryFilter === 'ALL' && (
-                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-2 pt-4">
-                    <h4 className="text-xs font-black text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2 pt-4">
+                    <h4 className="text-xs font-black text-emerald-700 uppercase tracking-wider flex items-center gap-2">
                       <span>📖</span>
                       <span>Bookkeeping, Receipts & MOOE Liquidation Records ({filteredFiles.filter(f => f.category === 'Bookkeeping & Finance').length})</span>
                     </h4>
                     <button
                       onClick={() => setFileCategoryFilter('Bookkeeping & Finance')}
-                      className="text-[11px] text-emerald-300 hover:underline font-bold"
+                      className="text-[11px] text-emerald-700 hover:underline font-bold"
                     >
                       View All Vouchers →
                     </button>
                   </div>
                 )}
 
-                <div className="overflow-x-auto rounded-xl border border-slate-800">
-                  <table className="w-full text-left text-xs text-slate-300">
-                    <thead className="bg-slate-950 text-emerald-300 font-black uppercase text-[10px] border-b border-slate-800 tracking-wider">
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-slate-50 text-emerald-700 font-black uppercase text-[10px] border-b border-slate-200 tracking-wider">
                       <tr>
                         <th className="py-3 px-3">Voucher / Ref #</th>
                         <th className="py-3 px-3">Description & Expense Purpose</th>
@@ -3325,38 +3325,38 @@ function App() {
                         {canEdit && <th className="py-3 px-3 text-right">Actions</th>}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                    <tbody className="divide-y divide-slate-200 bg-slate-50">
                       {(fileCategoryFilter === 'Bookkeeping & Finance' ? filteredFiles : filteredFiles.filter(f => f.category === 'Bookkeeping & Finance')).map((item) => (
-                        <tr key={item.id} className="hover:bg-slate-900/60 transition">
-                          <td className="py-3 px-3 font-mono font-bold text-amber-300">
+                        <tr key={item.id} className="hover:bg-white transition">
+                          <td className="py-3 px-3 font-mono font-bold text-amber-700">
                             {item.referenceNumber || `REF-${item.id}`}
                           </td>
                           <td className="py-3 px-3">
-                            <div className="font-bold text-white text-xs">{item.title}</div>
-                            {item.description && <div className="text-[11px] text-slate-400 mt-0.5">{item.description}</div>}
+                            <div className="font-bold text-slate-900 text-xs">{item.title}</div>
+                            {item.description && <div className="text-[11px] text-slate-500 mt-0.5">{item.description}</div>}
                             {item.tags && (
                               <div className="flex flex-wrap gap-1 mt-1">
                                 {item.tags.split(',').map((tag, idx) => (
-                                  <span key={idx} className="text-[9px] bg-slate-800 text-slate-300 px-1.5 py-0.2 rounded font-mono">
+                                  <span key={idx} className="text-[9px] bg-slate-100 text-slate-700 px-1.5 py-0.2 rounded font-mono">
                                     {tag.trim()}
                                   </span>
                                 ))}
                               </div>
                             )}
                           </td>
-                          <td className="py-3 px-3 font-mono text-slate-400 whitespace-nowrap">
+                          <td className="py-3 px-3 font-mono text-slate-500 whitespace-nowrap">
                             {item.activityDate || 'N/A'}
                           </td>
                           <td className="py-3 px-3 whitespace-nowrap">
                             {item.amount !== null && item.amount !== undefined ? (
-                              <span className="font-mono font-black text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+                              <span className="font-mono font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
                                 ₱ {Number(item.amount).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                               </span>
                             ) : (
                               <span className="text-slate-500 text-xs">--</span>
                             )}
                           </td>
-                          <td className="py-3 px-3 text-slate-300 text-[11px]">
+                          <td className="py-3 px-3 text-slate-700 text-[11px]">
                             {item.custodianOrUploader || 'School Head'}
                           </td>
                           <td className="py-3 px-3 whitespace-nowrap">
@@ -3365,7 +3365,7 @@ function App() {
                                 {item.fileType === 'image' || item.fileUrl.startsWith('data:image') || item.fileUrl.match(/\.(jpeg|jpg|png|webp)$/i) ? (
                                   <button
                                     onClick={() => setSelectedPhotoPreview(item)}
-                                    className="bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-1 rounded text-[10px] font-bold transition flex items-center gap-1"
+                                    className="bg-slate-100 hover:bg-slate-200 text-amber-700 px-2 py-1 rounded text-[10px] font-bold transition flex items-center gap-1"
                                   >
                                     <span>👁️</span>
                                     <span>Receipt</span>
@@ -3375,7 +3375,7 @@ function App() {
                                     href={item.fileUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="bg-blue-950 text-blue-300 hover:bg-blue-900 border border-blue-800 px-2 py-1 rounded text-[10px] font-bold transition flex items-center gap-1"
+                                    className="bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-2 py-1 rounded text-[10px] font-bold transition flex items-center gap-1"
                                   >
                                     <span>📎</span>
                                     <span>{item.fileName || 'Doc'}</span>
@@ -3391,13 +3391,13 @@ function App() {
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   onClick={() => handleEditFile(item)}
-                                  className="bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 px-2 py-1 rounded text-[10px] font-bold transition"
+                                  className="bg-amber-50 hover:bg-amber-50 text-amber-700 px-2 py-1 rounded text-[10px] font-bold transition"
                                 >
                                   Edit
                                 </button>
                                 <button
                                   onClick={() => handleDeleteFile(item.id)}
-                                  className="bg-red-400/10 hover:bg-red-400/20 text-red-400 px-2 py-1 rounded text-[10px] font-bold transition"
+                                  className="bg-red-50 hover:bg-red-50 text-red-700 px-2 py-1 rounded text-[10px] font-bold transition"
                                 >
                                   Delete
                                 </button>
@@ -3416,8 +3416,8 @@ function App() {
             {(fileCategoryFilter === 'Accomplishment Reports' || fileCategoryFilter === 'General Administrative' || fileCategoryFilter === 'ALL') && (
               <div className="space-y-3">
                 {fileCategoryFilter === 'ALL' && (
-                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-2 pt-4">
-                    <h4 className="text-xs font-black text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2 pt-4">
+                    <h4 className="text-xs font-black text-blue-700 uppercase tracking-wider flex items-center gap-2">
                       <span>📊</span>
                       <span>Reports, School Improvement Plans & Administrative Archives ({filteredFiles.filter(f => f.category === 'Accomplishment Reports' || f.category === 'General Administrative').length})</span>
                     </h4>
@@ -3431,32 +3431,32 @@ function App() {
                   ).map((item) => (
                     <div
                       key={item.id}
-                      className="glass-card p-4 rounded-xl border border-slate-800 hover:border-blue-500/40 transition flex flex-col justify-between space-y-3 shadow-lg"
+                      className="glass-card p-4 rounded-xl border border-slate-200 hover:border-blue-300 transition flex flex-col justify-between space-y-3 shadow-lg"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded border ${
                             item.category === 'Accomplishment Reports'
-                              ? 'bg-blue-400/10 text-blue-300 border-blue-400/20'
-                              : 'bg-purple-400/10 text-purple-300 border-purple-400/20'
+                              ? 'bg-blue-50 text-blue-700 border-blue-300'
+                              : 'bg-purple-50 text-purple-700 border-purple-300'
                           }`}>
                             {item.category}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-400">{item.schoolYear}</span>
+                          <span className="text-[10px] font-mono text-slate-500">{item.schoolYear}</span>
                         </div>
 
                         <div>
-                          <h5 className="font-bold text-white text-xs leading-snug">{item.title}</h5>
+                          <h5 className="font-bold text-slate-900 text-xs leading-snug">{item.title}</h5>
                           {item.description && (
-                            <p className="text-[11px] text-slate-400 mt-1 leading-relaxed line-clamp-3">
+                            <p className="text-[11px] text-slate-500 mt-1 leading-relaxed line-clamp-3">
                               {item.description}
                             </p>
                           )}
                         </div>
                       </div>
 
-                      <div className="space-y-2 pt-2 border-t border-slate-800">
-                        <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+                      <div className="space-y-2 pt-2 border-t border-slate-200">
+                        <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono">
                           <span>Ref: {item.referenceNumber || 'N/A'}</span>
                           <span>📅 {item.activityDate}</span>
                         </div>
@@ -3481,14 +3481,14 @@ function App() {
                             <div className="flex items-center gap-1.5">
                               <button
                                 onClick={() => handleEditFile(item)}
-                                className="text-slate-400 hover:text-amber-300 text-xs p-1 transition"
+                                className="text-slate-500 hover:text-amber-700 text-xs p-1 transition"
                                 title="Edit"
                               >
                                 ✏️
                               </button>
                               <button
                                 onClick={() => handleDeleteFile(item.id)}
-                                className="text-slate-400 hover:text-red-400 text-xs p-1 transition"
+                                className="text-slate-500 hover:text-red-700 text-xs p-1 transition"
                                 title="Delete"
                               >
                                 🗑️
@@ -3511,19 +3511,19 @@ function App() {
   const renderLearnersSection = (schoolCtx, canEdit = false) => {
     const schoolSid = schoolCtx?.school_id || loggedInSchoolId;
     return (
-      <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="p-6 md:p-8 space-y-6 bg-slate-50 rounded-2xl border border-slate-200">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="bg-emerald-400/10 text-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-400/20 uppercase tracking-widest">
+              <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-300 uppercase tracking-widest">
                 Learner Information System (LIS / SF1)
               </span>
-              <span className="text-xs font-mono text-slate-400 font-bold">SY 2026-2027</span>
+              <span className="text-xs font-mono text-slate-500 font-bold">SY 2026-2027</span>
             </div>
-            <h3 className="text-lg font-black text-white mt-1">
+            <h3 className="text-lg font-black text-slate-900 mt-1">
               Learners Masterlist & SF1 Registry ({schoolLearnersList.length} Learners)
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Official 12-digit LRN directory, 4Ps beneficiary registry, nutritional baseline, and designated advisers.
             </p>
           </div>
@@ -3568,40 +3568,40 @@ function App() {
                 value={learnerSearch}
                 onChange={(e) => setLearnerSearch(e.target.value)}
                 placeholder="Search LRN, learner, guardian..."
-                className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white placeholder-slate-500 outline-none focus:border-amber-400 transition"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 placeholder-slate-400 outline-none focus:border-amber-400 transition"
               />
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="glass-card p-4 rounded-xl border border-slate-800">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Enrolled Learners</span>
-            <span className="text-xl font-black text-white mt-1 block">{schoolLearnersList.length}</span>
-            <span className="text-[10px] text-emerald-400 font-bold">Official LIS Recorded</span>
+          <div className="glass-card p-4 rounded-xl border border-slate-200">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Enrolled Learners</span>
+            <span className="text-xl font-black text-slate-900 mt-1 block">{schoolLearnersList.length}</span>
+            <span className="text-[10px] text-emerald-700 font-bold">Official LIS Recorded</span>
           </div>
-          <div className="glass-card p-4 rounded-xl border border-slate-800">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">4Ps Beneficiaries</span>
-            <span className="text-xl font-black text-amber-300 mt-1 block">
+          <div className="glass-card p-4 rounded-xl border border-slate-200">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">4Ps Beneficiaries</span>
+            <span className="text-xl font-black text-amber-700 mt-1 block">
               {schoolLearnersList.filter(l => l.is4PsBeneficiary).length}
             </span>
-            <span className="text-[10px] text-amber-400 font-bold">
+            <span className="text-[10px] text-amber-700 font-bold">
               {schoolLearnersList.length > 0 ? ((schoolLearnersList.filter(l => l.is4PsBeneficiary).length / schoolLearnersList.length) * 100).toFixed(1) : 0}% Assistance Ratio
             </span>
           </div>
-          <div className="glass-card p-4 rounded-xl border border-slate-800">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Normal Nutritional Status</span>
-            <span className="text-xl font-black text-blue-400 mt-1 block">
+          <div className="glass-card p-4 rounded-xl border border-slate-200">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Normal Nutritional Status</span>
+            <span className="text-xl font-black text-blue-700 mt-1 block">
               {schoolLearnersList.filter(l => l.nutritionalStatus === 'Normal').length}
             </span>
-            <span className="text-[10px] text-blue-300 font-bold">Healthy Baseline BMI</span>
+            <span className="text-[10px] text-blue-700 font-bold">Healthy Baseline BMI</span>
           </div>
-          <div className="glass-card p-4 rounded-xl border border-slate-800">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Wasted / Underweight</span>
-            <span className="text-xl font-black text-rose-400 mt-1 block">
+          <div className="glass-card p-4 rounded-xl border border-slate-200">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Wasted / Underweight</span>
+            <span className="text-xl font-black text-rose-700 mt-1 block">
               {schoolLearnersList.filter(l => l.nutritionalStatus === 'Wasted' || l.nutritionalStatus === 'Severely Wasted').length}
             </span>
-            <span className="text-[10px] text-rose-300 font-bold">SBFP Priority Feeding</span>
+            <span className="text-[10px] text-rose-700 font-bold">SBFP Priority Feeding</span>
           </div>
         </div>
 
@@ -3615,16 +3615,16 @@ function App() {
             <button
               key={f.key}
               onClick={() => setLearnerGradeFilter(f.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${learnerGradeFilter === f.key ? 'bg-emerald-500 text-slate-950 font-black shadow-md' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${learnerGradeFilter === f.key ? 'bg-emerald-500 text-slate-950 font-black shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
             >
               {f.label}
             </button>
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-xl">
+          <table className="w-full text-left text-xs text-slate-700">
+            <thead className="bg-white text-[11px] font-black uppercase text-amber-700 border-b border-slate-200">
               <tr>
                 <th className="py-3 px-4">LRN (12-Digit)</th>
                 <th className="py-3 px-4">Learner Name</th>
@@ -3636,7 +3636,7 @@ function App() {
                 {canEdit && <th className="py-3 px-4 text-center">Actions</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+            <tbody className="divide-y divide-slate-200 bg-slate-50">
               {schoolLearnersList
                 .filter(l => {
                   const matchSearch = !learnerSearch ||
@@ -3652,55 +3652,55 @@ function App() {
                   return matchSearch && matchFilter;
                 })
                 .map((l) => (
-                  <tr key={l.id} className="hover:bg-slate-900/60 transition">
-                    <td className="py-3 px-4 font-mono font-bold text-amber-300">{l.lrn}</td>
-                    <td className="py-3 px-4 font-bold text-white">
+                  <tr key={l.id} className="hover:bg-white transition">
+                    <td className="py-3 px-4 font-mono font-bold text-amber-700">{l.lrn}</td>
+                    <td className="py-3 px-4 font-bold text-slate-900">
                       <div>{l.fullName || `${l.lastName}, ${l.firstName} ${l.middleName || ''}`}</div>
-                      <div className="text-[10px] font-mono text-slate-400">{l.schoolYear}</div>
+                      <div className="text-[10px] font-mono text-slate-500">{l.schoolYear}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${l.sex === 'Male' ? 'bg-blue-950 text-blue-300 border border-blue-800' : 'bg-pink-950 text-pink-300 border border-pink-800'}`}>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${l.sex === 'Male' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-pink-50 text-pink-700 border border-pink-200'}`}>
                         {l.sex === 'Male' ? '♂ Boy' : '♀ Girl'}
                       </span>
-                      <span className="ml-2 font-mono text-slate-300 text-[11px]">{l.age} yrs</span>
+                      <span className="ml-2 font-mono text-slate-700 text-[11px]">{l.age} yrs</span>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-bold text-white">{l.gradeLevel} - {l.section}</div>
-                      <div className="text-[10px] text-slate-400">Adviser: {l.adviser || 'N/A'}</div>
+                      <div className="font-bold text-slate-900">{l.gradeLevel} - {l.section}</div>
+                      <div className="text-[10px] text-slate-500">Adviser: {l.adviser || 'N/A'}</div>
                     </td>
                     <td className="py-3 px-4">
                       {l.is4PsBeneficiary ? (
-                        <span className="bg-emerald-950 text-emerald-300 text-[10px] font-black px-2 py-0.5 rounded border border-emerald-800">★ 4Ps Scholar</span>
+                        <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded border border-emerald-200">★ 4Ps Scholar</span>
                       ) : (
-                        <span className="bg-slate-800/80 text-slate-400 text-[10px] px-2 py-0.5 rounded">Non-4Ps</span>
+                        <span className="bg-slate-100 text-slate-500 text-[10px] px-2 py-0.5 rounded">Non-4Ps</span>
                       )}
                     </td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                        l.nutritionalStatus === 'Normal' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
-                        l.nutritionalStatus === 'Wasted' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
-                        l.nutritionalStatus === 'Severely Wasted' ? 'bg-rose-950 text-rose-300 border border-rose-800 animate-pulse' :
-                        'bg-purple-950 text-purple-300 border border-purple-800'
+                        l.nutritionalStatus === 'Normal' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                        l.nutritionalStatus === 'Wasted' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                        l.nutritionalStatus === 'Severely Wasted' ? 'bg-rose-50 text-rose-700 border border-rose-200 animate-pulse' :
+                        'bg-purple-50 text-purple-700 border border-purple-200'
                       }`}>
                         {l.nutritionalStatus}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-slate-300">
+                    <td className="py-3 px-4 text-slate-700">
                       <div>{l.guardianName || 'N/A'}</div>
-                      <div className="text-[10px] font-mono text-slate-400">{l.guardianContact || 'No phone recorded'}</div>
+                      <div className="text-[10px] font-mono text-slate-500">{l.guardianContact || 'No phone recorded'}</div>
                     </td>
                     {canEdit && (
                       <td className="py-3 px-4 text-center">
                         <div className="flex items-center justify-center gap-1.5">
                           <button
                             onClick={() => handleEditLearner(l)}
-                            className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                            className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-300 transition"
                           >
                             ✏️ Edit
                           </button>
                           <button
                             onClick={() => handleDeleteLearner(l.id)}
-                            className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                            className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
                           >
                             🗑️
                           </button>
@@ -3717,15 +3717,15 @@ function App() {
   };
 
   const renderSectionsSection = (canEdit = false) => (
-    <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
-      <div className="border-b border-slate-800 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="p-6 md:p-8 space-y-6 bg-slate-50 rounded-2xl border border-slate-200">
+      <div className="border-b border-slate-200 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="bg-blue-600/10 text-blue-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-500/20 uppercase tracking-widest">Learner Information System</span>
-            <span className="text-xs font-mono text-slate-400 font-bold">SY 2026-2027</span>
+            <span className="bg-blue-50 text-blue-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-300 uppercase tracking-widest">Learner Information System</span>
+            <span className="text-xs font-mono text-slate-500 font-bold">SY 2026-2027</span>
           </div>
-          <h3 className="text-lg font-black text-white mt-1">Class Sections & Learner Enrollees Inventory ({schoolSectionsList.length} Sections)</h3>
-          <p className="text-xs text-slate-400">Grade level sections, section name classifications, gender breakdown, and designated class advisers.</p>
+          <h3 className="text-lg font-black text-slate-900 mt-1">Class Sections & Learner Enrollees Inventory ({schoolSectionsList.length} Sections)</h3>
+          <p className="text-xs text-slate-500">Grade level sections, section name classifications, gender breakdown, and designated class advisers.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {canEdit && (
@@ -3749,20 +3749,20 @@ function App() {
               ➕ Record Class Section
             </button>
           )}
-          <div className="flex items-center gap-4 bg-slate-900 px-4 py-2 rounded-xl border border-slate-800 text-xs">
+          <div className="flex items-center gap-4 bg-white px-4 py-2 rounded-xl border border-slate-200 text-xs">
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-bold">Total Learners</span>
-              <span className="text-amber-300 font-mono font-black text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.totalCount, 0)}</span>
+              <span className="text-slate-500 block text-[10px] uppercase font-bold">Total Learners</span>
+              <span className="text-amber-700 font-mono font-black text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.totalCount, 0)}</span>
             </div>
-            <div className="h-6 w-px bg-slate-700"></div>
+            <div className="h-6 w-px bg-slate-200"></div>
             <div>
-              <span className="text-blue-400 block text-[10px] uppercase font-bold">Male</span>
-              <span className="text-white font-mono font-bold text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.maleCount, 0)}</span>
+              <span className="text-blue-700 block text-[10px] uppercase font-bold">Male</span>
+              <span className="text-slate-900 font-mono font-bold text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.maleCount, 0)}</span>
             </div>
-            <div className="h-6 w-px bg-slate-700"></div>
+            <div className="h-6 w-px bg-slate-200"></div>
             <div>
-              <span className="text-pink-400 block text-[10px] uppercase font-bold">Female</span>
-              <span className="text-white font-mono font-bold text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.femaleCount, 0)}</span>
+              <span className="text-pink-700 block text-[10px] uppercase font-bold">Female</span>
+              <span className="text-slate-900 font-mono font-bold text-sm">{schoolSectionsList.reduce((acc, s) => acc + s.femaleCount, 0)}</span>
             </div>
           </div>
         </div>
@@ -3770,46 +3770,46 @@ function App() {
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {schoolSectionsList.map((sec) => (
-          <div key={sec.id} className="glass-card p-5 rounded-2xl border border-slate-800/80 hover-lift space-y-3 flex flex-col justify-between">
+          <div key={sec.id} className="glass-card p-5 rounded-2xl border border-slate-200 hover-lift space-y-3 flex flex-col justify-between">
             <div>
               <div className="flex justify-between items-start">
-                <span className="bg-amber-400/10 text-amber-300 font-bold text-[10px] px-2.5 py-0.5 rounded uppercase border border-amber-400/20">
+                <span className="bg-amber-50 text-amber-700 font-bold text-[10px] px-2.5 py-0.5 rounded uppercase border border-amber-300">
                   {sec.gradeLevel}
                 </span>
-                <span className="text-[10px] font-mono text-slate-400 font-bold">{sec.roomNumber}</span>
+                <span className="text-[10px] font-mono text-slate-500 font-bold">{sec.roomNumber}</span>
               </div>
-              <h4 className="text-base font-black text-white mt-2">Section {sec.sectionName}</h4>
-              <p className="text-xs text-slate-300 mt-1 flex items-center gap-1.5">
+              <h4 className="text-base font-black text-slate-900 mt-2">Section {sec.sectionName}</h4>
+              <p className="text-xs text-slate-700 mt-1 flex items-center gap-1.5">
                 <span>👨‍🏫 Adviser:</span>
-                <span className="font-bold text-amber-300">{sec.adviserTeacher}</span>
+                <span className="font-bold text-amber-700">{sec.adviserTeacher}</span>
               </p>
               <p className="text-[10px] text-slate-500 font-mono">Employee No: {sec.adviserEmployeeNo} • {sec.curriculumTrack}</p>
             </div>
 
             <div className="space-y-3">
-              <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800/60 space-y-2">
+              <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-bold text-blue-400">♂ {sec.maleCount} Boys</span>
-                  <span className="font-mono font-black text-white">{sec.totalCount} Learners</span>
-                  <span className="font-bold text-pink-400">♀ {sec.femaleCount} Girls</span>
+                  <span className="font-bold text-blue-700">♂ {sec.maleCount} Boys</span>
+                  <span className="font-mono font-black text-slate-900">{sec.totalCount} Learners</span>
+                  <span className="font-bold text-pink-700">♀ {sec.femaleCount} Girls</span>
                 </div>
-                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden flex">
+                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden flex">
                   <div className="bg-blue-500 h-full" style={{ width: `${(sec.maleCount / (sec.totalCount || 1)) * 100}%` }}></div>
                   <div className="bg-pink-500 h-full" style={{ width: `${(sec.femaleCount / (sec.totalCount || 1)) * 100}%` }}></div>
                 </div>
               </div>
 
               {canEdit && (
-                <div className="flex justify-end gap-2 pt-1 border-t border-slate-800/60">
+                <div className="flex justify-end gap-2 pt-1 border-t border-slate-200">
                   <button
                     onClick={() => handleEditSection(sec)}
-                    className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                    className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-300 transition"
                   >
                     ✏️ Edit
                   </button>
                   <button
                     onClick={() => handleDeleteSection(sec.id)}
-                    className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                    className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
                   >
                     🗑️
                   </button>
@@ -3823,19 +3823,19 @@ function App() {
   );
 
   const renderInventorySection = (canEdit = false) => (
-    <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+    <div className="p-6 md:p-8 space-y-6 bg-slate-50 rounded-2xl border border-slate-200">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+            <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
               School Form 3 / Property Custodianship
             </span>
-            <span className="text-xs font-mono text-slate-400 font-bold">Physical Assets</span>
+            <span className="text-xs font-mono text-slate-500 font-bold">Physical Assets</span>
           </div>
-          <h3 className="text-lg font-black text-white mt-1">
+          <h3 className="text-lg font-black text-slate-900 mt-1">
             Physical Assets, Equipment & DCP Packages Inventory ({schoolInventoryList.length} Items)
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Official inventory of DepEd Computer Packages, science lab apparatus, student armchairs, and property custodian tagging.
           </p>
         </div>
@@ -3871,33 +3871,33 @@ function App() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="glass-card p-4 rounded-xl border border-slate-800">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Equipment Count</span>
-          <span className="text-xl font-black text-white mt-1 block">
+        <div className="glass-card p-4 rounded-xl border border-slate-200">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Equipment Count</span>
+          <span className="text-xl font-black text-slate-900 mt-1 block">
             {schoolInventoryList.reduce((acc, i) => acc + (i.quantity || 1), 0)}
           </span>
           <span className="text-[10px] text-slate-500">{schoolInventoryList.length} Distinct Property Items</span>
         </div>
-        <div className="glass-card p-4 rounded-xl border border-slate-800">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Estimated Valuation</span>
-          <span className="text-xl font-black text-amber-300 mt-1 block">
+        <div className="glass-card p-4 rounded-xl border border-slate-200">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Estimated Valuation</span>
+          <span className="text-xl font-black text-amber-700 mt-1 block">
             ₱{schoolInventoryList.reduce((acc, i) => acc + ((i.estimatedValue || 0) * (i.quantity || 1)), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
-          <span className="text-[10px] text-emerald-400 font-bold">Government Book Value</span>
+          <span className="text-[10px] text-emerald-700 font-bold">Government Book Value</span>
         </div>
-        <div className="glass-card p-4 rounded-xl border border-slate-800">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Serviceable Assets</span>
-          <span className="text-xl font-black text-emerald-400 mt-1 block">
+        <div className="glass-card p-4 rounded-xl border border-slate-200">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Serviceable Assets</span>
+          <span className="text-xl font-black text-emerald-700 mt-1 block">
             {schoolInventoryList.filter(i => i.condition === 'Serviceable').length}
           </span>
-          <span className="text-[10px] text-emerald-300 font-bold">Ready for Instructional Use</span>
+          <span className="text-[10px] text-emerald-700 font-bold">Ready for Instructional Use</span>
         </div>
-        <div className="glass-card p-4 rounded-xl border border-slate-800">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Needs Repair / Unserviceable</span>
-          <span className="text-xl font-black text-rose-400 mt-1 block">
+        <div className="glass-card p-4 rounded-xl border border-slate-200">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Needs Repair / Unserviceable</span>
+          <span className="text-xl font-black text-rose-700 mt-1 block">
             {schoolInventoryList.filter(i => i.condition !== 'Serviceable').length}
           </span>
-          <span className="text-[10px] text-rose-300 font-bold">Inspection Required</span>
+          <span className="text-[10px] text-rose-700 font-bold">Inspection Required</span>
         </div>
       </div>
 
@@ -3912,16 +3912,16 @@ function App() {
           <button
             key={f.key}
             onClick={() => setInventoryCategoryFilter(f.key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${inventoryCategoryFilter === f.key ? 'bg-amber-400 text-slate-950 font-black shadow-md' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${inventoryCategoryFilter === f.key ? 'bg-amber-400 text-slate-950 font-black shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
           >
             {f.label}
           </button>
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
-        <table className="w-full text-left text-xs text-slate-300">
-          <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-xl">
+        <table className="w-full text-left text-xs text-slate-700">
+          <thead className="bg-white text-[11px] font-black uppercase text-amber-700 border-b border-slate-200">
             <tr>
               <th className="py-3 px-4">Property Number</th>
               <th className="py-3 px-4">Item Name & Description</th>
@@ -3933,7 +3933,7 @@ function App() {
               {canEdit && <th className="py-3 px-4 text-center">Actions</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+          <tbody className="divide-y divide-slate-200 bg-slate-50">
             {schoolInventoryList
               .filter(i => {
                 if (inventoryCategoryFilter === 'ALL') return true;
@@ -3944,45 +3944,45 @@ function App() {
                 return true;
               })
               .map((item) => (
-                <tr key={item.id} className="hover:bg-slate-900/60 transition">
-                  <td className="py-3 px-4 font-mono font-bold text-amber-300 text-[11px]">{item.propertyNumber}</td>
-                  <td className="py-3 px-4 font-bold text-white">
+                <tr key={item.id} className="hover:bg-white transition">
+                  <td className="py-3 px-4 font-mono font-bold text-amber-700 text-[11px]">{item.propertyNumber}</td>
+                  <td className="py-3 px-4 font-bold text-slate-900">
                     <div>{item.itemName}</div>
-                    <div className="text-[10px] text-slate-400 font-mono">Acquired: {item.dateAcquired || 'N/A'}</div>
+                    <div className="text-[10px] text-slate-500 font-mono">Acquired: {item.dateAcquired || 'N/A'}</div>
                   </td>
                   <td className="py-3 px-4">
-                    <div className="text-white font-medium">{item.category}</div>
-                    <div className="text-[10px] text-slate-400">📍 {item.location}</div>
+                    <div className="text-slate-900 font-medium">{item.category}</div>
+                    <div className="text-[10px] text-slate-500">📍 {item.location}</div>
                   </td>
-                  <td className="py-3 px-4 font-mono font-bold text-white">{item.quantity} {item.unit}</td>
+                  <td className="py-3 px-4 font-mono font-bold text-slate-900">{item.quantity} {item.unit}</td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                      item.condition === 'Serviceable' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
-                      item.condition === 'For Repair' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
-                      'bg-rose-950 text-rose-300 border border-rose-800'
+                      item.condition === 'Serviceable' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                      item.condition === 'For Repair' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                      'bg-rose-50 text-rose-700 border border-rose-200'
                     }`}>
                       {item.condition}
                     </span>
                   </td>
-                  <td className="py-3 px-4 font-mono font-bold text-amber-300">
+                  <td className="py-3 px-4 font-mono font-bold text-amber-700">
                     ₱{Number(item.estimatedValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
-                  <td className="py-3 px-4 text-slate-300">
+                  <td className="py-3 px-4 text-slate-700">
                     <div>{item.sourceOfFund || 'DepEd'}</div>
-                    <div className="text-[10px] text-slate-400">Custodian: {item.custodianPerson || 'Property Officer'}</div>
+                    <div className="text-[10px] text-slate-500">Custodian: {item.custodianPerson || 'Property Officer'}</div>
                   </td>
                   {canEdit && (
                     <td className="py-3 px-4 text-center">
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           onClick={() => handleEditInventory(item)}
-                          className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                          className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-300 transition"
                         >
                           ✏️ Edit
                         </button>
                         <button
                           onClick={() => handleDeleteInventory(item.id)}
-                          className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                          className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
                         >
                           🗑️
                         </button>
@@ -3998,19 +3998,19 @@ function App() {
   );
 
   const renderMooeSection = (canEdit = false) => (
-    <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+    <div className="p-6 md:p-8 space-y-6 bg-slate-50 rounded-2xl border border-slate-200">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+            <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
               SIP / AIP Financial Operations
             </span>
-            <span className="text-xs font-mono text-slate-400 font-bold">MOOE Transparency</span>
+            <span className="text-xs font-mono text-slate-500 font-bold">MOOE Transparency</span>
           </div>
-          <h3 className="text-lg font-black text-white mt-1">
+          <h3 className="text-lg font-black text-slate-900 mt-1">
             School MOOE Cash Allocation & Disbursals ({schoolMooeList.length} Records)
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Monthly Maintenance and Other Operating Expenses allocation, disbursements, official voucher tracking, and liquidation auditing.
           </p>
         </div>
@@ -4044,41 +4044,41 @@ function App() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="glass-card p-4 rounded-xl border border-slate-800">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Allocated MOOE</span>
-          <span className="text-xl font-black text-white mt-1 block">
+        <div className="glass-card p-4 rounded-xl border border-slate-200">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Allocated MOOE</span>
+          <span className="text-xl font-black text-slate-900 mt-1 block">
             ₱{schoolMooeList.reduce((acc, m) => acc + (m.amountAllocated || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
           <span className="text-[10px] text-slate-500">Government Downloaded</span>
         </div>
-        <div className="glass-card p-4 rounded-xl border border-slate-800">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Disbursed Expenses</span>
-          <span className="text-xl font-black text-amber-300 mt-1 block">
+        <div className="glass-card p-4 rounded-xl border border-slate-200">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Disbursed Expenses</span>
+          <span className="text-xl font-black text-amber-700 mt-1 block">
             ₱{schoolMooeList.reduce((acc, m) => acc + (m.amountDisbursed || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
-          <span className="text-[10px] text-emerald-400 font-bold">Approved Vouchers</span>
+          <span className="text-[10px] text-emerald-700 font-bold">Approved Vouchers</span>
         </div>
-        <div className="glass-card p-4 rounded-xl border border-slate-800">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Remaining Unexpended Balance</span>
-          <span className="text-xl font-black text-blue-400 mt-1 block">
+        <div className="glass-card p-4 rounded-xl border border-slate-200">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Remaining Unexpended Balance</span>
+          <span className="text-xl font-black text-blue-700 mt-1 block">
             ₱{(schoolMooeList.reduce((acc, m) => acc + (m.amountAllocated || 0), 0) - schoolMooeList.reduce((acc, m) => acc + (m.amountDisbursed || 0), 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
-          <span className="text-[10px] text-blue-300 font-bold">Current Reserve</span>
+          <span className="text-[10px] text-blue-700 font-bold">Current Reserve</span>
         </div>
-        <div className="glass-card p-4 rounded-xl border border-slate-800">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Liquidation Compliance Rate</span>
-          <span className="text-xl font-black text-emerald-400 mt-1 block">
+        <div className="glass-card p-4 rounded-xl border border-slate-200">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Liquidation Compliance Rate</span>
+          <span className="text-xl font-black text-emerald-700 mt-1 block">
             {schoolMooeList.length > 0 ? ((schoolMooeList.filter(m => m.liquidationStatus === 'Liquidated').length / schoolMooeList.length) * 100).toFixed(0) : 100}%
           </span>
-          <span className="text-[10px] text-emerald-300 font-bold">
+          <span className="text-[10px] text-emerald-700 font-bold">
             {schoolMooeList.filter(m => m.liquidationStatus === 'Liquidated').length} of {schoolMooeList.length} Liquidated
           </span>
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
-        <table className="w-full text-left text-xs text-slate-300">
-          <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-xl">
+        <table className="w-full text-left text-xs text-slate-700">
+          <thead className="bg-white text-[11px] font-black uppercase text-amber-700 border-b border-slate-200">
             <tr>
               <th className="py-3 px-4">Period & Voucher #</th>
               <th className="py-3 px-4">Activity / Expenditure Title</th>
@@ -4090,32 +4090,32 @@ function App() {
               {canEdit && <th className="py-3 px-4 text-center">Actions</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+          <tbody className="divide-y divide-slate-200 bg-slate-50">
             {schoolMooeList.map((m) => (
-              <tr key={m.id} className="hover:bg-slate-900/60 transition">
+              <tr key={m.id} className="hover:bg-white transition">
                 <td className="py-3 px-4">
-                  <div className="font-bold text-white">{m.monthPeriod}</div>
-                  <div className="text-[10px] font-mono text-amber-300">{m.voucherNumber || 'Voucher Pending'}</div>
+                  <div className="font-bold text-slate-900">{m.monthPeriod}</div>
+                  <div className="text-[10px] font-mono text-amber-700">{m.voucherNumber || 'Voucher Pending'}</div>
                 </td>
-                <td className="py-3 px-4 font-bold text-white max-w-xs">
+                <td className="py-3 px-4 font-bold text-slate-900 max-w-xs">
                   <div>{m.activityTitle}</div>
-                  {m.remarks && <div className="text-[10px] text-slate-400 font-normal">{m.remarks}</div>}
+                  {m.remarks && <div className="text-[10px] text-slate-500 font-normal">{m.remarks}</div>}
                 </td>
                 <td className="py-3 px-4">
-                  <span className="bg-slate-900 text-slate-300 px-2 py-0.5 rounded text-[10px] border border-slate-700">{m.category}</span>
+                  <span className="bg-white text-slate-700 px-2 py-0.5 rounded text-[10px] border border-slate-300">{m.category}</span>
                 </td>
-                <td className="py-3 px-4 font-mono font-medium text-slate-300">
+                <td className="py-3 px-4 font-mono font-medium text-slate-700">
                   ₱{Number(m.amountAllocated || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </td>
-                <td className="py-3 px-4 font-mono font-black text-amber-300">
+                <td className="py-3 px-4 font-mono font-black text-amber-700">
                   ₱{Number(m.amountDisbursed || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </td>
-                <td className="py-3 px-4 font-mono text-slate-400">{m.disbursementDate || 'N/A'}</td>
+                <td className="py-3 px-4 font-mono text-slate-500">{m.disbursementDate || 'N/A'}</td>
                 <td className="py-3 px-4">
                   <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase ${
-                    m.liquidationStatus === 'Liquidated' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
-                    m.liquidationStatus === 'Pending Liquidation' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
-                    'bg-blue-950 text-blue-300 border border-blue-800'
+                    m.liquidationStatus === 'Liquidated' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                    m.liquidationStatus === 'Pending Liquidation' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                    'bg-blue-50 text-blue-700 border border-blue-200'
                   }`}>
                     {m.liquidationStatus}
                   </span>
@@ -4125,13 +4125,13 @@ function App() {
                     <div className="flex items-center justify-center gap-1.5">
                       <button
                         onClick={() => handleEditMooe(m)}
-                        className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                        className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-300 transition"
                       >
                         ✏️ Edit
                       </button>
                       <button
                         onClick={() => handleDeleteMooe(m.id)}
-                        className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                        className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
                       >
                         🗑️
                       </button>
@@ -4147,19 +4147,19 @@ function App() {
   );
 
   const renderHealthSection = (schoolCtx, canEdit = false) => (
-    <div className="p-6 md:p-8 space-y-6 bg-slate-950/60 rounded-2xl border border-slate-800">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+    <div className="p-6 md:p-8 space-y-6 bg-slate-50 rounded-2xl border border-slate-200">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="bg-pink-400/10 text-pink-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-400/20 uppercase tracking-widest">
+            <span className="bg-pink-50 text-pink-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-300 uppercase tracking-widest">
               School-Based Feeding Program (SBFP) & WASH
             </span>
-            <span className="text-xs font-mono text-slate-400 font-bold">Health Assessment</span>
+            <span className="text-xs font-mono text-slate-500 font-bold">Health Assessment</span>
           </div>
-          <h3 className="text-lg font-black text-white mt-1">
+          <h3 className="text-lg font-black text-slate-900 mt-1">
             School Health, Nutrition & WASH Profile ({schoolHealthList.length} Assessments)
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Annual nutritional baseline, School-Based Feeding Program beneficiaries, deworming coverage, and WinS sanitation compliance.
           </p>
         </div>
@@ -4200,44 +4200,44 @@ function App() {
         schoolHealthList.map((h) => (
           <div key={h.id} className="space-y-6">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
-              <div className="glass-card p-3 rounded-xl border border-slate-800">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Weighed</span>
-                <span className="text-xl font-black text-white mt-1 block">{h.totalWeighed}</span>
+              <div className="glass-card p-3 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Weighed</span>
+                <span className="text-xl font-black text-slate-900 mt-1 block">{h.totalWeighed}</span>
                 <span className="text-[10px] text-slate-500 font-mono">{h.baselinePeriod}</span>
               </div>
-              <div className="glass-card p-3 rounded-xl border border-slate-800">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Normal Nutrition</span>
-                <span className="text-xl font-black text-emerald-400 mt-1 block">{h.normalCount}</span>
-                <span className="text-[10px] text-emerald-300 font-bold">
+              <div className="glass-card p-3 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Normal Nutrition</span>
+                <span className="text-xl font-black text-emerald-700 mt-1 block">{h.normalCount}</span>
+                <span className="text-[10px] text-emerald-700 font-bold">
                   {h.totalWeighed > 0 ? ((h.normalCount / h.totalWeighed) * 100).toFixed(1) : 0}% of Total
                 </span>
               </div>
-              <div className="glass-card p-3 rounded-xl border border-slate-800">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">SBFP Feeding Beneficiaries</span>
-                <span className="text-xl font-black text-amber-300 mt-1 block">{h.sbfpBeneficiaries}</span>
-                <span className="text-[10px] text-amber-400 font-bold">120-Day Feeding</span>
+              <div className="glass-card p-3 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">SBFP Feeding Beneficiaries</span>
+                <span className="text-xl font-black text-amber-700 mt-1 block">{h.sbfpBeneficiaries}</span>
+                <span className="text-[10px] text-amber-700 font-bold">120-Day Feeding</span>
               </div>
-              <div className="glass-card p-3 rounded-xl border border-slate-800">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Dewormed Learners</span>
-                <span className="text-xl font-black text-blue-400 mt-1 block">{h.dewormedCount}</span>
-                <span className="text-[10px] text-blue-300 font-bold">
+              <div className="glass-card p-3 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Dewormed Learners</span>
+                <span className="text-xl font-black text-blue-700 mt-1 block">{h.dewormedCount}</span>
+                <span className="text-[10px] text-blue-700 font-bold">
                   {h.totalWeighed > 0 ? ((h.dewormedCount / h.totalWeighed) * 100).toFixed(1) : 0}% Accomplishment
                 </span>
               </div>
-              <div className="glass-card p-3 rounded-xl border border-slate-800">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">4Ps Enrollees</span>
-                <span className="text-xl font-black text-purple-400 mt-1 block">{h.fourPsCount}</span>
-                <span className="text-[10px] text-purple-300 font-bold">DSWD Monitored</span>
+              <div className="glass-card p-3 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">4Ps Enrollees</span>
+                <span className="text-xl font-black text-purple-700 mt-1 block">{h.fourPsCount}</span>
+                <span className="text-[10px] text-purple-700 font-bold">DSWD Monitored</span>
               </div>
             </div>
 
-            <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+            <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-pink-400/10 text-pink-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-400/20 uppercase">
+                  <span className="bg-pink-50 text-pink-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-300 uppercase">
                     Assessment Period: {h.baselinePeriod}
                   </span>
-                  <h4 className="text-base font-black text-white mt-1.5">{h.schoolYear} Comprehensive Nutritional Baseline</h4>
+                  <h4 className="text-base font-black text-slate-900 mt-1.5">{h.schoolYear} Comprehensive Nutritional Baseline</h4>
                 </div>
                 {canEdit && (
                   <div className="flex items-center gap-2">
@@ -4262,13 +4262,13 @@ function App() {
                         });
                         setShowHealthModal(true);
                       }}
-                      className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold border border-blue-500/40 transition"
+                      className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold border border-blue-300 transition"
                     >
                       ✏️ Edit Assessment
                     </button>
                     <button
                       onClick={() => handleDeleteHealth(h.id)}
-                      className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-600/40 transition"
+                      className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-600/40 transition"
                     >
                       🗑️ Delete
                     </button>
@@ -4278,12 +4278,12 @@ function App() {
 
               <div className="space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-emerald-400 font-bold">● Normal: {h.normalCount}</span>
-                  <span className="text-amber-400 font-bold">● Wasted: {h.wastedCount}</span>
-                  <span className="text-rose-400 font-bold">● Severely Wasted: {h.severelyWastedCount}</span>
-                  <span className="text-purple-400 font-bold">● Overweight: {h.overweightCount}</span>
+                  <span className="text-emerald-700 font-bold">● Normal: {h.normalCount}</span>
+                  <span className="text-amber-700 font-bold">● Wasted: {h.wastedCount}</span>
+                  <span className="text-rose-700 font-bold">● Severely Wasted: {h.severelyWastedCount}</span>
+                  <span className="text-purple-700 font-bold">● Overweight: {h.overweightCount}</span>
                 </div>
-                <div className="w-full bg-slate-800 h-3 rounded-full overflow-hidden flex">
+                <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden flex">
                   <div className="bg-emerald-500 h-full" style={{ width: `${(h.normalCount / (h.totalWeighed || 1)) * 100}%` }}></div>
                   <div className="bg-amber-500 h-full" style={{ width: `${(h.wastedCount / (h.totalWeighed || 1)) * 100}%` }}></div>
                   <div className="bg-rose-500 h-full" style={{ width: `${(h.severelyWastedCount / (h.totalWeighed || 1)) * 100}%` }}></div>
@@ -4292,23 +4292,23 @@ function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 text-xs">
-                <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Water, Sanitation & Hygiene (WinS / WASH)</span>
-                  <span className="font-bold text-emerald-400 mt-1 block">💧 {h.washFacilitiesStatus}</span>
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Water, Sanitation & Hygiene (WinS / WASH)</span>
+                  <span className="font-bold text-emerald-700 mt-1 block">💧 {h.washFacilitiesStatus}</span>
                 </div>
-                <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Assigned Health Coordinator / School Nurse</span>
-                  <span className="font-bold text-white mt-1 block">🩺 {h.schoolNurseOrCoordinator}</span>
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Assigned Health Coordinator / School Nurse</span>
+                  <span className="font-bold text-slate-900 mt-1 block">🩺 {h.schoolNurseOrCoordinator}</span>
                 </div>
               </div>
             </div>
           </div>
         ))
       ) : (
-        <div className="glass-card p-12 text-center rounded-2xl border border-slate-800 space-y-4">
+        <div className="glass-card p-12 text-center rounded-2xl border border-slate-200 space-y-4">
           <div className="text-4xl">🩺</div>
-          <h4 className="text-lg font-black text-white">No Health & Nutrition Assessment Logged</h4>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+          <h4 className="text-lg font-black text-slate-900">No Health & Nutrition Assessment Logged</h4>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
             Annual School-Based Feeding Program (SBFP) baseline, deworming counts, and WinS WASH facilities evaluation for {schoolCtx?.name || 'this school'}.
           </p>
           {canEdit && (
@@ -4348,12 +4348,12 @@ function App() {
       <div className="min-h-screen bg-[#0b0f19] flex flex-col items-center justify-center font-sans p-4">
         <div className="glass-panel rounded-2xl shadow-2xl max-w-md w-full p-8 border-t-4 border-amber-400 text-center space-y-6">
           <div className="space-y-2">
-            <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest border border-amber-400/20">Secure Gateway</span>
-            <h1 className="text-xl font-black text-white tracking-wide">UMINGAN DISTRICT II Security Gateway</h1>
+            <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest border border-amber-300">Secure Gateway</span>
+            <h1 className="text-xl font-black text-slate-900 tracking-wide">UMINGAN DISTRICT II Security Gateway</h1>
           </div>
-          <div className="bg-slate-900/60 border border-slate-700/60 rounded-xl p-4 flex items-center justify-center space-x-3 shadow-inner">
+          <div className="bg-white border border-slate-300 rounded-xl p-4 flex items-center justify-center space-x-3 shadow-inner">
             <input type="checkbox" id="verifyCheckbox" disabled={verifying} onChange={handleVerifyHuman} className="w-5 h-5 accent-amber-400 cursor-pointer" />
-            <label htmlFor="verifyCheckbox" className="text-xs font-bold text-slate-200 cursor-pointer select-none">{verifying ? 'Validating cryptographic fingerprint...' : 'Verify human access'}</label>
+            <label htmlFor="verifyCheckbox" className="text-xs font-bold text-slate-800 cursor-pointer select-none">{verifying ? 'Validating cryptographic fingerprint...' : 'Verify human access'}</label>
           </div>
         </div>
       </div>
@@ -4361,12 +4361,12 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex flex-col font-sans selection:bg-amber-400 selection:text-slate-950">
+    <div className="min-h-screen bg-[#0b0f19] text-slate-900 flex flex-col font-sans selection:bg-amber-400 selection:text-slate-950">
       
       {/* FLOATING TOAST ALERT */}
       {toastMessage.text && (
         <div className="fixed top-20 right-6 z-50 animate-toast">
-          <div className={`px-5 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 border text-white backdrop-blur-md ${toastMessage.type === 'success' ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-300' : toastMessage.type === 'error' ? 'bg-rose-950/95 border-rose-500/60 text-rose-200' : 'bg-blue-950/90 border-blue-500/50 text-blue-300'}`}>
+          <div className={`px-5 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 border text-slate-900 backdrop-blur-md ${toastMessage.type === 'success' ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : toastMessage.type === 'error' ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-blue-50 border-blue-300 text-blue-700'}`}>
             <span>{toastMessage.type === 'success' ? '⚡' : toastMessage.type === 'error' ? '🔒' : '🛡️'}</span>
             <span>{toastMessage.text}</span>
           </div>
@@ -4374,20 +4374,20 @@ function App() {
       )}
 
       {/* 1. GOVPH TOP BAR */}
-      <header className="bg-slate-950/80 border-b border-slate-800 text-[11px] py-1.5 px-4 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto flex justify-between items-center font-medium text-slate-400">
-          <span className="tracking-wider uppercase font-extrabold text-slate-200 flex items-center gap-2">
+      <header className="bg-[#0c2340] border-b border-blue-900/70 text-[11px] py-1.5 px-4">
+        <div className="max-w-7xl mx-auto flex justify-between items-center font-medium text-slate-300">
+          <span className="tracking-wider uppercase font-extrabold text-white flex items-center gap-2">
             <span className="bg-amber-400 text-slate-950 text-[9px] px-2 py-0.5 rounded font-black tracking-widest shadow">GOVPH</span>
             Republic of the Philippines — Department of Education
           </span>
           <div className="flex items-center gap-3">
-            <span className="text-amber-400/90 font-mono hidden md:inline">{districtProfile.division} | {districtProfile.districtName}</span>
+            <span className="text-amber-300 font-mono hidden md:inline">{districtProfile.division} | {districtProfile.districtName}</span>
             {cloudStatus?.supabase?.schemaReady ? (
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/40" title="Connected to Supabase PostgreSQL">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/40" title="Connected to Supabase PostgreSQL">
                 {cloudStatus.mode === 'api' ? '💻 Local API' : '☁️ Supabase Live'}
               </span>
             ) : (
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-500/30" title="Run supabase_setup.sql in Supabase SQL Editor to enable all online tables">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40" title="Run supabase_setup.sql in Supabase SQL Editor to enable all online tables">
                 {cloudStatus.mode === 'api' ? '💻 Local API' : '⚠️ Cloud Schema Pending'}
               </span>
             )}
@@ -4395,27 +4395,27 @@ function App() {
         </div>
       </header>
 
-      {/* 2. FUTURISTIC NAVIGATION BAR */}
-      <nav className="glass-panel border-b border-slate-800/80 sticky top-0 z-50 shadow-xl">
+      {/* 2. MODERN CRISP NAVIGATION BAR */}
+      <nav className="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 flex justify-between items-center h-16">
           <div className="flex space-x-1 md:space-x-2 items-center text-xs font-bold uppercase overflow-x-auto py-2">
-            <button onClick={() => { setHomeFeedFilter('ALL'); setSchoolTab('profile'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'ALL' && schoolTab !== 'achievements' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Home</button>
-            <button onClick={() => { setCurrentTab('schools'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'schools' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Schools ({schoolsDirectory.length})</button>
-            <button onClick={() => { setCurrentTab('documents'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'documents' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Documents Hub</button>
-            <button onClick={() => { setHomeFeedFilter('news'); setSchoolTab('news'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'news' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>News</button>
-            <button onClick={() => { setHomeFeedFilter('announcements'); setSchoolTab('announcements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'announcements' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Announcements</button>
-            <button onClick={() => { setCurrentTab('events'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap flex items-center gap-1.5 ${currentTab === 'events' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>
+            <button onClick={() => { setHomeFeedFilter('ALL'); setSchoolTab('profile'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'ALL' && schoolTab !== 'achievements' ? 'text-white bg-[#163a6b] font-black shadow-sm' : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'}`}>Home</button>
+            <button onClick={() => { setCurrentTab('schools'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'schools' ? 'text-white bg-[#163a6b] font-black shadow-sm' : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'}`}>Schools ({schoolsDirectory.length})</button>
+            <button onClick={() => { setCurrentTab('documents'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'documents' ? 'text-white bg-[#163a6b] font-black shadow-sm' : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'}`}>Documents Hub</button>
+            <button onClick={() => { setHomeFeedFilter('news'); setSchoolTab('news'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'news' ? 'text-white bg-[#163a6b] font-black shadow-sm' : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'}`}>News</button>
+            <button onClick={() => { setHomeFeedFilter('announcements'); setSchoolTab('announcements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'announcements' ? 'text-white bg-[#163a6b] font-black shadow-sm' : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'}`}>Announcements</button>
+            <button onClick={() => { setCurrentTab('events'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap flex items-center gap-1.5 ${currentTab === 'events' ? 'text-white bg-[#163a6b] font-black shadow-sm' : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'}`}>
               <span>🔔 Notifications &amp; Updates</span>
               {districtEventsList.length > 0 && (
-                <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-full ${currentTab === 'events' ? 'bg-slate-950 text-amber-300' : 'bg-rose-600 text-white'}`}>
+                <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-full ${currentTab === 'events' ? 'bg-amber-400 text-slate-950' : 'bg-rose-600 text-white'}`}>
                   {districtEventsList.length}
                 </span>
               )}
             </button>
-            <button onClick={() => { setHomeFeedFilter('ALL'); setSchoolTab('achievements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${schoolTab === 'achievements' && currentTab === 'home' && !selectedSchool ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Achievements</button>
-            <button onClick={() => { setHomeFeedFilter('publications'); setSchoolTab('publications'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'publications' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>Publications</button>
-            <button onClick={() => { setGalleryFilter('ALL'); setCurrentTab('gallery'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'gallery' ? 'text-slate-950 bg-amber-400 font-black shadow-lg shadow-amber-400/20' : 'text-slate-300 hover:text-amber-300 hover:bg-white/5'}`}>🖼️ Gallery</button>
-            <button onClick={() => { setCurrentTab('admin'); setSelectedSchool(null); }} className={`py-2 px-4 transition rounded-lg whitespace-nowrap ml-2 border ${currentTab === 'admin' ? 'bg-blue-600 text-white border-blue-400 shadow-lg shadow-blue-500/30 font-black' : 'border-slate-700 text-amber-300 hover:bg-blue-950/50'}`}>
+            <button onClick={() => { setHomeFeedFilter('ALL'); setSchoolTab('achievements'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${schoolTab === 'achievements' && currentTab === 'home' && !selectedSchool ? 'text-white bg-[#163a6b] font-black shadow-sm' : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'}`}>Achievements</button>
+            <button onClick={() => { setHomeFeedFilter('publications'); setSchoolTab('publications'); setCurrentTab('home'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'home' && homeFeedFilter === 'publications' ? 'text-white bg-[#163a6b] font-black shadow-sm' : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'}`}>Publications</button>
+            <button onClick={() => { setGalleryFilter('ALL'); setCurrentTab('gallery'); setSelectedSchool(null); }} className={`py-2 px-3 transition rounded-lg whitespace-nowrap ${currentTab === 'gallery' ? 'text-white bg-[#163a6b] font-black shadow-sm' : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50'}`}>🖼️ Gallery</button>
+            <button onClick={() => { setCurrentTab('admin'); setSelectedSchool(null); }} className={`py-2 px-4 transition rounded-lg whitespace-nowrap ml-2 border ${currentTab === 'admin' ? 'bg-blue-700 text-white border-blue-700 shadow-sm font-black' : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'}`}>
               {currentUser ? (isSystemAdmin ? '⚡ PSDS Command' : '🏫 School Portal') : '🔒 Secure Login'}
             </button>
           </div>
@@ -4423,22 +4423,22 @@ function App() {
       </nav>
 
       {/* 3. HERO BANNER */}
-      <div className="relative bg-gradient-to-r from-slate-950 via-blue-950 to-slate-950 text-white py-12 px-4 border-b-2 border-amber-400/40 shadow-2xl overflow-hidden">
+      <div className="relative deped-navy-banner text-white py-10 px-4 border-b-4 border-amber-400 shadow-md overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fbbf24_1px,transparent_1px)] [background-size:16px_16px]"></div>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 relative z-10">
           <div className="flex items-center space-x-5 text-center md:text-left">
-            <div className="bg-slate-900 p-3 rounded-2xl shadow-2xl border-2 border-amber-400 flex items-center justify-center animate-pulse-glow">
-              <div className="w-16 h-16 bg-blue-950 rounded-xl flex flex-col items-center justify-center text-amber-300 font-black tracking-tighter border border-amber-400/60 shadow-inner">
+            <div className="bg-white/10 backdrop-blur p-2.5 rounded-2xl shadow-lg border-2 border-amber-400 flex items-center justify-center animate-pulse-glow">
+              <div className="w-16 h-16 bg-[#0c2340] rounded-xl flex flex-col items-center justify-center text-amber-300 font-black tracking-tighter border border-amber-400/60 shadow-inner">
                 <span className="text-[10px] leading-none uppercase font-extrabold text-white">REPUBLIKA</span>
                 <span className="text-xs leading-tight font-black text-amber-300">NG PILIPINAS</span>
               </div>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-widest font-black text-amber-400 font-mono">{districtProfile.division}</p>
-              <h1 className="text-2xl md:text-4xl font-black tracking-wider text-white mt-1 uppercase drop-shadow-lg">{districtProfile.districtName} Education Portal</h1>
-              <p className="text-xs text-blue-200 mt-1.5 font-medium flex items-center gap-2 justify-center md:justify-start">
+              <p className="text-xs uppercase tracking-widest font-black text-amber-300 font-mono">{districtProfile.division}</p>
+              <h1 className="text-2xl md:text-4xl font-black tracking-wider text-white mt-1 uppercase">{districtProfile.districtName} Education Portal</h1>
+              <p className="text-xs text-blue-100 mt-1.5 font-medium flex items-center gap-2 justify-center md:justify-start">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                Digital Command & Administrative Network • Managing {schoolsDirectory.length} Public Institutions
+                Digital Command &amp; Administrative Network • Managing {schoolsDirectory.length} Public Institutions
               </p>
             </div>
           </div>
@@ -4450,17 +4450,17 @@ function App() {
         const urgentLead = districtEventsList.find((e) => e.priority === 'Urgent' || e.isPinned) || districtEventsList[0];
         if (!urgentLead) return null;
         return (
-          <div className="bg-gradient-to-r from-rose-950 via-amber-950/90 to-rose-950 border-b border-rose-500/40 px-4 py-2 print:hidden">
+          <div className="bg-gradient-to-r from-rose-50 via-amber-50 to-rose-50 border-b border-rose-200 px-4 py-2 print:hidden">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase whitespace-nowrap animate-pulse">
                   📢 {urgentLead.priority === 'Urgent' ? 'URGENT ADVISORY' : 'EARLY NOTICE'}
                 </span>
-                <span className="font-bold text-amber-100 truncate">
+                <span className="font-bold text-slate-900 truncate">
                   {urgentLead.title}
                 </span>
                 {urgentLead.deadlineDate && (
-                  <span className="hidden md:inline-block text-[10px] font-mono text-rose-200 bg-rose-900/60 px-2 py-0.5 rounded border border-rose-500/30 whitespace-nowrap">
+                  <span className="hidden md:inline-block text-[10px] font-mono text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-300 whitespace-nowrap">
                     Due: {urgentLead.deadlineDate}
                   </span>
                 )}
@@ -4487,10 +4487,10 @@ function App() {
               <div className="lg:col-span-2 space-y-6">
                 <div className="glass-card rounded-2xl p-6 border-l-4 border-l-amber-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1">
-                    <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-400/20">
+                    <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-300">
                       {homeFeedFilter === 'ALL' ? 'Live Intelligence Wire' : `Filtered Feed • ${homeFeedFilter.toUpperCase()}`}
                     </span>
-                    <h2 className="text-xl font-black text-white tracking-wide">
+                    <h2 className="text-xl font-black text-slate-900 tracking-wide">
                       {homeFeedFilter === 'events'
                         ? 'Programs, Activities & School Events'
                         : homeFeedFilter === 'news'
@@ -4501,7 +4501,7 @@ function App() {
                               ? 'District Publications & Briefs'
                               : 'Latest School Updates & Community Feeds'}
                     </h2>
-                    <p className="text-xs text-slate-400">Aggregated real-time broadcasts, institutional memos, and public feeds across all district public schools.</p>
+                    <p className="text-xs text-slate-500">Aggregated real-time broadcasts, institutional memos, and public feeds across all district public schools.</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {isSystemAdmin && homeFeedFilter === 'publications' && (
@@ -4521,7 +4521,7 @@ function App() {
                       <button
                         type="button"
                         onClick={() => setHomeFeedFilter('ALL')}
-                        className="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700"
+                        className="bg-slate-100 hover:bg-slate-200 text-amber-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-300"
                       >
                         Show All Updates
                       </button>
@@ -4551,46 +4551,46 @@ function App() {
                         <div key={post.id} className="glass-card p-6 rounded-2xl space-y-3 hover-lift">
                           <div className="flex flex-wrap justify-between items-center gap-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="bg-blue-950 text-amber-300 text-[10px] font-black px-3 py-1 rounded uppercase font-mono border border-blue-800">
+                              <span className="bg-blue-50 text-amber-700 text-[10px] font-black px-3 py-1 rounded uppercase font-mono border border-blue-200">
                                 {isPsdsPost
                                   ? `📢 PSDS / UMINGAN DISTRICT II • ${post.module_type?.toUpperCase()}`
                                   : `School ID: ${post.school_id} • ${post.module_type?.toUpperCase()}`}
                               </span>
                               {pubMeta?.pubType && (
-                                <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-black px-2.5 py-1 rounded uppercase">
+                                <span className="bg-emerald-50 text-emerald-700 border border-emerald-300 text-[10px] font-black px-2.5 py-1 rounded uppercase">
                                   {pubMeta.pubType}
                                 </span>
                               )}
                               {pubMeta?.issueRef && (
-                                <span className="text-[10px] text-amber-200/90 font-semibold">
+                                <span className="text-[10px] text-amber-700 font-semibold">
                                   🔖 {pubMeta.issueRef}
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-[10px] text-slate-500 font-mono">
                               {pubMeta?.publishDate || new Date(post.created_at).toLocaleDateString()}
                             </span>
                           </div>
-                          <h3 className="text-base font-black text-white hover:text-amber-300 transition">{post.title}</h3>
+                          <h3 className="text-base font-black text-slate-900 hover:text-amber-700 transition">{post.title}</h3>
                           {pubMeta?.author && (
-                            <div className="text-[11px] text-amber-300/90 font-semibold">
+                            <div className="text-[11px] text-amber-700 font-semibold">
                               ✍️ By {pubMeta.author}{pubMeta.coAuthors ? `, ${pubMeta.coAuthors}` : ''}
                             </div>
                           )}
-                          <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">
+                          <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
                             {pubMeta ? pubMeta.summary : post.description}
                           </p>
                           {pubMeta?.tags?.length > 0 && (
                             <div className="flex flex-wrap gap-1.5 pt-0.5">
                               {pubMeta.tags.map((tag) => (
-                                <span key={tag} className="text-[10px] bg-slate-900 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">
+                                <span key={tag} className="text-[10px] bg-white text-slate-700 border border-slate-300 px-2 py-0.5 rounded-full">
                                   #{tag}
                                 </span>
                               ))}
                             </div>
                           )}
                           {attachInfo.kind !== 'none' && (
-                            <div className="pt-2 overflow-hidden rounded-xl border border-slate-700/60">
+                            <div className="pt-2 overflow-hidden rounded-xl border border-slate-300">
                               {attachInfo.kind === 'image' ? (
                                 <img src={attachInfo.url} alt={post.title} className="max-h-72 rounded-xl object-cover hover-zoom-img w-full" />
                               ) : (
@@ -4599,7 +4599,7 @@ function App() {
                                   target="_blank"
                                   rel="noreferrer"
                                   download={attachInfo.url.startsWith('data:') ? `${String(post.title || 'publication').replace(/[^a-z0-9]/gi, '_')}.pdf` : undefined}
-                                  className="inline-block bg-blue-950 text-blue-300 border border-blue-800 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-900 transition"
+                                  className="inline-block bg-blue-50 text-blue-700 border border-blue-200 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-100 transition"
                                 >
                                   {attachInfo.kind === 'document' ? '📥 Open / Download Publication File' : '🔗 Open Attached Publication Link'}
                                 </a>
@@ -4616,8 +4616,8 @@ function App() {
               {/* PSDS Profile Sidebar */}
               <div className="space-y-6">
                 <div className="glass-panel rounded-2xl overflow-hidden border-t-8 border-t-amber-400 hover-lift">
-                  <div className="bg-gradient-to-b from-slate-900 to-slate-950 p-6 text-white text-center space-y-3 relative border-b border-slate-800">
-                    <div className="w-28 h-28 mx-auto rounded-full bg-blue-950 border-4 border-amber-400 flex items-center justify-center text-3xl shadow-2xl overflow-hidden hover-zoom-img">
+                  <div className="deped-navy-banner p-6 text-white text-center space-y-3 relative border-b border-slate-200">
+                    <div className="w-28 h-28 mx-auto rounded-full bg-white/15 border-4 border-amber-400 flex items-center justify-center text-3xl shadow-xl overflow-hidden hover-zoom-img">
                       {psdsInfo.photoUrl ? (
                         <img src={psdsInfo.photoUrl} alt="PSDS" className="w-full h-full object-cover" />
                       ) : (
@@ -4626,19 +4626,19 @@ function App() {
                     </div>
                     <div>
                       <h3 className="text-base font-black uppercase text-amber-300 tracking-wider">{psdsInfo.name}</h3>
-                      <p className="text-xs text-slate-300 font-semibold mt-0.5">{psdsInfo.title}</p>
+                      <p className="text-xs text-blue-100 font-semibold mt-0.5">{psdsInfo.title}</p>
                     </div>
                   </div>
 
-                  <div className="p-6 space-y-4 bg-slate-900/40">
+                  <div className="p-6 space-y-4 bg-white">
                     <div className="space-y-1">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Supervisor's Bio</h4>
-                      <p className="text-xs text-slate-300 leading-relaxed">{psdsInfo.bio}</p>
+                      <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Supervisor's Bio</h4>
+                      <p className="text-xs text-slate-700 leading-relaxed">{psdsInfo.bio}</p>
                     </div>
 
-                    <div className="space-y-2 pt-2 border-t border-slate-800">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Key Credentials & Honors</h4>
-                      <div className="bg-amber-950/30 p-3 rounded-xl border border-amber-500/20 text-xs text-amber-200 font-medium whitespace-pre-line leading-relaxed">
+                    <div className="space-y-2 pt-2 border-t border-slate-200">
+                      <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Key Credentials & Honors</h4>
+                      <div className="bg-amber-50 p-3 rounded-xl border border-amber-300 text-xs text-amber-700 font-medium whitespace-pre-line leading-relaxed">
                         {psdsInfo.achievements}
                       </div>
                     </div>
@@ -4673,9 +4673,9 @@ function App() {
         {currentTab === 'home' && schoolTab === 'achievements' && !selectedSchool && (
           <div className="space-y-6 max-w-5xl mx-auto animate-fadeIn">
             <div className="glass-card rounded-2xl p-8 border-t-8 border-amber-400 space-y-3">
-              <span className="bg-amber-400/10 text-amber-300 text-xs font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-400/20">🏆 District Milestones Hub</span>
-              <h2 className="text-2xl md:text-3xl font-black text-white">Recognitions & Honors of {psdsInfo.name}</h2>
-              <p className="text-xs text-slate-400">Showcasing awards, competitions, learner/teacher excellence, innovations, community partnerships, sports, and journalism accolades across UMINGAN DISTRICT II.</p>
+              <span className="bg-amber-50 text-amber-700 text-xs font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-300">🏆 District Milestones Hub</span>
+              <h2 className="text-2xl md:text-3xl font-black text-slate-900">Recognitions & Honors of {psdsInfo.name}</h2>
+              <p className="text-xs text-slate-500">Showcasing awards, competitions, learner/teacher excellence, innovations, community partnerships, sports, and journalism accolades across UMINGAN DISTRICT II.</p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
@@ -4688,15 +4688,15 @@ function App() {
                   <div key={item.id} className="glass-card p-6 rounded-2xl space-y-3 hover-lift flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex justify-between items-center">
-                        <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-3 py-0.5 rounded uppercase border border-amber-400/20">
+                        <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-3 py-0.5 rounded uppercase border border-amber-300">
                           {item.category}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono">{new Date(item.created_at).toLocaleDateString()}</span>
+                        <span className="text-[10px] text-slate-500 font-mono">{new Date(item.created_at).toLocaleDateString()}</span>
                       </div>
-                      <h3 className="text-base font-black text-white hover:text-amber-300 transition">{item.title}</h3>
-                      <p className="text-xs text-slate-300 leading-relaxed">{item.description}</p>
+                      <h3 className="text-base font-black text-slate-900 hover:text-amber-700 transition">{item.title}</h3>
+                      <p className="text-xs text-slate-700 leading-relaxed">{item.description}</p>
                       {item.file_url && (
-                        <div className="pt-2 overflow-hidden rounded-xl border border-slate-700/60">
+                        <div className="pt-2 overflow-hidden rounded-xl border border-slate-300">
                           <img src={item.file_url} alt="Evidence" className="max-h-56 rounded-xl object-cover hover-zoom-img w-full" />
                         </div>
                       )}
@@ -4712,19 +4712,19 @@ function App() {
         {currentTab === 'documents' && !selectedSchool && (
           <div className="space-y-6 max-w-6xl mx-auto animate-fadeIn">
             <div className="glass-card rounded-2xl p-6 md:p-8 border-t-8 border-blue-600 space-y-3">
-              <span className="bg-blue-600/10 text-blue-400 text-xs font-black px-3 py-1 rounded uppercase tracking-widest border border-blue-500/20">📁 Document Hub • Review & Audit Portal</span>
-              <h2 className="text-2xl md:text-3xl font-black text-white">District Compliance & School Reports Viewer</h2>
-              <p className="text-xs text-slate-400">Select a category and filter by a specific school to review institutional submissions and compliance reports submitted by school logins.</p>
+              <span className="bg-blue-50 text-blue-700 text-xs font-black px-3 py-1 rounded uppercase tracking-widest border border-blue-300">📁 Document Hub • Review & Audit Portal</span>
+              <h2 className="text-2xl md:text-3xl font-black text-slate-900">District Compliance & School Reports Viewer</h2>
+              <p className="text-xs text-slate-500">Select a category and filter by a specific school to review institutional submissions and compliance reports submitted by school logins.</p>
             </div>
 
             {/* School Filter Bar */}
             <div className="glass-card p-4 rounded-xl flex flex-col md:flex-row justify-between items-center gap-3">
               <div className="flex items-center space-x-3 w-full md:w-auto">
-                <span className="text-xs font-bold text-slate-300 uppercase font-mono">Select School:</span>
+                <span className="text-xs font-bold text-slate-700 uppercase font-mono">Select School:</span>
                 <select 
                   value={selectedHubSchool} 
                   onChange={(e) => setSelectedHubSchool(e.target.value)} 
-                  className="px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 font-bold text-amber-300 w-full md:w-80 outline-none focus:border-amber-400 transition"
+                  className="px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 font-bold text-amber-700 w-full md:w-80 outline-none focus:border-amber-400 transition"
                 >
                   <option value="ALL">🌐 All District Schools (Aggregated View)</option>
                   {schoolsDirectory.map((s) => (
@@ -4734,8 +4734,8 @@ function App() {
                   ))}
                 </select>
               </div>
-              <div className="text-xs font-mono text-slate-400">
-                Total District Schools: <span className="text-amber-400 font-bold">{schoolsDirectory.length}</span>
+              <div className="text-xs font-mono text-slate-500">
+                Total District Schools: <span className="text-amber-700 font-bold">{schoolsDirectory.length}</span>
               </div>
             </div>
 
@@ -4757,7 +4757,7 @@ function App() {
                 <button
                   key={cat}
                   onClick={() => setDocCategory(cat)}
-                  className={`p-3 rounded-xl border transition duration-300 ${docCategory === cat ? 'bg-amber-400 text-slate-950 border-amber-400 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900/60 text-slate-300 border-slate-800 hover:bg-slate-800'}`}
+                  className={`p-3 rounded-xl border transition duration-300 ${docCategory === cat ? 'bg-amber-400 text-slate-950 border-amber-400 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}`}
                 >
                   {cat}
                 </button>
@@ -4766,9 +4766,9 @@ function App() {
 
             {/* Documents Feed */}
             <div className="space-y-4">
-              <h4 className="text-xs font-black text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-2 flex justify-between items-center">
-                <span>📂 Category: <span className="text-amber-300">{docCategory}</span></span>
-                <span>Filter: <span className="text-blue-400 font-mono">{selectedHubSchool}</span></span>
+              <h4 className="text-xs font-black text-slate-500 uppercase tracking-wider border-b border-slate-200 pb-2 flex justify-between items-center">
+                <span>📂 Category: <span className="text-amber-700">{docCategory}</span></span>
+                <span>Filter: <span className="text-blue-700 font-mono">{selectedHubSchool}</span></span>
               </h4>
 
               {psdsDocsList.filter(d => d.category === docCategory && (selectedHubSchool === 'ALL' || d.school_id === selectedHubSchool)).length === 0 ? (
@@ -4785,19 +4785,19 @@ function App() {
                         <div key={doc.id} className="glass-card p-5 rounded-xl space-y-3 hover-lift flex flex-col justify-between">
                           <div className="space-y-2">
                             <div className="flex justify-between items-center">
-                              <span className="bg-blue-950 text-blue-300 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase border border-blue-800">
+                              <span className="bg-blue-50 text-blue-700 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase border border-blue-200">
                                 School ID: {doc.school_id} {schoolMatch ? `— ${schoolMatch.name}` : ''}
                               </span>
-                              <span className="text-[10px] text-slate-400 font-mono">{new Date(doc.created_at).toLocaleDateString()}</span>
+                              <span className="text-[10px] text-slate-500 font-mono">{new Date(doc.created_at).toLocaleDateString()}</span>
                             </div>
-                            <h5 className="font-black text-white text-sm">{doc.title}</h5>
-                            <p className="text-xs text-slate-300 leading-relaxed">{doc.description || 'No remarks provided.'}</p>
+                            <h5 className="font-black text-slate-900 text-sm">{doc.title}</h5>
+                            <p className="text-xs text-slate-700 leading-relaxed">{doc.description || 'No remarks provided.'}</p>
                             {doc.file_url && (
                               <div className="pt-2">
                                 {doc.file_url.match(/\.(jpeg|jpg|gif|png)$/i) || doc.file_url.startsWith('data:image') ? (
-                                  <img src={doc.file_url} alt="Document Preview" className="max-h-48 rounded-lg border border-slate-700 object-cover hover-zoom-img w-full" />
+                                  <img src={doc.file_url} alt="Document Preview" className="max-h-48 rounded-lg border border-slate-300 object-cover hover-zoom-img w-full" />
                                 ) : (
-                                  <a href={doc.file_url} target="_blank" rel="noreferrer" className="inline-block bg-blue-950 text-blue-300 border border-blue-800 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-900 transition">
+                                  <a href={doc.file_url} target="_blank" rel="noreferrer" className="inline-block bg-blue-50 text-blue-700 border border-blue-200 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-100 transition">
                                     📎 Open / Download Submitted File
                                   </a>
                                 )}
@@ -4841,19 +4841,19 @@ function App() {
             <div className="space-y-4 animate-fadeIn">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b-2 border-amber-400 pb-3">
                 <div>
-                  <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-wide">
+                  <h2 className="text-xl md:text-2xl font-black text-slate-900 uppercase tracking-wide">
                     District School Directory ({filteredSchools.length}{filteredSchools.length !== schoolsDirectory.length ? ` of ${schoolsDirectory.length}` : ''} Schools)
                   </h2>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500">
                     Quick search &amp; compact directory for Umingan District II schools. Click any school to open its page or sign in as school staff.
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 self-start">
+                <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 self-start">
                   <button
                     type="button"
                     onClick={() => setSchoolViewMode('cards')}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase transition ${
-                      schoolViewMode === 'cards' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
+                      schoolViewMode === 'cards' ? 'bg-amber-400 text-slate-950' : 'text-slate-700 hover:text-slate-900'
                     }`}
                   >
                     ▦ Compact Cards
@@ -4862,7 +4862,7 @@ function App() {
                     type="button"
                     onClick={() => setSchoolViewMode('list')}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase transition ${
-                      schoolViewMode === 'list' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
+                      schoolViewMode === 'list' ? 'bg-amber-400 text-slate-950' : 'text-slate-700 hover:text-slate-900'
                     }`}
                   >
                     ☰ List View
@@ -4878,13 +4878,13 @@ function App() {
                     value={schoolSearch}
                     onChange={(e) => setSchoolSearch(e.target.value)}
                     placeholder="🔍 Search school name, School ID, principal, or cluster..."
-                    className="w-full px-3.5 py-2 pr-8 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-400 outline-none"
+                    className="w-full px-3.5 py-2 pr-8 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:border-amber-400 outline-none"
                   />
                   {schoolSearch && (
                     <button
                       type="button"
                       onClick={() => setSchoolSearch('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-black"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900 text-xs font-black"
                       title="Clear search"
                     >
                       ✕
@@ -4895,7 +4895,7 @@ function App() {
                   <select
                     value={schoolZoneFilter}
                     onChange={(e) => setSchoolZoneFilter(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 font-bold outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-800 font-bold outline-none focus:border-amber-400"
                   >
                     <option value="ALL">All Clusters ({schoolsDirectory.length})</option>
                     {zoneOptions.map((z) => (
@@ -4907,7 +4907,7 @@ function App() {
                   <select
                     value={schoolLevelFilter}
                     onChange={(e) => setSchoolLevelFilter(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 font-bold outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-800 font-bold outline-none focus:border-amber-400"
                   >
                     <option value="ALL">All Levels</option>
                     {levelOptions.map((lv) => (
@@ -4919,7 +4919,7 @@ function App() {
                   <select
                     value={schoolSortBy}
                     onChange={(e) => setSchoolSortBy(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 font-bold outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-800 font-bold outline-none focus:border-amber-400"
                   >
                     <option value="name">Sort: A–Z</option>
                     <option value="id">Sort: School ID</option>
@@ -4930,7 +4930,7 @@ function App() {
 
               {filteredSchools.length === 0 ? (
                 <div className="glass-card p-8 rounded-2xl text-center space-y-3">
-                  <p className="text-sm font-bold text-slate-300">No schools matched &ldquo;{schoolSearch}&rdquo;.</p>
+                  <p className="text-sm font-bold text-slate-700">No schools matched &ldquo;{schoolSearch}&rdquo;.</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -4948,14 +4948,14 @@ function App() {
                   {filteredSchools.map((school) => (
                     <div
                       key={school.school_id}
-                      className="glass-card p-3 rounded-xl flex flex-col justify-between gap-2.5 hover:border-amber-400/50 transition"
+                      className="glass-card p-3 rounded-xl flex flex-col justify-between gap-2.5 hover:border-amber-300 transition"
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-[9px] font-black bg-amber-400/10 text-amber-300 border border-amber-400/20 px-1.5 py-0.5 rounded uppercase truncate max-w-[125px]">
+                          <span className="text-[9px] font-black bg-amber-50 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded uppercase truncate max-w-[125px]">
                             {school.zone || 'Umingan II'}
                           </span>
-                          <span className="text-[9px] font-mono font-bold text-slate-400 whitespace-nowrap">
+                          <span className="text-[9px] font-mono font-bold text-slate-500 whitespace-nowrap">
                             {school.school_id}
                           </span>
                         </div>
@@ -4968,25 +4968,25 @@ function App() {
                               className="w-9 h-9 rounded-full object-cover border border-amber-400 flex-shrink-0"
                             />
                           ) : (
-                            <div className="w-9 h-9 rounded-full bg-blue-950 text-amber-300 font-black flex items-center justify-center text-xs border border-blue-800 flex-shrink-0">
+                            <div className="w-9 h-9 rounded-full bg-blue-50 text-amber-700 font-black flex items-center justify-center text-xs border border-blue-200 flex-shrink-0">
                               🏫
                             </div>
                           )}
                           <h3
                             onClick={() => setSelectedSchool(school)}
                             title={school.name}
-                            className="text-xs font-black text-white leading-tight line-clamp-2 cursor-pointer hover:text-amber-300 transition"
+                            className="text-xs font-black text-slate-900 leading-tight line-clamp-2 cursor-pointer hover:text-amber-700 transition"
                           >
                             {school.name}
                           </h3>
                         </div>
 
-                        <p className="text-[10px] text-amber-300/90 font-semibold truncate" title={school.principal}>
+                        <p className="text-[10px] text-amber-700 font-semibold truncate" title={school.principal}>
                           👤 {school.principal || 'School Head'}
                         </p>
                       </div>
 
-                      <div className="flex gap-1.5 pt-1 border-t border-slate-800/80">
+                      <div className="flex gap-1.5 pt-1 border-t border-slate-200">
                         <button
                           onClick={() => setSelectedSchool(school)}
                           className="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-2 rounded-lg text-[10px] uppercase tracking-wide transition"
@@ -4995,7 +4995,7 @@ function App() {
                         </button>
                         <button
                           onClick={() => openSchoolLoginModal(school)}
-                          className="bg-slate-900 hover:bg-amber-400 text-amber-300 hover:text-slate-950 font-black py-1.5 px-2.5 rounded-lg text-[10px] uppercase border border-amber-400/30 transition whitespace-nowrap"
+                          className="bg-white hover:bg-amber-400 text-amber-700 hover:text-slate-950 font-black py-1.5 px-2.5 rounded-lg text-[10px] uppercase border border-amber-300 transition whitespace-nowrap"
                           title={`Sign in to ${school.name} (${school.school_id})`}
                         >
                           🔑 Login
@@ -5005,9 +5005,9 @@ function App() {
                   ))}
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-slate-800 glass-card">
-                  <table className="w-full text-left text-xs text-slate-300">
-                    <thead className="bg-slate-950 text-[10px] font-black uppercase text-amber-300 border-b border-slate-800">
+                <div className="overflow-x-auto rounded-xl border border-slate-200 glass-card">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-slate-50 text-[10px] font-black uppercase text-amber-700 border-b border-slate-200">
                       <tr>
                         <th className="py-2.5 px-3">School ID</th>
                         <th className="py-2.5 px-3">School Name</th>
@@ -5016,28 +5016,28 @@ function App() {
                         <th className="py-2.5 px-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                    <tbody className="divide-y divide-slate-200 bg-slate-50">
                       {filteredSchools.map((school) => (
-                        <tr key={school.school_id} className="hover:bg-slate-900/60 transition">
-                          <td className="py-2 px-3 font-mono font-bold text-amber-400">{school.school_id}</td>
+                        <tr key={school.school_id} className="hover:bg-white transition">
+                          <td className="py-2 px-3 font-mono font-bold text-amber-700">{school.school_id}</td>
                           <td className="py-2 px-3">
                             <button
                               onClick={() => setSelectedSchool(school)}
-                              className="flex items-center gap-2 text-left font-black text-white hover:text-amber-300 transition"
+                              className="flex items-center gap-2 text-left font-black text-slate-900 hover:text-amber-700 transition"
                             >
                               {school.logo_url ? (
-                                <img src={school.logo_url} alt="" className="w-6 h-6 rounded-full object-cover border border-amber-400/60 flex-shrink-0" />
+                                <img src={school.logo_url} alt="" className="w-6 h-6 rounded-full object-cover border border-amber-300 flex-shrink-0" />
                               ) : (
                                 <span className="text-xs">🏫</span>
                               )}
                               <span>{school.name}</span>
                             </button>
                           </td>
-                          <td className="py-2 px-3 text-[11px] text-slate-300">
-                            <span className="font-bold text-amber-300/90">{school.zone}</span>
+                          <td className="py-2 px-3 text-[11px] text-slate-700">
+                            <span className="font-bold text-amber-700">{school.zone}</span>
                             <span className="text-slate-500"> • {school.level}</span>
                           </td>
-                          <td className="py-2 px-3 text-[11px] text-slate-300">{school.principal}</td>
+                          <td className="py-2 px-3 text-[11px] text-slate-700">{school.principal}</td>
                           <td className="py-2 px-3 text-right space-x-1.5 whitespace-nowrap">
                             <button
                               onClick={() => setSelectedSchool(school)}
@@ -5047,7 +5047,7 @@ function App() {
                             </button>
                             <button
                               onClick={() => openSchoolLoginModal(school)}
-                              className="bg-slate-900 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/30 font-black px-2.5 py-1 rounded-lg text-[10px] uppercase"
+                              className="bg-white hover:bg-amber-400 text-amber-700 hover:text-slate-950 border border-amber-300 font-black px-2.5 py-1 rounded-lg text-[10px] uppercase"
                             >
                               🔑 Login
                             </button>
@@ -5065,25 +5065,25 @@ function App() {
         {/* PUBLIC SCHOOL PAGE VIEW WITH 15 PARAMETERS */}
         {selectedSchool && (
           <div className="space-y-6 max-w-5xl mx-auto animate-fadeIn">
-            <button onClick={() => setSelectedSchool(null)} className="text-xs font-bold text-amber-400 hover:underline">← Back to School Directory</button>
-            <div className="glass-panel rounded-2xl shadow-2xl overflow-hidden border border-slate-800">
+            <button onClick={() => setSelectedSchool(null)} className="text-xs font-bold text-amber-700 hover:underline">← Back to School Directory</button>
+            <div className="glass-panel rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
               
-              <div className="h-56 md:h-72 w-full bg-slate-900 relative overflow-hidden">
+              <div className="h-56 md:h-72 w-full bg-white relative overflow-hidden">
                 {selectedSchool.cover_url ? (
                   <img src={selectedSchool.cover_url} alt="Cover Banner" className="w-full h-full object-cover hover-zoom-img" />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-r from-blue-950 via-slate-900 to-slate-950 flex items-center justify-center text-amber-300 text-sm font-black tracking-widest uppercase px-4 text-center">
+                  <div className="w-full h-full deped-navy-banner flex items-center justify-center text-amber-300 text-sm font-black tracking-widest uppercase px-4 text-center">
                     {selectedSchool.name} — Official School Page
                   </div>
                 )}
               </div>
 
-              <div className="px-6 md:px-10 pb-6 pt-4 relative bg-slate-900/90 border-b border-slate-800 space-y-4 backdrop-blur-md">
+              <div className="px-6 md:px-10 pb-6 pt-4 relative bg-white border-b border-slate-200 space-y-4 backdrop-blur-md">
                 <div className="flex justify-between items-end -mt-20 md:-mt-24 mb-4 relative z-10">
                   {selectedSchool.logo_url ? (
-                    <img src={selectedSchool.logo_url} alt="School Logo" className="w-32 h-32 rounded-full object-cover border-4 border-slate-900 shadow-2xl bg-slate-900 hover-zoom-img" />
+                    <img src={selectedSchool.logo_url} alt="School Logo" className="w-32 h-32 rounded-full object-cover border-4 border-slate-200 shadow-2xl bg-white hover-zoom-img" />
                   ) : (
-                    <div className="w-32 h-32 rounded-full bg-blue-950 text-amber-300 font-black flex items-center justify-center text-4xl border-4 border-slate-900 shadow-2xl">🏫</div>
+                    <div className="w-32 h-32 rounded-full bg-blue-50 text-amber-700 font-black flex items-center justify-center text-4xl border-4 border-slate-200 shadow-2xl">🏫</div>
                   )}
 
                   <div className="hidden md:flex">
@@ -5096,26 +5096,26 @@ function App() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-400/20">{selectedSchool.zone} | ID: {selectedSchool.school_id} | {selectedSchool.classification || 'Public School'}</span>
-                  <h2 className="text-2xl md:text-3xl font-black text-white leading-tight mt-1">{selectedSchool.name}</h2>
-                  {selectedSchool.motto && <p className="text-xs italic text-amber-300 font-bold">"{selectedSchool.motto}"</p>}
-                  <p className="text-xs text-slate-300 font-semibold pt-0.5">Principal: {selectedSchool.principal} • Contact: {selectedSchool.contact || 'N/A'}</p>
-                  {selectedSchool.address && <p className="text-xs text-slate-400 font-medium">📍 Address: {selectedSchool.address}</p>}
+                  <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-300">{selectedSchool.zone} | ID: {selectedSchool.school_id} | {selectedSchool.classification || 'Public School'}</span>
+                  <h2 className="text-2xl md:text-3xl font-black text-slate-900 leading-tight mt-1">{selectedSchool.name}</h2>
+                  {selectedSchool.motto && <p className="text-xs italic text-amber-700 font-bold">"{selectedSchool.motto}"</p>}
+                  <p className="text-xs text-slate-700 font-semibold pt-0.5">Principal: {selectedSchool.principal} • Contact: {selectedSchool.contact || 'N/A'}</p>
+                  {selectedSchool.address && <p className="text-xs text-slate-500 font-medium">📍 Address: {selectedSchool.address}</p>}
                 </div>
 
                 {/* 15 Parameters Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4 border-t border-slate-800">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4 border-t border-slate-200">
                   <div className="glass-card p-3 rounded-xl">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Grade Levels</span>
-                    <span className="text-xs font-black text-white">{selectedSchool.grade_levels || 'N/A'}</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Grade Levels</span>
+                    <span className="text-xs font-black text-slate-900">{selectedSchool.grade_levels || 'N/A'}</span>
                   </div>
                   <div className="glass-card p-3 rounded-xl">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Enrollment</span>
-                    <span className="text-xs font-black text-amber-300">{selectedSchool.total_enrollment || 0} Learners</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Enrollment</span>
+                    <span className="text-xs font-black text-amber-700">{selectedSchool.total_enrollment || 0} Learners</span>
                   </div>
                   <div className="glass-card p-3 rounded-xl">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Personnel</span>
-                    <span className="text-xs font-black text-white">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Personnel</span>
+                    <span className="text-xs font-black text-slate-900">
                       {schoolPersonnelList.length > 0
                         ? schoolPersonnelList.filter(p => p.personnelType === 'Teaching').length
                         : (selectedSchool.teaching_count || 0)} Teaching /{' '}
@@ -5125,22 +5125,22 @@ function App() {
                     </span>
                   </div>
                   <div className="glass-card p-3 rounded-xl">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Classrooms</span>
-                    <span className="text-xs font-black text-emerald-400">{selectedSchool.classrooms_count || 0} Rooms</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Classrooms</span>
+                    <span className="text-xs font-black text-emerald-700">{selectedSchool.classrooms_count || 0} Rooms</span>
                   </div>
                 </div>
 
                 {(selectedSchool.facilities || selectedSchool.special_curricular) && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                     {selectedSchool.special_curricular && (
-                      <div className="bg-amber-950/20 p-3 rounded-xl border border-amber-500/20 text-xs text-amber-200">
-                        <span className="font-black uppercase text-[10px] block tracking-wider text-amber-400 mb-1">Special Curricular / Programs:</span>
+                      <div className="bg-amber-50 p-3 rounded-xl border border-amber-300 text-xs text-amber-700">
+                        <span className="font-black uppercase text-[10px] block tracking-wider text-amber-700 mb-1">Special Curricular / Programs:</span>
                         {selectedSchool.special_curricular}
                       </div>
                     )}
                     {selectedSchool.facilities && (
-                      <div className="bg-blue-950/20 p-3 rounded-xl border border-blue-500/20 text-xs text-blue-200">
-                        <span className="font-black uppercase text-[10px] block tracking-wider text-blue-400 mb-1">Facilities & Amenities:</span>
+                      <div className="bg-blue-50 p-3 rounded-xl border border-blue-300 text-xs text-blue-700">
+                        <span className="font-black uppercase text-[10px] block tracking-wider text-blue-700 mb-1">Facilities & Amenities:</span>
                         {selectedSchool.facilities}
                       </div>
                     )}
@@ -5151,21 +5151,21 @@ function App() {
               {/* ACCESS & AUTHORIZATION STATUS BAR */}
               <div className={`px-6 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 text-xs ${
                 canEditSchool(selectedSchool.school_id)
-                  ? 'bg-emerald-950/50 border-emerald-500/30 text-emerald-300'
-                  : 'bg-slate-900/95 border-amber-500/20 text-slate-300'
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                  : 'bg-white border-amber-300 text-slate-700'
               }`}>
                 {canEditSchool(selectedSchool.school_id) ? (
                   <>
                     <div className="flex items-center gap-2 font-bold">
                       <span>🔓</span>
                       <span>
-                        Authorized School Session: <strong className="text-white">{currentUser.name}</strong> ({currentUser.position || currentUser.role} • {selectedSchool.name}, ID: {selectedSchool.school_id})
+                        Authorized School Session: <strong className="text-slate-900">{currentUser.name}</strong> ({currentUser.position || currentUser.role} • {selectedSchool.name}, ID: {selectedSchool.school_id})
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={handleOpenStaffCredentials}
-                        className="bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/40 font-black px-3 py-1 rounded-lg text-[11px] uppercase tracking-wider transition"
+                        className="bg-amber-50 hover:bg-amber-400 text-amber-700 hover:text-slate-950 border border-amber-300 font-black px-3 py-1 rounded-lg text-[11px] uppercase tracking-wider transition"
                       >
                         🔑 Staff Logins
                       </button>
@@ -5200,92 +5200,92 @@ function App() {
               </div>
 
               {/* SUBTAB BAR FOR PUBLIC SCHOOL VIEW */}
-              <div className="bg-slate-950/80 px-6 py-3 border-b border-slate-800 flex flex-wrap gap-2 items-center justify-between">
+              <div className="bg-slate-50 px-6 py-3 border-b border-slate-200 flex flex-wrap gap-2 items-center justify-between">
                 <div className="flex flex-wrap gap-2 text-xs font-black uppercase">
                   <button
                     onClick={() => setPublicSchoolTab('overview')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'overview' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'overview' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     🏛️ Overview
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('personnel')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'personnel' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'personnel' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     👥 Plantilla ({schoolPersonnelList.length})
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('servicerecords')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'servicerecords' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'servicerecords' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     📜 Service Records ({schoolServiceRecordsList.length})
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('leave')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'leave' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'leave' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     🏖️ Leave &amp; CS Form 6 ({schoolLeaveApplicationsList.length})
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('learners')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'learners' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'learners' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     🎒 Learners LIS ({schoolLearnersList.length})
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('sections')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'sections' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'sections' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     🏫 Sections ({schoolSectionsList.length})
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('inventory')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'inventory' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'inventory' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     📦 Inventory SF3 ({schoolInventoryList.length})
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('mooe')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'mooe' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'mooe' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     💰 MOOE ({schoolMooeList.length})
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('health')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'health' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'health' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     🩺 Health SBFP
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('trends')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'trends' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'trends' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     📈 5-Yr Trends
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('movements')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'movements' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'movements' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     📋 HR Movements ({schoolMovementsList.length})
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('filevault')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'filevault' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'filevault' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     📁 Filing & Photos ({schoolFilesList.length})
                   </button>
                   <button
                     onClick={() => setPublicSchoolTab('gallery')}
-                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'gallery' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                    className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${publicSchoolTab === 'gallery' ? 'bg-amber-400 text-slate-950 font-black shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                   >
                     🖼️ Events & Gallery
                   </button>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono font-bold text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded border border-amber-400/20">
+                  <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded border border-amber-300">
                     School ID: {selectedSchool.school_id}
                   </span>
-                  <span className="text-[9px] font-black uppercase text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+                  <span className="text-[9px] font-black uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
                     ● Database Active
                   </span>
                 </div>
@@ -5295,40 +5295,40 @@ function App() {
               {publicSchoolTab === 'overview' && (
                 <div className="space-y-6">
                   {/* Organizational Structure */}
-                  <div className="p-6 md:p-8 bg-slate-950/60 space-y-6 border-b border-slate-800">
-                    <div className="border-b border-slate-800 pb-3 text-center">
-                      <h4 className="text-xs font-black text-amber-400 uppercase tracking-widest font-mono">Standardized DepEd School Organizational Structure</h4>
-                      <p className="text-[11px] text-slate-400">Uniform administrative hierarchy integrated with live faculty & staff directory.</p>
+                  <div className="p-6 md:p-8 bg-slate-50 space-y-6 border-b border-slate-200">
+                    <div className="border-b border-slate-200 pb-3 text-center">
+                      <h4 className="text-xs font-black text-amber-700 uppercase tracking-widest font-mono">Standardized DepEd School Organizational Structure</h4>
+                      <p className="text-[11px] text-slate-500">Uniform administrative hierarchy integrated with live faculty & staff directory.</p>
                     </div>
 
                     <div className="flex flex-col items-center space-y-4 py-2 max-w-4xl mx-auto">
-                      <div className="bg-blue-900 text-white p-4 rounded-xl shadow-lg w-72 text-center border-t-4 border-amber-400 hover-lift">
-                        <div className="text-[10px] font-extrabold uppercase text-amber-300">School Head / Principal</div>
+                      <div className="bg-blue-100 text-slate-900 p-4 rounded-xl shadow-lg w-72 text-center border-t-4 border-amber-400 hover-lift">
+                        <div className="text-[10px] font-extrabold uppercase text-amber-700">School Head / Principal</div>
                         <div className="text-sm font-black mt-0.5">{selectedSchool.principal}</div>
                       </div>
                       
-                      <div className="h-6 w-0.5 bg-slate-700"></div>
+                      <div className="h-6 w-0.5 bg-slate-200"></div>
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
                         <div className="glass-card p-4 rounded-xl text-center">
-                          <div className="text-[10px] font-bold text-amber-400 uppercase">Academics Strand</div>
-                          <div className="text-xs font-bold text-slate-200 mt-1">Head Teacher / Curriculum Coordinator</div>
+                          <div className="text-[10px] font-bold text-amber-700 uppercase">Academics Strand</div>
+                          <div className="text-xs font-bold text-slate-800 mt-1">Head Teacher / Curriculum Coordinator</div>
                         </div>
                         <div className="glass-card p-4 rounded-xl text-center">
-                          <div className="text-[10px] font-bold text-blue-400 uppercase">Operations & Admin</div>
-                          <div className="text-xs font-bold text-slate-200 mt-1">Administrative Officer II / Property Custodian</div>
+                          <div className="text-[10px] font-bold text-blue-700 uppercase">Operations & Admin</div>
+                          <div className="text-xs font-bold text-slate-800 mt-1">Administrative Officer II / Property Custodian</div>
                         </div>
                         <div className="glass-card p-4 rounded-xl text-center">
-                          <div className="text-[10px] font-bold text-emerald-400 uppercase">Learner Support & Welfare</div>
-                          <div className="text-xs font-bold text-slate-200 mt-1">Guidance Counselor / Clinic Teacher</div>
+                          <div className="text-[10px] font-bold text-emerald-700 uppercase">Learner Support & Welfare</div>
+                          <div className="text-xs font-bold text-slate-800 mt-1">Guidance Counselor / Clinic Teacher</div>
                         </div>
                       </div>
 
-                      <div className="h-6 w-0.5 bg-slate-700"></div>
+                      <div className="h-6 w-0.5 bg-slate-200"></div>
 
                       {/* Faculty Roster */}
                       <div className="glass-card p-5 rounded-xl w-full space-y-3">
-                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider text-center border-b border-slate-800 pb-2">
+                        <div className="text-[10px] font-black text-slate-500 uppercase tracking-wider text-center border-b border-slate-200 pb-2">
                           Active Faculty & Teaching Personnel Roster ({schoolPersonnelList.filter(p => p.personnelType === 'Teaching').length || teachersList.length})
                         </div>
                         
@@ -5337,14 +5337,14 @@ function App() {
                         ) : (
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                             {(schoolPersonnelList.filter(p => p.personnelType === 'Teaching').length > 0 ? schoolPersonnelList.filter(p => p.personnelType === 'Teaching') : teachersList).map((t, idx) => (
-                              <div key={t.id || idx} className="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex items-center space-x-3 shadow-inner hover-lift">
-                                <div className="w-12 h-12 rounded-full bg-blue-950 text-amber-300 font-black flex items-center justify-center text-sm shadow-md border border-blue-800 flex-shrink-0">
+                              <div key={t.id || idx} className="bg-white p-3 rounded-xl border border-slate-200 flex items-center space-x-3 shadow-inner hover-lift">
+                                <div className="w-12 h-12 rounded-full bg-blue-50 text-amber-700 font-black flex items-center justify-center text-sm shadow-md border border-blue-200 flex-shrink-0">
                                   {t.sex === 'M' ? '👨‍🏫' : '👩‍🏫'}
                                 </div>
                                 <div className="overflow-hidden">
-                                  <div className="font-black text-white text-xs truncate">{t.fullName || t.name}</div>
-                                  <div className="text-[10px] font-bold text-amber-400 mt-0.5 truncate">{t.plantillaPosition || t.position} (SG {t.salaryGrade || 11})</div>
-                                  <div className="text-[10px] text-slate-400 italic truncate">{t.teachingAssignmentGradeLevel ? `${t.teachingAssignmentGradeLevel} - ${t.teachingAssignmentSection || ''}` : (t.major || 'General Education')}</div>
+                                  <div className="font-black text-slate-900 text-xs truncate">{t.fullName || t.name}</div>
+                                  <div className="text-[10px] font-bold text-amber-700 mt-0.5 truncate">{t.plantillaPosition || t.position} (SG {t.salaryGrade || 11})</div>
+                                  <div className="text-[10px] text-slate-500 italic truncate">{t.teachingAssignmentGradeLevel ? `${t.teachingAssignmentGradeLevel} - ${t.teachingAssignmentSection || ''}` : (t.major || 'General Education')}</div>
                                 </div>
                               </div>
                             ))}
@@ -5355,31 +5355,31 @@ function App() {
                   </div>
 
                   {/* Monitoring Analytics */}
-                  <div className="p-6 md:p-8 bg-slate-900/90 space-y-6">
-                    <div className="border-b border-slate-800 pb-3">
-                      <h4 className="text-xs font-black text-amber-400 uppercase tracking-widest font-mono">School Monitoring & Performance Analytics</h4>
-                      <p className="text-[11px] text-slate-400">Real-time charts tracking enrollment demographics and student attendance metrics.</p>
+                  <div className="p-6 md:p-8 bg-white space-y-6">
+                    <div className="border-b border-slate-200 pb-3">
+                      <h4 className="text-xs font-black text-amber-700 uppercase tracking-widest font-mono">School Monitoring & Performance Analytics</h4>
+                      <p className="text-[11px] text-slate-500">Real-time charts tracking enrollment demographics and student attendance metrics.</p>
                     </div>
 
                     <div className="grid gap-6 md:grid-cols-2">
                       <div className="glass-card p-5 rounded-xl space-y-3">
-                        <h5 className="text-xs font-black text-white uppercase">Student Enrollees Demographics</h5>
+                        <h5 className="text-xs font-black text-slate-900 uppercase">Student Enrollees Demographics</h5>
                         <div className="space-y-2.5">
                           <div>
                             <div className="flex justify-between text-xs font-bold mb-1">
-                              <span className="text-blue-400">Male Students ({monitoringData.male_students})</span>
+                              <span className="text-blue-700">Male Students ({monitoringData.male_students})</span>
                               <span className="font-mono">{Math.round((monitoringData.male_students / (parseInt(monitoringData.male_students) + parseInt(monitoringData.female_students) || 1)) * 100)}%</span>
                             </div>
-                            <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                               <div className="bg-blue-500 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]" style={{ width: `${(monitoringData.male_students / (parseInt(monitoringData.male_students) + parseInt(monitoringData.female_students) || 1)) * 100}%` }}></div>
                             </div>
                           </div>
                           <div>
                             <div className="flex justify-between text-xs font-bold mb-1">
-                              <span className="text-pink-400">Female Students ({monitoringData.female_students})</span>
+                              <span className="text-pink-700">Female Students ({monitoringData.female_students})</span>
                               <span className="font-mono">{Math.round((monitoringData.female_students / (parseInt(monitoringData.male_students) + parseInt(monitoringData.female_students) || 1)) * 100)}%</span>
                             </div>
-                            <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                               <div className="bg-pink-500 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(236,72,153,0.5)]" style={{ width: `${(monitoringData.female_students / (parseInt(monitoringData.male_students) + parseInt(monitoringData.female_students) || 1)) * 100}%` }}></div>
                             </div>
                           </div>
@@ -5387,23 +5387,23 @@ function App() {
                       </div>
 
                       <div className="glass-card p-5 rounded-xl space-y-3">
-                        <h5 className="text-xs font-black text-white uppercase">Performance & Attendance Metrics</h5>
+                        <h5 className="text-xs font-black text-slate-900 uppercase">Performance & Attendance Metrics</h5>
                         <div className="space-y-2.5">
                           <div>
                             <div className="flex justify-between text-xs font-bold mb-1">
-                              <span className="text-emerald-400">Daily Attendance Rate</span>
+                              <span className="text-emerald-700">Daily Attendance Rate</span>
                               <span className="font-mono">{monitoringData.attendance_rate}%</span>
                             </div>
-                            <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                               <div className="bg-emerald-500 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" style={{ width: `${monitoringData.attendance_rate}%` }}></div>
                             </div>
                           </div>
                           <div>
                             <div className="flex justify-between text-xs font-bold mb-1">
-                              <span className="text-amber-400">Academic Mastery Index</span>
+                              <span className="text-amber-700">Academic Mastery Index</span>
                               <span className="font-mono">{monitoringData.academic_performance}%</span>
                             </div>
-                            <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                               <div className="bg-amber-400 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(251,191,36,0.5)]" style={{ width: `${monitoringData.academic_performance}%` }}></div>
                             </div>
                           </div>
@@ -5416,15 +5416,15 @@ function App() {
 
               {/* TAB 2: PLANTILLA & PERSONNEL (PSIPOP) */}
               {publicSchoolTab === 'personnel' && (
-                <div className="p-6 md:p-8 space-y-6 bg-slate-950/60">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div className="p-6 md:p-8 space-y-6 bg-slate-50">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">DepEd Plantilla / PSIPOP</span>
-                        <span className="text-xs font-mono text-slate-400 font-bold">NBC 601 Standards</span>
+                        <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">DepEd Plantilla / PSIPOP</span>
+                        <span className="text-xs font-mono text-slate-500 font-bold">NBC 601 Standards</span>
                       </div>
-                      <h3 className="text-lg font-black text-white mt-1">Complete School Personnel Inventory ({schoolPersonnelList.length} Total)</h3>
-                      <p className="text-xs text-slate-400">Authentic plantilla positions, salary grades, civil service eligibility, and grade level assignments.</p>
+                      <h3 className="text-lg font-black text-slate-900 mt-1">Complete School Personnel Inventory ({schoolPersonnelList.length} Total)</h3>
+                      <p className="text-xs text-slate-500">Authentic plantilla positions, salary grades, civil service eligibility, and grade level assignments.</p>
                     </div>
 
                     {/* Search & Add Action */}
@@ -5433,7 +5433,7 @@ function App() {
                         <>
                           <button
                             onClick={handleOpenStaffCredentials}
-                            className="bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/40 font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
+                            className="bg-amber-50 hover:bg-amber-400 text-amber-700 hover:text-slate-950 border border-amber-300 font-black text-xs px-3.5 py-2 rounded-xl uppercase tracking-wider flex items-center gap-1.5 shadow transition"
                           >
                             🔑 Staff Login Credentials
                           </button>
@@ -5493,7 +5493,7 @@ function App() {
                           value={personnelSearch}
                           onChange={(e) => setPersonnelSearch(e.target.value)}
                           placeholder="Search name, position, item no..."
-                          className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white placeholder-slate-500 outline-none focus:border-amber-400 transition"
+                          className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 placeholder-slate-400 outline-none focus:border-amber-400 transition"
                         />
                       </div>
                     </div>
@@ -5511,7 +5511,7 @@ function App() {
                       <button
                         key={f.key}
                         onClick={() => setPersonnelFilter(f.key)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${personnelFilter === f.key ? 'bg-amber-400 text-slate-950 font-black shadow-md' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${personnelFilter === f.key ? 'bg-amber-400 text-slate-950 font-black shadow-md' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                       >
                         {f.label}
                       </button>
@@ -5519,9 +5519,9 @@ function App() {
                   </div>
 
                   {/* Table of Personnel */}
-                  <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
-                    <table className="w-full text-left text-xs text-slate-300">
-                      <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-xl">
+                    <table className="w-full text-left text-xs text-slate-700">
+                      <thead className="bg-white text-[11px] font-black uppercase text-amber-700 border-b border-slate-200">
                         <tr>
                           <th className="py-3 px-4">Employee Name</th>
                           <th className="py-3 px-4">Plantilla Position & SG</th>
@@ -5531,7 +5531,7 @@ function App() {
                           <th className="py-3 px-4 text-center">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                      <tbody className="divide-y divide-slate-200 bg-slate-50">
                         {schoolPersonnelList
                           .filter(p => {
                             const matchFilter =
@@ -5554,57 +5554,57 @@ function App() {
                             return matchFilter && matchSearch;
                           })
                           .map((p) => (
-                            <tr key={p.id} className="hover:bg-slate-900/60 transition">
-                              <td className="py-3 px-4 font-bold text-white">
+                            <tr key={p.id} className="hover:bg-white transition">
+                              <td className="py-3 px-4 font-bold text-slate-900">
                                 <div className="flex items-center gap-2.5">
-                                  <div className="w-8 h-8 rounded-full bg-blue-950 text-amber-300 font-black flex items-center justify-center text-xs border border-blue-800">
+                                  <div className="w-8 h-8 rounded-full bg-blue-50 text-amber-700 font-black flex items-center justify-center text-xs border border-blue-200">
                                     {p.sex === 'M' ? '👨' : '👩'}
                                   </div>
                                   <div>
-                                    <div className="font-black text-white hover:text-amber-300 cursor-pointer" onClick={() => setSelectedPersonnelDetail(p)}>{p.fullName}</div>
-                                    <div className="text-[10px] font-mono text-slate-400">Emp #{p.employeeNumber || 'N/A'} • {p.civilServiceEligibility}</div>
+                                    <div className="font-black text-slate-900 hover:text-amber-700 cursor-pointer" onClick={() => setSelectedPersonnelDetail(p)}>{p.fullName}</div>
+                                    <div className="text-[10px] font-mono text-slate-500">Emp #{p.employeeNumber || 'N/A'} • {p.civilServiceEligibility}</div>
                                   </div>
                                 </div>
                               </td>
                               <td className="py-3 px-4">
-                                <div className="font-bold text-amber-300">{p.plantillaPosition}</div>
-                                <div className="text-[10px] text-slate-400 font-mono">SG {p.salaryGrade} Step {p.stepIncrement} • Item: {p.itemNumber || 'N/A'}</div>
+                                <div className="font-bold text-amber-700">{p.plantillaPosition}</div>
+                                <div className="text-[10px] text-slate-500 font-mono">SG {p.salaryGrade} Step {p.stepIncrement} • Item: {p.itemNumber || 'N/A'}</div>
                               </td>
                               <td className="py-3 px-4">
-                                <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${p.employmentStatus === 'Permanent' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-purple-950 text-purple-300 border border-purple-800'}`}>
+                                <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${p.employmentStatus === 'Permanent' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-purple-50 text-purple-700 border border-purple-200'}`}>
                                   {p.employmentStatus}
                                 </span>
-                                <div className="text-[10px] text-slate-400 mt-0.5">{p.department} ({p.personnelType})</div>
+                                <div className="text-[10px] text-slate-500 mt-0.5">{p.department} ({p.personnelType})</div>
                               </td>
                               <td className="py-3 px-4">
-                                <div className="font-bold text-slate-200">
+                                <div className="font-bold text-slate-800">
                                   {p.teachingAssignmentGradeLevel ? `${p.teachingAssignmentGradeLevel} — ${p.teachingAssignmentSection}` : (p.ancillaryDesignation || 'School Administration')}
                                 </div>
                                 {p.ancillaryDesignation && p.teachingAssignmentGradeLevel && (
-                                  <div className="text-[10px] text-amber-400 italic font-medium">Ancillary: {p.ancillaryDesignation}</div>
+                                  <div className="text-[10px] text-amber-700 italic font-medium">Ancillary: {p.ancillaryDesignation}</div>
                                 )}
                               </td>
-                              <td className="py-3 px-4 font-mono font-bold text-emerald-400">
+                              <td className="py-3 px-4 font-mono font-bold text-emerald-700">
                                 ₱{Number(p.monthlySalary).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                               </td>
                               <td className="py-3 px-4 text-center">
                                 <div className="flex items-center justify-center gap-1.5">
                                   <button
                                     onClick={() => setSelectedPersonnelDetail(p)}
-                                    className="bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-500/40 transition"
+                                    className="bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-blue-300 transition"
                                   >
                                     View 201 📂
                                   </button>
                                   <button
                                     onClick={() => handleOpenServiceRecordForPersonnel(p, 'public')}
-                                    className="bg-emerald-600/25 hover:bg-emerald-600 text-emerald-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-500/40 transition"
+                                    className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-300 transition"
                                     title="View or update Service Record"
                                   >
                                     📜 SR
                                   </button>
                                   <button
                                     onClick={() => handleOpenLeaveForPersonnel(p, 'public')}
-                                    className="bg-purple-600/25 hover:bg-purple-600 text-purple-200 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-purple-500/40 transition"
+                                    className="bg-purple-50 hover:bg-purple-600 text-purple-700 hover:text-white px-2.5 py-1 rounded-lg text-[11px] font-bold border border-purple-300 transition"
                                     title="Track leave credits & file CS Form No. 6"
                                   >
                                     🏖️ Leave
@@ -5613,13 +5613,13 @@ function App() {
                                     <>
                                       <button
                                         onClick={() => handleEditPersonnel(p)}
-                                        className="bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500 hover:text-slate-950 px-2 py-1 rounded-lg text-[11px] font-bold transition"
+                                        className="bg-amber-50 text-amber-700 border border-amber-300 hover:bg-amber-500 hover:text-slate-950 px-2 py-1 rounded-lg text-[11px] font-bold transition"
                                       >
                                         ✏️
                                       </button>
                                       <button
                                         onClick={() => handleDeletePersonnel(p.id)}
-                                        className="bg-rose-900/30 hover:bg-rose-800 text-rose-300 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
+                                        className="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-600/40 transition"
                                       >
                                         🗑️
                                       </button>
@@ -5672,44 +5672,44 @@ function App() {
 
               {/* TAB 4: 5-YEAR ENROLLMENT TREND */}
               {publicSchoolTab === 'trends' && (
-                <div className="p-6 md:p-8 space-y-6 bg-slate-950/60">
-                  <div className="border-b border-slate-800 pb-3">
+                <div className="p-6 md:p-8 space-y-6 bg-slate-50">
+                  <div className="border-b border-slate-200 pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="bg-emerald-400/10 text-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-400/20 uppercase tracking-widest">Longitudinal Growth</span>
-                      <span className="text-xs font-mono text-slate-400 font-bold">SY 2022-2023 to SY 2026-2027</span>
+                      <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-300 uppercase tracking-widest">Longitudinal Growth</span>
+                      <span className="text-xs font-mono text-slate-500 font-bold">SY 2022-2023 to SY 2026-2027</span>
                     </div>
-                    <h3 className="text-lg font-black text-white mt-1">5-Year Historical Enrollment Analysis & Integrated Expansion</h3>
-                    <p className="text-xs text-slate-400">Longitudinal monitoring showing continuous expansion from 463 to 582 learners (+25.7% growth) via junior high school introduction.</p>
+                    <h3 className="text-lg font-black text-slate-900 mt-1">5-Year Historical Enrollment Analysis & Integrated Expansion</h3>
+                    <p className="text-xs text-slate-500">Longitudinal monitoring showing continuous expansion from 463 to 582 learners (+25.7% growth) via junior high school introduction.</p>
                   </div>
 
                   {/* Summary Metric Cards */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Baseline (SY 22-23)</span>
-                      <span className="text-xl font-black text-white mt-1 block">463</span>
+                    <div className="glass-card p-4 rounded-xl border border-slate-200">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Baseline (SY 22-23)</span>
+                      <span className="text-xl font-black text-slate-900 mt-1 block">463</span>
                       <span className="text-[10px] text-slate-500">Pure Elementary + ALS</span>
                     </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Current (SY 26-27)</span>
-                      <span className="text-xl font-black text-amber-300 mt-1 block">582</span>
-                      <span className="text-[10px] text-emerald-400 font-bold">+25.70% Overall Surge</span>
+                    <div className="glass-card p-4 rounded-xl border border-slate-200">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Current (SY 26-27)</span>
+                      <span className="text-xl font-black text-amber-700 mt-1 block">582</span>
+                      <span className="text-[10px] text-emerald-700 font-bold">+25.70% Overall Surge</span>
                     </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">JHS Enrollees (Gr 7-9)</span>
-                      <span className="text-xl font-black text-blue-400 mt-1 block">95</span>
-                      <span className="text-[10px] text-blue-300 font-semibold">Integrated Expansion</span>
+                    <div className="glass-card p-4 rounded-xl border border-slate-200">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">JHS Enrollees (Gr 7-9)</span>
+                      <span className="text-xl font-black text-blue-700 mt-1 block">95</span>
+                      <span className="text-[10px] text-blue-700 font-semibold">Integrated Expansion</span>
                     </div>
-                    <div className="glass-card p-4 rounded-xl border border-slate-800">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">ALS Community Learners</span>
-                      <span className="text-xl font-black text-purple-400 mt-1 block">33</span>
-                      <span className="text-[10px] text-purple-300 font-semibold">Alternative Learning</span>
+                    <div className="glass-card p-4 rounded-xl border border-slate-200">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">ALS Community Learners</span>
+                      <span className="text-xl font-black text-purple-700 mt-1 block">33</span>
+                      <span className="text-[10px] text-purple-700 font-semibold">Alternative Learning</span>
                     </div>
                   </div>
 
                   {/* Trends Table */}
-                  <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
-                    <table className="w-full text-left text-xs text-slate-300">
-                      <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-xl">
+                    <table className="w-full text-left text-xs text-slate-700">
+                      <thead className="bg-white text-[11px] font-black uppercase text-amber-700 border-b border-slate-200">
                         <tr>
                           <th className="py-3 px-4">School Year</th>
                           <th className="py-3 px-4">Elementary (M/F/Tot)</th>
@@ -5720,35 +5720,35 @@ function App() {
                           <th className="py-3 px-4">Milestones & Remarks</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                      <tbody className="divide-y divide-slate-200 bg-slate-50">
                         {schoolTrendsList.map((t) => (
-                          <tr key={t.id} className="hover:bg-slate-900/60 transition">
-                            <td className="py-3 px-4 font-mono font-bold text-white">{t.schoolYear}</td>
+                          <tr key={t.id} className="hover:bg-white transition">
+                            <td className="py-3 px-4 font-mono font-bold text-slate-900">{t.schoolYear}</td>
                             <td className="py-3 px-4 font-mono">
-                              <span className="text-white font-bold">{t.elementaryTotal}</span>
+                              <span className="text-slate-900 font-bold">{t.elementaryTotal}</span>
                               <span className="text-slate-500 text-[10px] ml-1.5">({t.elementaryMale}M / {t.elementaryFemale}F)</span>
                             </td>
                             <td className="py-3 px-4 font-mono">
-                              <span className="text-blue-300 font-bold">{t.jhsTotal}</span>
+                              <span className="text-blue-700 font-bold">{t.jhsTotal}</span>
                               {t.jhsTotal > 0 && <span className="text-slate-500 text-[10px] ml-1.5">({t.jhsMale}M / {t.jhsFemale}F)</span>}
                             </td>
                             <td className="py-3 px-4 font-mono">
-                              <span className="text-purple-300 font-bold">{t.alsTotal}</span>
+                              <span className="text-purple-700 font-bold">{t.alsTotal}</span>
                               <span className="text-slate-500 text-[10px] ml-1.5">({t.alsMale}M / {t.alsFemale}F)</span>
                             </td>
-                            <td className="py-3 px-4 font-mono font-black text-amber-300 text-sm">
+                            <td className="py-3 px-4 font-mono font-black text-amber-700 text-sm">
                               {t.grandTotal}
                             </td>
                             <td className="py-3 px-4 font-mono font-bold">
                               {t.growthRate > 0 ? (
-                                <span className="text-emerald-400">+{t.growthRate.toFixed(2)}% ↑</span>
+                                <span className="text-emerald-700">+{t.growthRate.toFixed(2)}% ↑</span>
                               ) : t.growthRate < 0 ? (
-                                <span className="text-red-400">{t.growthRate.toFixed(2)}% ↓</span>
+                                <span className="text-red-700">{t.growthRate.toFixed(2)}% ↓</span>
                               ) : (
                                 <span className="text-slate-500">Baseline</span>
                               )}
                             </td>
-                            <td className="py-3 px-4 text-slate-300 font-medium">
+                            <td className="py-3 px-4 text-slate-700 font-medium">
                               {t.remarks}
                             </td>
                           </tr>
@@ -5761,19 +5761,19 @@ function App() {
 
               {/* TAB 5: HR MOVEMENTS & ATTRITION */}
               {publicSchoolTab === 'movements' && (
-                <div className="p-6 md:p-8 space-y-6 bg-slate-950/60">
-                  <div className="border-b border-slate-800 pb-3">
+                <div className="p-6 md:p-8 space-y-6 bg-slate-50">
+                  <div className="border-b border-slate-200 pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="bg-red-400/10 text-red-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-red-400/20 uppercase tracking-widest">Personnel Records & Service History</span>
-                      <span className="text-xs font-mono text-slate-400 font-bold">DepEd Service Tracking</span>
+                      <span className="bg-red-50 text-red-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-red-300 uppercase tracking-widest">Personnel Records & Service History</span>
+                      <span className="text-xs font-mono text-slate-500 font-bold">DepEd Service Tracking</span>
                     </div>
-                    <h3 className="text-lg font-black text-white mt-1">HR Movements, Retirements & Station Transfers ({schoolMovementsList.length} Records)</h3>
-                    <p className="text-xs text-slate-400">Official log of personnel attrition, career promotions, compulsory retirements, and division station transfers.</p>
+                    <h3 className="text-lg font-black text-slate-900 mt-1">HR Movements, Retirements & Station Transfers ({schoolMovementsList.length} Records)</h3>
+                    <p className="text-xs text-slate-500">Official log of personnel attrition, career promotions, compulsory retirements, and division station transfers.</p>
                   </div>
 
-                  <div className="overflow-x-auto rounded-xl border border-slate-800 shadow-xl">
-                    <table className="w-full text-left text-xs text-slate-300">
-                      <thead className="bg-slate-900/90 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-xl">
+                    <table className="w-full text-left text-xs text-slate-700">
+                      <thead className="bg-white text-[11px] font-black uppercase text-amber-700 border-b border-slate-200">
                         <tr>
                           <th className="py-3 px-4">Personnel Name</th>
                           <th className="py-3 px-4">Movement Type</th>
@@ -5783,26 +5783,26 @@ function App() {
                           <th className="py-3 px-4">Authority / Legal Basis</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                      <tbody className="divide-y divide-slate-200 bg-slate-50">
                         {schoolMovementsList.map((m) => (
-                          <tr key={m.id} className="hover:bg-slate-900/60 transition">
-                            <td className="py-3 px-4 font-bold text-white">
+                          <tr key={m.id} className="hover:bg-white transition">
+                            <td className="py-3 px-4 font-bold text-slate-900">
                               <div>{m.fullName}</div>
-                              <div className="text-[10px] font-mono text-slate-400">Emp #{m.employeeNumber}</div>
+                              <div className="text-[10px] font-mono text-slate-500">Emp #{m.employeeNumber}</div>
                             </td>
                             <td className="py-3 px-4">
                               <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase ${
-                                m.movementType.includes('Retired') ? 'bg-amber-950 text-amber-300 border border-amber-800' :
-                                m.movementType.includes('Transferred') ? 'bg-blue-950 text-blue-300 border border-blue-800' :
-                                'bg-red-950 text-red-300 border border-red-800'
+                                m.movementType.includes('Retired') ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                                m.movementType.includes('Transferred') ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                                'bg-red-50 text-red-700 border border-red-200'
                               }`}>
                                 {m.movementType}
                               </span>
                             </td>
-                            <td className="py-3 px-4 font-medium text-slate-300">{m.previousPosition}</td>
-                            <td className="py-3 px-4 font-bold text-amber-200">{m.newPositionOrStation}</td>
-                            <td className="py-3 px-4 font-mono text-slate-400">{m.effectiveDate}</td>
-                            <td className="py-3 px-4 text-slate-300 font-mono text-[11px]">{m.reasonOrAuthority}</td>
+                            <td className="py-3 px-4 font-medium text-slate-700">{m.previousPosition}</td>
+                            <td className="py-3 px-4 font-bold text-amber-700">{m.newPositionOrStation}</td>
+                            <td className="py-3 px-4 font-mono text-slate-500">{m.effectiveDate}</td>
+                            <td className="py-3 px-4 text-slate-700 font-mono text-[11px]">{m.reasonOrAuthority}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -5823,19 +5823,19 @@ function App() {
 
         {/* PERSONNEL 201 PROFILE MODAL */}
         {selectedPersonnelDetail && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-2xl rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-4">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-4">
                 <div>
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                  <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                     Official DepEd 201 Personnel Record
                   </span>
-                  <h3 className="text-xl font-black text-white mt-1">{selectedPersonnelDetail.fullName}</h3>
-                  <p className="text-xs text-amber-300 font-semibold">{selectedPersonnelDetail.plantillaPosition} • SG {selectedPersonnelDetail.salaryGrade} Step {selectedPersonnelDetail.stepIncrement}</p>
+                  <h3 className="text-xl font-black text-slate-900 mt-1">{selectedPersonnelDetail.fullName}</h3>
+                  <p className="text-xs text-amber-700 font-semibold">{selectedPersonnelDetail.plantillaPosition} • SG {selectedPersonnelDetail.salaryGrade} Step {selectedPersonnelDetail.stepIncrement}</p>
                 </div>
                 <button
                   onClick={() => setSelectedPersonnelDetail(null)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold transition"
                 >
                   ✕ Close
                 </button>
@@ -5844,107 +5844,107 @@ function App() {
               {/* Grid of Profile Information */}
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
                 <div className="glass-card p-3 rounded-xl">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Employee No</span>
-                  <span className="font-mono font-bold text-white text-xs">{selectedPersonnelDetail.employeeNumber || 'N/A'}</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Employee No</span>
+                  <span className="font-mono font-bold text-slate-900 text-xs">{selectedPersonnelDetail.employeeNumber || 'N/A'}</span>
                 </div>
                 <div className="glass-card p-3 rounded-xl">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Plantilla Item No</span>
-                  <span className="font-mono font-bold text-amber-300 text-[11px] truncate block">{selectedPersonnelDetail.itemNumber || 'N/A'}</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Plantilla Item No</span>
+                  <span className="font-mono font-bold text-amber-700 text-[11px] truncate block">{selectedPersonnelDetail.itemNumber || 'N/A'}</span>
                 </div>
                 <div className="glass-card p-3 rounded-xl">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Employment Status</span>
-                  <span className="font-bold text-emerald-400">{selectedPersonnelDetail.employmentStatus}</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Employment Status</span>
+                  <span className="font-bold text-emerald-700">{selectedPersonnelDetail.employmentStatus}</span>
                 </div>
                 <div className="glass-card p-3 rounded-xl">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Department / Strand</span>
-                  <span className="font-bold text-white">{selectedPersonnelDetail.department} ({selectedPersonnelDetail.personnelType})</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Department / Strand</span>
+                  <span className="font-bold text-slate-900">{selectedPersonnelDetail.department} ({selectedPersonnelDetail.personnelType})</span>
                 </div>
                 <div className="glass-card p-3 rounded-xl">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Monthly Salary (NBC 601)</span>
-                  <span className="font-mono font-black text-emerald-400 text-sm">₱{Number(selectedPersonnelDetail.monthlySalary).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Monthly Salary (NBC 601)</span>
+                  <span className="font-mono font-black text-emerald-700 text-sm">₱{Number(selectedPersonnelDetail.monthlySalary).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
                 <div className="glass-card p-3 rounded-xl">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Eligibility</span>
-                  <span className="font-semibold text-white truncate block">{selectedPersonnelDetail.civilServiceEligibility}</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Eligibility</span>
+                  <span className="font-semibold text-slate-900 truncate block">{selectedPersonnelDetail.civilServiceEligibility}</span>
                 </div>
               </div>
 
               {/* Assignment & Education */}
-              <div className="space-y-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800 text-xs">
-                <h4 className="text-[11px] font-black uppercase text-amber-300 tracking-wider">Assignment & Academic Background</h4>
+              <div className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 text-xs">
+                <h4 className="text-[11px] font-black uppercase text-amber-700 tracking-wider">Assignment & Academic Background</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Teaching / Administrative Assignment:</span>
-                    <span className="text-white font-bold">{selectedPersonnelDetail.teachingAssignmentGradeLevel ? `${selectedPersonnelDetail.teachingAssignmentGradeLevel} — Section ${selectedPersonnelDetail.teachingAssignmentSection}` : (selectedPersonnelDetail.ancillaryDesignation || 'School Administration')}</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold block">Teaching / Administrative Assignment:</span>
+                    <span className="text-slate-900 font-bold">{selectedPersonnelDetail.teachingAssignmentGradeLevel ? `${selectedPersonnelDetail.teachingAssignmentGradeLevel} — Section ${selectedPersonnelDetail.teachingAssignmentSection}` : (selectedPersonnelDetail.ancillaryDesignation || 'School Administration')}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Specialization / Subject:</span>
-                    <span className="text-white font-medium">{selectedPersonnelDetail.teachingSubjectSpecialization || selectedPersonnelDetail.majorSpecialization || 'General Education'}</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold block">Specialization / Subject:</span>
+                    <span className="text-slate-900 font-medium">{selectedPersonnelDetail.teachingSubjectSpecialization || selectedPersonnelDetail.majorSpecialization || 'General Education'}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Ancillary Designation:</span>
-                    <span className="text-amber-300 font-medium">{selectedPersonnelDetail.ancillaryDesignation || 'None designated'}</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold block">Ancillary Designation:</span>
+                    <span className="text-amber-700 font-medium">{selectedPersonnelDetail.ancillaryDesignation || 'None designated'}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Highest Degree Attained:</span>
-                    <span className="text-white font-medium">{selectedPersonnelDetail.highestEducationalAttainment} ({selectedPersonnelDetail.courseDegree})</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold block">Highest Degree Attained:</span>
+                    <span className="text-slate-900 font-medium">{selectedPersonnelDetail.highestEducationalAttainment} ({selectedPersonnelDetail.courseDegree})</span>
                   </div>
                 </div>
               </div>
 
               {/* Government ID Numbers & Service Dates */}
-              <div className="space-y-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800 text-xs">
-                <h4 className="text-[11px] font-black uppercase text-blue-300 tracking-wider">Government Identifiers & Service Timeline</h4>
+              <div className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 text-xs">
+                <h4 className="text-[11px] font-black uppercase text-blue-700 tracking-wider">Government Identifiers & Service Timeline</h4>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 font-mono text-[11px]">
                   <div>
-                    <span className="text-[9px] text-slate-400 uppercase block font-sans">TIN:</span>
-                    <span className="text-white font-bold">{selectedPersonnelDetail.tin || 'N/A'}</span>
+                    <span className="text-[9px] text-slate-500 uppercase block font-sans">TIN:</span>
+                    <span className="text-slate-900 font-bold">{selectedPersonnelDetail.tin || 'N/A'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] text-slate-400 uppercase block font-sans">GSIS BP No:</span>
-                    <span className="text-white font-bold">{selectedPersonnelDetail.gsisBpn || 'N/A'}</span>
+                    <span className="text-[9px] text-slate-500 uppercase block font-sans">GSIS BP No:</span>
+                    <span className="text-slate-900 font-bold">{selectedPersonnelDetail.gsisBpn || 'N/A'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] text-slate-400 uppercase block font-sans">PhilHealth No:</span>
-                    <span className="text-white font-bold">{selectedPersonnelDetail.philHealthNumber || 'N/A'}</span>
+                    <span className="text-[9px] text-slate-500 uppercase block font-sans">PhilHealth No:</span>
+                    <span className="text-slate-900 font-bold">{selectedPersonnelDetail.philHealthNumber || 'N/A'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] text-slate-400 uppercase block font-sans">Pag-IBIG No:</span>
-                    <span className="text-white font-bold">{selectedPersonnelDetail.pagIbigNumber || 'N/A'}</span>
+                    <span className="text-[9px] text-slate-500 uppercase block font-sans">Pag-IBIG No:</span>
+                    <span className="text-slate-900 font-bold">{selectedPersonnelDetail.pagIbigNumber || 'N/A'}</span>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-[11px]">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-[11px]">
                   <div>
-                    <span className="text-[9px] text-slate-400 uppercase block">First Day of Service:</span>
-                    <span className="text-slate-200">{selectedPersonnelDetail.firstDayOfService || 'N/A'}</span>
+                    <span className="text-[9px] text-slate-500 uppercase block">First Day of Service:</span>
+                    <span className="text-slate-800">{selectedPersonnelDetail.firstDayOfService || 'N/A'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] text-slate-400 uppercase block">Original Appointment:</span>
-                    <span className="text-slate-200">{selectedPersonnelDetail.dateOfOriginalAppointment || 'N/A'}</span>
+                    <span className="text-[9px] text-slate-500 uppercase block">Original Appointment:</span>
+                    <span className="text-slate-800">{selectedPersonnelDetail.dateOfOriginalAppointment || 'N/A'}</span>
                   </div>
                   <div>
-                    <span className="text-[9px] text-slate-400 uppercase block">Last Promotion:</span>
-                    <span className="text-slate-200">{selectedPersonnelDetail.dateOfLastPromotion || 'N/A'}</span>
+                    <span className="text-[9px] text-slate-500 uppercase block">Last Promotion:</span>
+                    <span className="text-slate-800">{selectedPersonnelDetail.dateOfLastPromotion || 'N/A'}</span>
                   </div>
                 </div>
               </div>
 
               {/* Contact Information */}
-              <div className="space-y-2 bg-slate-900/40 p-4 rounded-xl border border-slate-800 text-xs">
+              <div className="space-y-2 bg-white p-4 rounded-xl border border-slate-200 text-xs">
                 <div className="flex flex-col md:flex-row justify-between gap-2">
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">DepEd Official Email:</span>
-                    <span className="font-mono text-amber-300 font-bold">{selectedPersonnelDetail.emailDepEd || 'N/A'}</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold block">DepEd Official Email:</span>
+                    <span className="font-mono text-amber-700 font-bold">{selectedPersonnelDetail.emailDepEd || 'N/A'}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Contact Phone:</span>
-                    <span className="font-mono text-slate-200">{selectedPersonnelDetail.contactNumber || 'N/A'}</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold block">Contact Phone:</span>
+                    <span className="font-mono text-slate-800">{selectedPersonnelDetail.contactNumber || 'N/A'}</span>
                   </div>
                 </div>
                 {selectedPersonnelDetail.residentialAddress && (
                   <div className="pt-1">
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Residential Address:</span>
-                    <span className="text-slate-300">{selectedPersonnelDetail.residentialAddress}</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold block">Residential Address:</span>
+                    <span className="text-slate-700">{selectedPersonnelDetail.residentialAddress}</span>
                   </div>
                 )}
               </div>
@@ -5975,20 +5975,20 @@ function App() {
 
         {/* PERSONNEL ADD / EDIT FORM MODAL */}
         {showPersonnelModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-3xl rounded-2xl border-2 border-blue-500 p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-blue-600/10 text-blue-400 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-500/20 uppercase tracking-widest">
+                  <span className="bg-blue-50 text-blue-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-300 uppercase tracking-widest">
                     Plantilla Management
                   </span>
-                  <h3 className="text-xl font-black text-white mt-1">
+                  <h3 className="text-xl font-black text-slate-900 mt-1">
                     {personnelForm.id ? `Edit Personnel: ${personnelForm.fullName}` : 'Add Personnel to Plantilla'}
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowPersonnelModal(false)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold transition"
                 >
                   ✕ Close
                 </button>
@@ -5997,19 +5997,19 @@ function App() {
               <form onSubmit={handleSavePersonnel} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Full Name</label>
-                    <input type="text" required value={personnelForm.fullName} onChange={(e) => setPersonnelForm({...personnelForm, fullName: e.target.value})} placeholder="Last, First, Middle" className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Full Name</label>
+                    <input type="text" required value={personnelForm.fullName} onChange={(e) => setPersonnelForm({...personnelForm, fullName: e.target.value})} placeholder="Last, First, Middle" className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Sex</label>
-                    <select value={personnelForm.sex} onChange={(e) => setPersonnelForm({...personnelForm, sex: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Sex</label>
+                    <select value={personnelForm.sex} onChange={(e) => setPersonnelForm({...personnelForm, sex: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none">
                       <option value="F">Female</option>
                       <option value="M">Male</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Civil Status</label>
-                    <select value={personnelForm.civilStatus} onChange={(e) => setPersonnelForm({...personnelForm, civilStatus: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Civil Status</label>
+                    <select value={personnelForm.civilStatus} onChange={(e) => setPersonnelForm({...personnelForm, civilStatus: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none">
                       <option value="Single">Single</option>
                       <option value="Married">Married</option>
                       <option value="Widowed">Widowed</option>
@@ -6019,35 +6019,35 @@ function App() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Employee Number</label>
-                    <input type="text" value={personnelForm.employeeNumber} onChange={(e) => setPersonnelForm({...personnelForm, employeeNumber: e.target.value})} placeholder="4819201" className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Employee Number</label>
+                    <input type="text" value={personnelForm.employeeNumber} onChange={(e) => setPersonnelForm({...personnelForm, employeeNumber: e.target.value})} placeholder="4819201" className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Plantilla Item Number</label>
-                    <input type="text" value={personnelForm.itemNumber} onChange={(e) => setPersonnelForm({...personnelForm, itemNumber: e.target.value})} placeholder="OSEC-DECSB-TCH1-..." className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Plantilla Item Number</label>
+                    <input type="text" value={personnelForm.itemNumber} onChange={(e) => setPersonnelForm({...personnelForm, itemNumber: e.target.value})} placeholder="OSEC-DECSB-TCH1-..." className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Plantilla Position</label>
-                    <input type="text" required value={personnelForm.plantillaPosition} onChange={(e) => setPersonnelForm({...personnelForm, plantillaPosition: e.target.value})} placeholder="Teacher I, Master Teacher I, etc." className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Plantilla Position</label>
+                    <input type="text" required value={personnelForm.plantillaPosition} onChange={(e) => setPersonnelForm({...personnelForm, plantillaPosition: e.target.value})} placeholder="Teacher I, Master Teacher I, etc." className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Salary Grade</label>
-                    <input type="number" value={personnelForm.salaryGrade} onChange={(e) => setPersonnelForm({...personnelForm, salaryGrade: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Salary Grade</label>
+                    <input type="number" value={personnelForm.salaryGrade} onChange={(e) => setPersonnelForm({...personnelForm, salaryGrade: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Step</label>
-                    <input type="number" value={personnelForm.stepIncrement} onChange={(e) => setPersonnelForm({...personnelForm, stepIncrement: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Step</label>
+                    <input type="number" value={personnelForm.stepIncrement} onChange={(e) => setPersonnelForm({...personnelForm, stepIncrement: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Monthly Salary (₱)</label>
-                    <input type="number" step="0.01" value={personnelForm.monthlySalary} onChange={(e) => setPersonnelForm({...personnelForm, monthlySalary: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Monthly Salary (₱)</label>
+                    <input type="number" step="0.01" value={personnelForm.monthlySalary} onChange={(e) => setPersonnelForm({...personnelForm, monthlySalary: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Status</label>
-                    <select value={personnelForm.employmentStatus} onChange={(e) => setPersonnelForm({...personnelForm, employmentStatus: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Status</label>
+                    <select value={personnelForm.employmentStatus} onChange={(e) => setPersonnelForm({...personnelForm, employmentStatus: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none">
                       <option value="Permanent">Permanent</option>
                       <option value="LSB">LSB</option>
                       <option value="Contractual">Contractual</option>
@@ -6060,8 +6060,8 @@ function App() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Department</label>
-                    <select value={personnelForm.department} onChange={(e) => setPersonnelForm({...personnelForm, department: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Department</label>
+                    <select value={personnelForm.department} onChange={(e) => setPersonnelForm({...personnelForm, department: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none">
                       <option value="Elementary">Elementary</option>
                       <option value="Junior High School">Junior High School</option>
                       <option value="ALS">ALS</option>
@@ -6069,50 +6069,50 @@ function App() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Personnel Type</label>
-                    <select value={personnelForm.personnelType} onChange={(e) => setPersonnelForm({...personnelForm, personnelType: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none">
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Personnel Type</label>
+                    <select value={personnelForm.personnelType} onChange={(e) => setPersonnelForm({...personnelForm, personnelType: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none">
                       <option value="Teaching">Teaching</option>
                       <option value="Non-Teaching">Non-Teaching</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">CS Eligibility</label>
-                    <input type="text" value={personnelForm.civilServiceEligibility} onChange={(e) => setPersonnelForm({...personnelForm, civilServiceEligibility: e.target.value})} placeholder="RA 1080 (Teacher)" className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">CS Eligibility</label>
+                    <input type="text" value={personnelForm.civilServiceEligibility} onChange={(e) => setPersonnelForm({...personnelForm, civilServiceEligibility: e.target.value})} placeholder="RA 1080 (Teacher)" className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Grade Level Assignment</label>
-                    <input type="text" value={personnelForm.teachingAssignmentGradeLevel} onChange={(e) => setPersonnelForm({...personnelForm, teachingAssignmentGradeLevel: e.target.value})} placeholder="Grade 4, Grade 7, etc." className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Grade Level Assignment</label>
+                    <input type="text" value={personnelForm.teachingAssignmentGradeLevel} onChange={(e) => setPersonnelForm({...personnelForm, teachingAssignmentGradeLevel: e.target.value})} placeholder="Grade 4, Grade 7, etc." className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Section Assignment</label>
-                    <input type="text" value={personnelForm.teachingAssignmentSection} onChange={(e) => setPersonnelForm({...personnelForm, teachingAssignmentSection: e.target.value})} placeholder="Asher, Matthew, etc." className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Section Assignment</label>
+                    <input type="text" value={personnelForm.teachingAssignmentSection} onChange={(e) => setPersonnelForm({...personnelForm, teachingAssignmentSection: e.target.value})} placeholder="Asher, Matthew, etc." className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Ancillary Designation</label>
-                    <input type="text" value={personnelForm.ancillaryDesignation} onChange={(e) => setPersonnelForm({...personnelForm, ancillaryDesignation: e.target.value})} placeholder="School ICT Coordinator, etc." className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ancillary Designation</label>
+                    <input type="text" value={personnelForm.ancillaryDesignation} onChange={(e) => setPersonnelForm({...personnelForm, ancillaryDesignation: e.target.value})} placeholder="School ICT Coordinator, etc." className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">DepEd Email (Login ID)</label>
-                    <input type="email" value={personnelForm.emailDepEd} onChange={(e) => setPersonnelForm({...personnelForm, emailDepEd: e.target.value})} placeholder="first.last@deped.gov.ph" className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">DepEd Email (Login ID)</label>
+                    <input type="email" value={personnelForm.emailDepEd} onChange={(e) => setPersonnelForm({...personnelForm, emailDepEd: e.target.value})} placeholder="first.last@deped.gov.ph" className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Contact Number</label>
-                    <input type="text" value={personnelForm.contactNumber} onChange={(e) => setPersonnelForm({...personnelForm, contactNumber: e.target.value})} placeholder="09123456789" className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none" />
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Contact Number</label>
+                    <input type="text" value={personnelForm.contactNumber} onChange={(e) => setPersonnelForm({...personnelForm, contactNumber: e.target.value})} placeholder="09123456789" className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-amber-300 uppercase mb-1">School Login Password (Optional)</label>
-                    <input type="text" value={personnelForm.loginPassword || ''} onChange={(e) => setPersonnelForm({...personnelForm, loginPassword: e.target.value})} placeholder={`Default: deped${selectedSchool?.school_id || loggedInSchoolId}`} className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-amber-200 font-mono outline-none" />
+                    <label className="block text-[10px] font-bold text-amber-700 uppercase mb-1">School Login Password (Optional)</label>
+                    <input type="text" value={personnelForm.loginPassword || ''} onChange={(e) => setPersonnelForm({...personnelForm, loginPassword: e.target.value})} placeholder={`Default: deped${selectedSchool?.school_id || loggedInSchoolId}`} className="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 text-amber-700 font-mono outline-none" />
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
-                  <button type="button" onClick={() => setShowPersonnelModal(false)} className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-700 transition">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                  <button type="button" onClick={() => setShowPersonnelModal(false)} className="bg-slate-100 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-200 transition">
                     Cancel
                   </button>
                   <button type="submit" className="bg-blue-600 text-white font-black px-6 py-2.5 rounded-xl text-xs uppercase shadow hover:bg-blue-500 transition">
@@ -6126,20 +6126,20 @@ function App() {
 
         {/* 1. LEARNERS LIS / SF1 FORM MODAL */}
         {showLearnerModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-3xl rounded-2xl border-2 border-emerald-500 p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-emerald-600/10 text-emerald-400 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-500/20 uppercase tracking-widest">
+                  <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-300 uppercase tracking-widest">
                     Learner Information System (LIS / SF1)
                   </span>
-                  <h3 className="text-xl font-black text-white mt-1">
+                  <h3 className="text-xl font-black text-slate-900 mt-1">
                     {learnerForm.id ? `Edit Learner: ${learnerForm.fullName || learnerForm.lrn}` : 'Record New Learner in LIS'}
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowLearnerModal(false)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold transition"
                 >
                   ✕ Close
                 </button>
@@ -6148,79 +6148,79 @@ function App() {
               <form onSubmit={handleSaveLearner} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">12-Digit LRN</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">12-Digit LRN</label>
                     <input
                       type="text"
                       required
                       value={learnerForm.lrn}
                       onChange={(e) => setLearnerForm({...learnerForm, lrn: e.target.value})}
                       placeholder="e.g. 502792100001"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-mono font-bold outline-none focus:border-emerald-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-amber-700 font-mono font-bold outline-none focus:border-emerald-400"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Full Name (Last, First Middle)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Full Name (Last, First Middle)</label>
                     <input
                       type="text"
                       required
                       value={learnerForm.fullName}
                       onChange={(e) => setLearnerForm({...learnerForm, fullName: e.target.value})}
                       placeholder="e.g. Santos, Gabriel Miguel M."
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold outline-none focus:border-emerald-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-bold outline-none focus:border-emerald-400"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Sex</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Sex</label>
                     <select
                       value={learnerForm.sex}
                       onChange={(e) => setLearnerForm({...learnerForm, sex: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="Male">Male ♂</option>
                       <option value="Female">Female ♀</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Age</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Age</label>
                     <input
                       type="number"
                       min="4"
                       max="25"
                       value={learnerForm.age}
                       onChange={(e) => setLearnerForm({...learnerForm, age: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Birth Date</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Birth Date</label>
                     <input
                       type="date"
                       value={learnerForm.birthDate}
                       onChange={(e) => setLearnerForm({...learnerForm, birthDate: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">School Year</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">School Year</label>
                     <input
                       type="text"
                       value={learnerForm.schoolYear}
                       onChange={(e) => setLearnerForm({...learnerForm, schoolYear: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none font-mono"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none font-mono"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Grade Level</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Grade Level</label>
                     <select
                       value={learnerForm.gradeLevel}
                       onChange={(e) => setLearnerForm({...learnerForm, gradeLevel: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="Kindergarten">Kindergarten</option>
                       <option value="Grade 1">Grade 1</option>
@@ -6239,35 +6239,35 @@ function App() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Section</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Section</label>
                     <input
                       type="text"
                       required
                       value={learnerForm.section}
                       onChange={(e) => setLearnerForm({...learnerForm, section: e.target.value})}
                       placeholder="e.g. Simeon, Rizal, Bonifacio"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Class Adviser</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Class Adviser</label>
                     <input
                       type="text"
                       value={learnerForm.adviser}
                       onChange={(e) => setLearnerForm({...learnerForm, adviser: e.target.value})}
                       placeholder="Teacher's Full Name"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nutritional Status (BMI)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nutritional Status (BMI)</label>
                     <select
                       value={learnerForm.nutritionalStatus}
                       onChange={(e) => setLearnerForm({...learnerForm, nutritionalStatus: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="Normal">Normal</option>
                       <option value="Wasted">Wasted (Underweight)</option>
@@ -6277,16 +6277,16 @@ function App() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">4Ps Assistance Tagging</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">4Ps Assistance Tagging</label>
                     <div className="flex items-center gap-2 pt-2">
                       <input
                         type="checkbox"
                         id="is4PsLearner"
                         checked={learnerForm.is4PsBeneficiary}
                         onChange={(e) => setLearnerForm({...learnerForm, is4PsBeneficiary: e.target.checked})}
-                        className="w-4 h-4 text-emerald-500 rounded bg-slate-900 border-slate-700"
+                        className="w-4 h-4 text-emerald-500 rounded bg-white border-slate-300"
                       />
-                      <label htmlFor="is4PsLearner" className="text-xs text-white font-medium cursor-pointer">
+                      <label htmlFor="is4PsLearner" className="text-xs text-slate-900 font-medium cursor-pointer">
                         Pantawid Pamilyang Pilipino Program (4Ps) Beneficiary
                       </label>
                     </div>
@@ -6295,43 +6295,43 @@ function App() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Parent / Guardian Name</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Parent / Guardian Name</label>
                     <input
                       type="text"
                       value={learnerForm.guardianName}
                       onChange={(e) => setLearnerForm({...learnerForm, guardianName: e.target.value})}
                       placeholder="Parent / Guardian Full Name"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Guardian Contact Phone</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Guardian Contact Phone</label>
                     <input
                       type="text"
                       value={learnerForm.guardianContact}
                       onChange={(e) => setLearnerForm({...learnerForm, guardianContact: e.target.value})}
                       placeholder="09123456789"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none font-mono"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Residential Address</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Residential Address</label>
                   <input
                     type="text"
                     value={learnerForm.address}
                     onChange={(e) => setLearnerForm({...learnerForm, address: e.target.value})}
                     placeholder="Barangay, Municipality, Province"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setShowLearnerModal(false)}
-                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-700 transition"
+                    className="bg-slate-100 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-200 transition"
                   >
                     Cancel
                   </button>
@@ -6349,20 +6349,20 @@ function App() {
 
         {/* 2. CLASS SECTION FORM MODAL */}
         {showSectionModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-xl rounded-2xl border-2 border-blue-500 p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-blue-600/10 text-blue-400 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-500/20 uppercase tracking-widest">
+                  <span className="bg-blue-50 text-blue-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-blue-300 uppercase tracking-widest">
                     Curriculum & Sections
                   </span>
-                  <h3 className="text-xl font-black text-white mt-1">
+                  <h3 className="text-xl font-black text-slate-900 mt-1">
                     {sectionForm.id ? `Edit Section: ${sectionForm.sectionName}` : 'Record New Class Section'}
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowSectionModal(false)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold transition"
                 >
                   ✕ Close
                 </button>
@@ -6371,11 +6371,11 @@ function App() {
               <form onSubmit={handleSaveSection} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Grade Level</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Grade Level</label>
                     <select
                       value={sectionForm.gradeLevel}
                       onChange={(e) => setSectionForm({...sectionForm, gradeLevel: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="Kindergarten">Kindergarten</option>
                       <option value="Grade 1">Grade 1</option>
@@ -6393,58 +6393,58 @@ function App() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Section Name</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Section Name</label>
                     <input
                       type="text"
                       required
                       value={sectionForm.sectionName}
                       onChange={(e) => setSectionForm({...sectionForm, sectionName: e.target.value})}
                       placeholder="e.g. Diamond, Simeon, Newton"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-bold outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Male Enrollees (Boys)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Male Enrollees (Boys)</label>
                     <input
                       type="number"
                       min="0"
                       value={sectionForm.maleCount}
                       onChange={(e) => setSectionForm({...sectionForm, maleCount: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Female Enrollees (Girls)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Female Enrollees (Girls)</label>
                     <input
                       type="number"
                       min="0"
                       value={sectionForm.femaleCount}
                       onChange={(e) => setSectionForm({...sectionForm, femaleCount: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Designated Class Adviser</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Designated Class Adviser</label>
                   <input
                     type="text"
                     required
                     value={sectionForm.adviserTeacher}
                     onChange={(e) => setSectionForm({...sectionForm, adviserTeacher: e.target.value})}
                     placeholder="Teacher Full Name"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setShowSectionModal(false)}
-                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-700 transition"
+                    className="bg-slate-100 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-200 transition"
                   >
                     Cancel
                   </button>
@@ -6462,20 +6462,20 @@ function App() {
 
         {/* 3. PHYSICAL ASSETS & INVENTORY (SF3) FORM MODAL */}
         {showInventoryModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-3xl rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                  <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                     Property Custodianship (SF3)
                   </span>
-                  <h3 className="text-xl font-black text-white mt-1">
+                  <h3 className="text-xl font-black text-slate-900 mt-1">
                     {inventoryForm.id ? `Edit Asset: ${inventoryForm.itemName}` : 'Record Property Equipment'}
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowInventoryModal(false)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold transition"
                 >
                   ✕ Close
                 </button>
@@ -6484,36 +6484,36 @@ function App() {
               <form onSubmit={handleSaveInventory} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Property Tag Number</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Property Tag Number</label>
                     <input
                       type="text"
                       required
                       value={inventoryForm.propertyNumber}
                       onChange={(e) => setInventoryForm({...inventoryForm, propertyNumber: e.target.value})}
                       placeholder="e.g. PROP-502792-2026-001"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-amber-700 font-mono font-bold outline-none"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Item Name & Model Description</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Item Name & Model Description</label>
                     <input
                       type="text"
                       required
                       value={inventoryForm.itemName}
                       onChange={(e) => setInventoryForm({...inventoryForm, itemName: e.target.value})}
                       placeholder="e.g. DepEd DCP Batch 2024 Desktop Computers"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-bold outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Category</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Category</label>
                     <select
                       value={inventoryForm.category}
                       onChange={(e) => setInventoryForm({...inventoryForm, category: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="DCP IT Package / Computer">DCP IT Package / Computer</option>
                       <option value="Classroom Armchairs & Furniture">Classroom Armchairs & Furniture</option>
@@ -6525,21 +6525,21 @@ function App() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Quantity</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Quantity</label>
                     <input
                       type="number"
                       min="1"
                       value={inventoryForm.quantity}
                       onChange={(e) => setInventoryForm({...inventoryForm, quantity: parseInt(e.target.value) || 1})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Unit</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Unit</label>
                     <select
                       value={inventoryForm.unit}
                       onChange={(e) => setInventoryForm({...inventoryForm, unit: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="Units">Units</option>
                       <option value="Sets">Sets</option>
@@ -6552,11 +6552,11 @@ function App() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Condition</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Condition</label>
                     <select
                       value={inventoryForm.condition}
                       onChange={(e) => setInventoryForm({...inventoryForm, condition: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="Serviceable">Serviceable (Functional)</option>
                       <option value="For Repair">For Repair (Minor Damage)</option>
@@ -6565,64 +6565,64 @@ function App() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Storage Location</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Storage Location</label>
                     <input
                       type="text"
                       value={inventoryForm.location}
                       onChange={(e) => setInventoryForm({...inventoryForm, location: e.target.value})}
                       placeholder="e.g. E-Classroom, Science Lab"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Estimated Unit Value (₱)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Estimated Unit Value (₱)</label>
                     <input
                       type="number"
                       step="0.01"
                       value={inventoryForm.estimatedValue}
                       onChange={(e) => setInventoryForm({...inventoryForm, estimatedValue: parseFloat(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-mono outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-amber-700 font-mono outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Source of Fund</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Source of Fund</label>
                     <input
                       type="text"
                       value={inventoryForm.sourceOfFund}
                       onChange={(e) => setInventoryForm({...inventoryForm, sourceOfFund: e.target.value})}
                       placeholder="e.g. DepEd Central DCP, SEF, MOOE"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Date Acquired</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Date Acquired</label>
                     <input
                       type="date"
                       value={inventoryForm.dateAcquired}
                       onChange={(e) => setInventoryForm({...inventoryForm, dateAcquired: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Designated Custodian</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Designated Custodian</label>
                     <input
                       type="text"
                       value={inventoryForm.custodianPerson}
                       onChange={(e) => setInventoryForm({...inventoryForm, custodianPerson: e.target.value})}
                       placeholder="Teacher / Custodian Officer"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setShowInventoryModal(false)}
-                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-700 transition"
+                    className="bg-slate-100 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-200 transition"
                   >
                     Cancel
                   </button>
@@ -6640,20 +6640,20 @@ function App() {
 
         {/* 4. MOOE FINANCIAL DISBURSAL FORM MODAL */}
         {showMooeModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-2xl rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                  <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                     School MOOE Financial Management
                   </span>
-                  <h3 className="text-xl font-black text-white mt-1">
+                  <h3 className="text-xl font-black text-slate-900 mt-1">
                     {mooeForm.id ? 'Edit MOOE Disbursal' : 'Record MOOE Disbursal & Voucher'}
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowMooeModal(false)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold transition"
                 >
                   ✕ Close
                 </button>
@@ -6662,48 +6662,48 @@ function App() {
               <form onSubmit={handleSaveMooe} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Month & Period</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Month & Period</label>
                     <input
                       type="text"
                       required
                       value={mooeForm.monthPeriod}
                       onChange={(e) => setMooeForm({...mooeForm, monthPeriod: e.target.value})}
                       placeholder="e.g. August 2026, Q3 2026"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-bold outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Disbursement Voucher (DV) #</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Disbursement Voucher (DV) #</label>
                     <input
                       type="text"
                       required
                       value={mooeForm.voucherNumber}
                       onChange={(e) => setMooeForm({...mooeForm, voucherNumber: e.target.value})}
                       placeholder="e.g. DV-502792-2026-081"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-amber-700 font-mono font-bold outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Expenditure Activity / Purpose</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Expenditure Activity / Purpose</label>
                   <input
                     type="text"
                     required
                     value={mooeForm.activityTitle}
                     onChange={(e) => setMooeForm({...mooeForm, activityTitle: e.target.value})}
                     placeholder="e.g. Electric & Water Utilities, Instructional Printing Paper, Minor Roof Repairs"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-bold outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Category</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Category</label>
                     <select
                       value={mooeForm.category}
                       onChange={(e) => setMooeForm({...mooeForm, category: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="Utilities & Communication">Utilities & Communication</option>
                       <option value="Instructional Materials">Instructional Materials</option>
@@ -6714,45 +6714,45 @@ function App() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Amount Allocated (₱)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Amount Allocated (₱)</label>
                     <input
                       type="number"
                       step="0.01"
                       required
                       value={mooeForm.amountAllocated}
                       onChange={(e) => setMooeForm({...mooeForm, amountAllocated: parseFloat(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Amount Disbursed (₱)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Amount Disbursed (₱)</label>
                     <input
                       type="number"
                       step="0.01"
                       required
                       value={mooeForm.amountDisbursed}
                       onChange={(e) => setMooeForm({...mooeForm, amountDisbursed: parseFloat(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-amber-700 font-mono font-bold outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Disbursement Date</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Disbursement Date</label>
                     <input
                       type="date"
                       value={mooeForm.disbursementDate}
                       onChange={(e) => setMooeForm({...mooeForm, disbursementDate: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Liquidation Status</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Liquidation Status</label>
                     <select
                       value={mooeForm.liquidationStatus}
                       onChange={(e) => setMooeForm({...mooeForm, liquidationStatus: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="Liquidated">Liquidated (Audited & Cleared)</option>
                       <option value="Pending Liquidation">Pending Liquidation</option>
@@ -6762,21 +6762,21 @@ function App() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Audit Remarks</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Audit Remarks</label>
                   <input
                     type="text"
                     value={mooeForm.remarks}
                     onChange={(e) => setMooeForm({...mooeForm, remarks: e.target.value})}
                     placeholder="e.g. Official receipts attached, verified by School Head"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setShowMooeModal(false)}
-                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-700 transition"
+                    className="bg-slate-100 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-200 transition"
                   >
                     Cancel
                   </button>
@@ -6794,20 +6794,20 @@ function App() {
 
         {/* 5. HEALTH & NUTRITION (SBFP) FORM MODAL */}
         {showHealthModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-2xl rounded-2xl border-2 border-pink-500 p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-pink-600/10 text-pink-400 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-500/20 uppercase tracking-widest">
+                  <span className="bg-pink-50 text-pink-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-pink-300 uppercase tracking-widest">
                     Health & Nutrition Profiling
                   </span>
-                  <h3 className="text-xl font-black text-white mt-1">
+                  <h3 className="text-xl font-black text-slate-900 mt-1">
                     {healthForm.id ? 'Edit Health Assessment' : 'Log Annual Health & SBFP Assessment'}
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowHealthModal(false)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold transition"
                 >
                   ✕ Close
                 </button>
@@ -6816,22 +6816,22 @@ function App() {
               <form onSubmit={handleSaveHealth} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">School Year</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">School Year</label>
                     <input
                       type="text"
                       required
                       value={healthForm.schoolYear}
                       onChange={(e) => setHealthForm({...healthForm, schoolYear: e.target.value})}
                       placeholder="e.g. SY 2026-2027"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Assessment Baseline Period</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Assessment Baseline Period</label>
                     <select
                       value={healthForm.baselinePeriod}
                       onChange={(e) => setHealthForm({...healthForm, baselinePeriod: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     >
                       <option value="Beginning of School Year (BoSY)">Beginning of School Year (BoSY)</option>
                       <option value="Mid-Year Assessment">Mid-Year Assessment</option>
@@ -6842,108 +6842,108 @@ function App() {
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Total Weighed</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Total Weighed</label>
                     <input
                       type="number"
                       min="0"
                       value={healthForm.totalWeighed}
                       onChange={(e) => setHealthForm({...healthForm, totalWeighed: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono font-bold outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Normal BMI</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Normal BMI</label>
                     <input
                       type="number"
                       min="0"
                       value={healthForm.normalCount}
                       onChange={(e) => setHealthForm({...healthForm, normalCount: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-emerald-400 font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-emerald-700 font-mono font-bold outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Wasted (Underweight)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Wasted (Underweight)</label>
                     <input
                       type="number"
                       min="0"
                       value={healthForm.wastedCount}
                       onChange={(e) => setHealthForm({...healthForm, wastedCount: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-400 font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-amber-700 font-mono font-bold outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Severely Wasted</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Severely Wasted</label>
                     <input
                       type="number"
                       min="0"
                       value={healthForm.severelyWastedCount}
                       onChange={(e) => setHealthForm({...healthForm, severelyWastedCount: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-rose-400 font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-rose-700 font-mono font-bold outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">SBFP Beneficiaries</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">SBFP Beneficiaries</label>
                     <input
                       type="number"
                       min="0"
                       value={healthForm.sbfpBeneficiaries}
                       onChange={(e) => setHealthForm({...healthForm, sbfpBeneficiaries: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-amber-700 font-mono font-bold outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Dewormed Count</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Dewormed Count</label>
                     <input
                       type="number"
                       min="0"
                       value={healthForm.dewormedCount}
                       onChange={(e) => setHealthForm({...healthForm, dewormedCount: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-blue-300 font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-blue-700 font-mono font-bold outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">4Ps Enrollees</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">4Ps Enrollees</label>
                     <input
                       type="number"
                       min="0"
                       value={healthForm.fourPsCount}
                       onChange={(e) => setHealthForm({...healthForm, fourPsCount: parseInt(e.target.value) || 0})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-purple-300 font-mono font-bold outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-purple-700 font-mono font-bold outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">WASH / Sanitation Facilities</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">WASH / Sanitation Facilities</label>
                     <input
                       type="text"
                       value={healthForm.washFacilitiesStatus}
                       onChange={(e) => setHealthForm({...healthForm, washFacilitiesStatus: e.target.value})}
                       placeholder="e.g. Complete WASH facilities with functional handwashing stations"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Health Coordinator / School Nurse</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Health Coordinator / School Nurse</label>
                     <input
                       type="text"
                       value={healthForm.schoolNurseOrCoordinator}
                       onChange={(e) => setHealthForm({...healthForm, schoolNurseOrCoordinator: e.target.value})}
                       placeholder="Teacher Name or Nurse"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setShowHealthModal(false)}
-                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-700 transition"
+                    className="bg-slate-100 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-200 transition"
                   >
                     Cancel
                   </button>
@@ -6961,20 +6961,20 @@ function App() {
 
         {/* 6. SCHOOL DATABASE FILING SYSTEM & PHOTO VAULT MODAL */}
         {showFileModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-3xl rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                  <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                     School Filing System & Photo Evidence Vault
                   </span>
-                  <h3 className="text-xl font-black text-white mt-1">
+                  <h3 className="text-xl font-black text-slate-900 mt-1">
                     {fileForm.id ? 'Edit School Archive Record' : 'Upload & Archive New Record / Photo MOV'}
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowFileModal(false)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold transition"
                 >
                   ✕ Close
                 </button>
@@ -6984,11 +6984,11 @@ function App() {
                 {/* Category & School Year */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-slate-300 font-bold uppercase mb-1">Archive Category *</label>
+                    <label className="block text-slate-700 font-bold uppercase mb-1">Archive Category *</label>
                     <select
                       value={fileForm.category}
                       onChange={(e) => setFileForm({...fileForm, category: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     >
                       <option value="Photo Documentation">📸 Photo Documentation (MOVs / Evidence)</option>
                       <option value="Bookkeeping & Finance">📖 Bookkeeping & Finance (Receipts / DVs / MOOE)</option>
@@ -6998,11 +6998,11 @@ function App() {
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-bold uppercase mb-1">School Year</label>
+                    <label className="block text-slate-700 font-bold uppercase mb-1">School Year</label>
                     <select
                       value={fileForm.schoolYear}
                       onChange={(e) => setFileForm({...fileForm, schoolYear: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     >
                       <option value="SY 2026-2027">SY 2026-2027</option>
                       <option value="SY 2025-2026">SY 2025-2026</option>
@@ -7014,61 +7014,61 @@ function App() {
 
                 {/* Title */}
                 <div>
-                  <label className="block text-slate-300 font-bold uppercase mb-1">Record Title / Event / Photo Headline *</label>
+                  <label className="block text-slate-700 font-bold uppercase mb-1">Record Title / Event / Photo Headline *</label>
                   <input
                     type="text"
                     required
                     value={fileForm.title}
                     onChange={(e) => setFileForm({...fileForm, title: e.target.value})}
                     placeholder="e.g. Brigada Eskwela 2026 Kickoff & Community Stakeholders MOVs"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                   />
                 </div>
 
                 {/* Narrative Description / Caption */}
                 <div>
-                  <label className="block text-slate-300 font-bold uppercase mb-1">Description / Narrative Caption</label>
+                  <label className="block text-slate-700 font-bold uppercase mb-1">Description / Narrative Caption</label>
                   <textarea
                     rows="3"
                     value={fileForm.description}
                     onChange={(e) => setFileForm({...fileForm, description: e.target.value})}
                     placeholder="Provide activity narrative, participants, purpose, or expenditure breakdown..."
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                   />
                 </div>
 
                 {/* Date, Ref, Amount */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-slate-300 font-bold uppercase mb-1">Activity / Filing Date</label>
+                    <label className="block text-slate-700 font-bold uppercase mb-1">Activity / Filing Date</label>
                     <input
                       type="date"
                       value={fileForm.activityDate}
                       onChange={(e) => setFileForm({...fileForm, activityDate: e.target.value})}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-bold uppercase mb-1">Voucher / Ref Number</label>
+                    <label className="block text-slate-700 font-bold uppercase mb-1">Voucher / Ref Number</label>
                     <input
                       type="text"
                       value={fileForm.referenceNumber}
                       onChange={(e) => setFileForm({...fileForm, referenceNumber: e.target.value})}
                       placeholder="e.g. DV-502792-2026-081"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-bold uppercase mb-1">Financial Amount (₱) (Optional)</label>
+                    <label className="block text-slate-700 font-bold uppercase mb-1">Financial Amount (₱) (Optional)</label>
                     <input
                       type="number"
                       step="0.01"
                       value={fileForm.amount}
                       onChange={(e) => setFileForm({...fileForm, amount: e.target.value})}
                       placeholder="0.00"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
                 </div>
@@ -7076,35 +7076,35 @@ function App() {
                 {/* Tags & Custodian */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-slate-300 font-bold uppercase mb-1">Program Tags / Keywords (comma-separated)</label>
+                    <label className="block text-slate-700 font-bold uppercase mb-1">Program Tags / Keywords (comma-separated)</label>
                     <input
                       type="text"
                       value={fileForm.tags}
                       onChange={(e) => setFileForm({...fileForm, tags: e.target.value})}
                       placeholder="e.g. Brigada Eskwela, Stakeholders, Clean-Up"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-bold uppercase mb-1">Custodian / Photographer / Uploader</label>
+                    <label className="block text-slate-700 font-bold uppercase mb-1">Custodian / Photographer / Uploader</label>
                     <input
                       type="text"
                       value={fileForm.custodianOrUploader}
                       onChange={(e) => setFileForm({...fileForm, custodianOrUploader: e.target.value})}
                       placeholder="e.g. Dr. Armando Villa De Guzman / School Head"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
                 </div>
 
                 {/* File Attachment & Local File Upload */}
-                <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+                <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+                    <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">
                       📁 Attach Photo or Document File
                     </span>
-                    <span className="text-[10px] text-slate-400 font-mono">
+                    <span className="text-[10px] text-slate-500 font-mono">
                       Accepts JPG, PNG, WEBP, PDF, DOCX, XLSX
                     </span>
                   </div>
@@ -7132,27 +7132,27 @@ function App() {
                           reader.readAsDataURL(file);
                         }
                       }}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 hover:file:bg-amber-300 cursor-pointer"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-700 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 hover:file:bg-amber-300 cursor-pointer"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] text-slate-400 font-mono mb-1">Or paste direct Image / Document URL:</label>
+                    <label className="block text-[11px] text-slate-500 font-mono mb-1">Or paste direct Image / Document URL:</label>
                     <input
                       type="text"
                       value={fileForm.fileUrl}
                       onChange={(e) => setFileForm({...fileForm, fileUrl: e.target.value})}
                       placeholder="https://... or data:image/..."
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-400 font-mono text-[11px]"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-amber-400 font-mono text-[11px]"
                     />
                   </div>
 
                   {/* Preview thumbnail if image */}
                   {fileForm.fileUrl && (
                     <div className="pt-2">
-                      <span className="text-[10px] text-slate-400 font-mono block mb-1">Live Attachment Preview:</span>
+                      <span className="text-[10px] text-slate-500 font-mono block mb-1">Live Attachment Preview:</span>
                       {fileForm.fileUrl.startsWith('data:image') || fileForm.fileUrl.match(/\.(jpeg|jpg|png|webp|gif)$/i) || fileForm.fileType === 'image' ? (
-                        <div className="relative w-full max-h-48 overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
+                        <div className="relative w-full max-h-48 overflow-hidden rounded-xl border border-slate-300 bg-slate-50">
                           <img
                             src={fileForm.fileUrl}
                             alt="Preview"
@@ -7160,9 +7160,9 @@ function App() {
                           />
                         </div>
                       ) : (
-                        <div className="p-3 bg-slate-950 rounded-xl border border-slate-700 text-xs text-slate-300 flex items-center gap-2">
+                        <div className="p-3 bg-slate-50 rounded-xl border border-slate-300 text-xs text-slate-700 flex items-center gap-2">
                           <span className="text-xl">📄</span>
-                          <span className="font-mono text-amber-300 font-bold">{fileForm.fileName || 'Document Attached'}</span>
+                          <span className="font-mono text-amber-700 font-bold">{fileForm.fileName || 'Document Attached'}</span>
                           <span className="text-slate-500 font-mono text-[10px]">({fileForm.fileSize || 'N/A'})</span>
                         </div>
                       )}
@@ -7170,11 +7170,11 @@ function App() {
                   )}
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setShowFileModal(false)}
-                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-700 transition"
+                    className="bg-slate-100 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-200 transition"
                   >
                     Cancel
                   </button>
@@ -7192,41 +7192,41 @@ function App() {
 
         {/* DESIGNATED PER-SCHOOL & PERSONNEL LOGIN MODAL */}
         {schoolLoginTarget && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-md animate-fadeIn">
             <div className="glass-panel w-full max-w-md rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-5 shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                  <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                     School ID: {schoolLoginTarget.school_id} • Isolated Login
                   </span>
-                  <h3 className="text-lg font-black text-white mt-1.5 leading-snug">
+                  <h3 className="text-lg font-black text-slate-900 mt-1.5 leading-snug">
                     {schoolLoginTarget.name}
                   </h3>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-slate-500 mt-0.5">
                     Sign in with your school's personnel DepEd email or Employee No.
                   </p>
                 </div>
                 <button
                   onClick={() => setSchoolLoginTarget(null)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-2.5 py-1 rounded-lg text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-2.5 py-1 rounded-lg text-xs font-bold transition"
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="bg-blue-950/40 border border-blue-500/25 rounded-xl p-3 text-[11px] text-blue-200 leading-relaxed">
+              <div className="bg-blue-50 border border-blue-500/25 rounded-xl p-3 text-[11px] text-blue-700 leading-relaxed">
                 🔒 <strong>Strict School Isolation:</strong> Only staff/personnel registered under <strong>{schoolLoginTarget.name}</strong> ({schoolLoginTarget.school_id}) can sign in here to input, update, or delete records.
               </div>
 
               {schoolLoginError && (
-                <div className="bg-red-950/80 border-l-4 border-red-500 p-3 text-xs text-red-300 rounded-r font-medium">
+                <div className="bg-red-50 border-l-4 border-red-500 p-3 text-xs text-red-700 rounded-r font-medium">
                   {schoolLoginError}
                 </div>
               )}
 
               <form onSubmit={handleSchoolScopedLogin} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                     DepEd Email or Employee Number
                   </label>
                   <input
@@ -7235,12 +7235,12 @@ function App() {
                     value={schoolLoginId}
                     onChange={(e) => setSchoolLoginId(e.target.value)}
                     placeholder={`e.g. name@deped.gov.ph or Emp #`}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-900 border border-slate-700 text-white focus:border-amber-400 outline-none transition"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white border border-slate-300 text-slate-900 focus:border-amber-400 outline-none transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                     School Portal Password
                   </label>
                   <div className="relative flex items-center">
@@ -7250,12 +7250,12 @@ function App() {
                       value={schoolLoginPassword}
                       onChange={(e) => setSchoolLoginPassword(e.target.value)}
                       placeholder="Enter your staff password..."
-                      className="w-full px-3.5 py-2.5 pr-12 rounded-xl text-sm bg-slate-900 border border-slate-700 text-white focus:border-amber-400 outline-none transition"
+                      className="w-full px-3.5 py-2.5 pr-12 rounded-xl text-sm bg-white border border-slate-300 text-slate-900 focus:border-amber-400 outline-none transition"
                     />
                     <button
                       type="button"
                       onClick={() => setShowSchoolLoginPassword(!showSchoolLoginPassword)}
-                      className="absolute right-3 text-xs font-bold text-amber-400 hover:text-amber-300"
+                      className="absolute right-3 text-xs font-bold text-amber-700 hover:text-amber-700"
                     >
                       {showSchoolLoginPassword ? 'HIDE' : 'SHOW'}
                     </button>
@@ -7269,7 +7269,7 @@ function App() {
                   <button
                     type="button"
                     onClick={() => setSchoolLoginTarget(null)}
-                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-700 transition"
+                    className="bg-slate-100 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs uppercase hover:bg-slate-200 transition"
                   >
                     Cancel
                   </button>
@@ -7288,23 +7288,23 @@ function App() {
 
         {/* ISOLATED PER-SCHOOL STAFF LOGIN CREDENTIALS MODAL */}
         {showStaffCredentialsModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-md animate-fadeIn">
             <div className="glass-panel w-full max-w-4xl rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-5 max-h-[90vh] flex flex-col shadow-2xl">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-emerald-400/10 text-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-400/20 uppercase tracking-widest">
+                  <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-300 uppercase tracking-widest">
                     School ID: {selectedSchool?.school_id || loggedInSchoolId} • Exclusive Staff Logins
                   </span>
-                  <h3 className="text-lg font-black text-white mt-1">
+                  <h3 className="text-lg font-black text-slate-900 mt-1">
                     Personnel Login Credentials ({staffAccountsList.length} Staff)
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500">
                     Each personnel listed below can sign into this school only using their DepEd Email or Employee No. to input, update, or delete records.
                   </p>
                 </div>
                 <button
                   onClick={() => setShowStaffCredentialsModal(false)}
-                  className="bg-slate-800 text-slate-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold self-start transition"
+                  className="bg-slate-100 text-slate-700 hover:text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold self-start transition"
                 >
                   ✕ Close
                 </button>
@@ -7316,16 +7316,16 @@ function App() {
                   value={staffCredentialSearch}
                   onChange={(e) => setStaffCredentialSearch(e.target.value)}
                   placeholder="Search staff name, email, or Employee No..."
-                  className="w-full sm:w-80 px-3.5 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                  className="w-full sm:w-80 px-3.5 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                 />
-                <span className="text-[11px] font-mono text-amber-300 bg-amber-400/10 px-3 py-1.5 rounded-lg border border-amber-400/20">
+                <span className="text-[11px] font-mono text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-300">
                   Default Password (if unchanged): <strong>deped{selectedSchool?.school_id || loggedInSchoolId}</strong>
                 </span>
               </div>
 
-              <div className="overflow-y-auto flex-1 rounded-xl border border-slate-800">
-                <table className="w-full text-left text-xs text-slate-300">
-                  <thead className="bg-slate-950 text-[10px] font-black uppercase text-amber-300 border-b border-slate-800 sticky top-0">
+              <div className="overflow-y-auto flex-1 rounded-xl border border-slate-200">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-slate-50 text-[10px] font-black uppercase text-amber-700 border-b border-slate-200 sticky top-0">
                     <tr>
                       <th className="py-3 px-3">Personnel & Position</th>
                       <th className="py-3 px-3">Employee No.</th>
@@ -7334,7 +7334,7 @@ function App() {
                       <th className="py-3 px-3 text-right">Update Password</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                  <tbody className="divide-y divide-slate-200 bg-slate-50">
                     {staffAccountsList
                       .filter((s) => {
                         const q = staffCredentialSearch.trim().toLowerCase();
@@ -7346,20 +7346,20 @@ function App() {
                         );
                       })
                       .map((s) => (
-                        <tr key={s.personnelId} className="hover:bg-slate-900/60 transition">
+                        <tr key={s.personnelId} className="hover:bg-white transition">
                           <td className="py-2.5 px-3">
-                            <div className="font-bold text-white">{s.fullName}</div>
-                            <div className="text-[10px] text-amber-300">{s.position} • {s.department}</div>
+                            <div className="font-bold text-slate-900">{s.fullName}</div>
+                            <div className="text-[10px] text-amber-700">{s.position} • {s.department}</div>
                           </td>
-                          <td className="py-2.5 px-3 font-mono font-bold text-slate-200">{s.employeeNumber || 'N/A'}</td>
-                          <td className="py-2.5 px-3 font-mono text-blue-300 text-[11px]">{s.loginEmail}</td>
+                          <td className="py-2.5 px-3 font-mono font-bold text-slate-800">{s.employeeNumber || 'N/A'}</td>
+                          <td className="py-2.5 px-3 font-mono text-blue-700 text-[11px]">{s.loginEmail}</td>
                           <td className="py-2.5 px-3">
                             {s.hasCustomPassword ? (
-                              <span className="bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded text-[10px] font-bold">
+                              <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded text-[10px] font-bold">
                                 Custom Set
                               </span>
                             ) : (
-                              <span className="bg-slate-800 text-amber-300 border border-slate-700 px-2 py-0.5 rounded text-[10px] font-mono">
+                              <span className="bg-slate-100 text-amber-700 border border-slate-300 px-2 py-0.5 rounded text-[10px] font-mono">
                                 {s.defaultPassword}
                               </span>
                             )}
@@ -7371,7 +7371,7 @@ function App() {
                                 value={staffNewPasswords[s.personnelId] || ''}
                                 onChange={(e) => setStaffNewPasswords((prev) => ({ ...prev, [s.personnelId]: e.target.value }))}
                                 placeholder="New password..."
-                                className="w-28 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-[11px] font-mono outline-none focus:border-amber-400"
+                                className="w-28 px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-900 text-[11px] font-mono outline-none focus:border-amber-400"
                               />
                               <button
                                 type="button"
@@ -7393,21 +7393,21 @@ function App() {
 
         {/* SERVICE RECORD HEADER & SIGNATORIES MODAL */}
         {showServiceRecordModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-3xl rounded-2xl border-2 border-amber-400 p-6 md:p-8 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                  <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                     CSC Form 211 • School ID: {selectedSchool?.school_id || loggedInSchoolId}
                   </span>
-                  <h3 className="text-lg font-black text-white mt-1">
+                  <h3 className="text-lg font-black text-slate-900 mt-1">
                     {serviceRecordForm.id ? `Edit Service Record Header: ${serviceRecordForm.employeeName}` : 'Create Official DepEd Service Record'}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowServiceRecordModal(false)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1 rounded-lg text-xs font-bold"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1 rounded-lg text-xs font-bold"
                 >
                   ✕ Close
                 </button>
@@ -7415,8 +7415,8 @@ function App() {
 
               <form onSubmit={handleSaveServiceRecordHeader} className="space-y-4 text-xs">
                 {!serviceRecordForm.id && schoolPersonnelList.length > 0 && (
-                  <div className="bg-blue-950/40 border border-blue-800/60 p-3 rounded-xl space-y-1.5">
-                    <label className="block text-[10px] font-black uppercase text-blue-300">
+                  <div className="bg-blue-50 border border-blue-200 p-3 rounded-xl space-y-1.5">
+                    <label className="block text-[10px] font-black uppercase text-blue-700">
                       Quick Auto-Fill from School Plantilla (Optional)
                     </label>
                     <select
@@ -7439,7 +7439,7 @@ function App() {
                           employeeNumber: p.employeeNumber || prev.employeeNumber
                         }));
                       }}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     >
                       <option value="">-- Select Personnel from Plantilla --</option>
                       {schoolPersonnelList.map((p) => (
@@ -7453,145 +7453,145 @@ function App() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Full Name (SURNAME, GIVEN MIDDLE) *</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Full Name (SURNAME, GIVEN MIDDLE) *</label>
                     <input
                       type="text"
                       required
                       value={serviceRecordForm.employeeName}
                       onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, employeeName: e.target.value })}
                       placeholder="DELA CRUZ, JUAN SANTOS"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Maiden Name (if married woman)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Maiden Name (if married woman)</label>
                     <input
                       type="text"
                       value={serviceRecordForm.maidenName}
                       onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, maidenName: e.target.value })}
                       placeholder="Leave blank if N/A"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Birthdate</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Birthdate</label>
                     <input
                       type="text"
                       value={serviceRecordForm.birthDate}
                       onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, birthDate: e.target.value })}
                       placeholder="e.g. June 4, 1963 or 1982-08-21"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Birthplace</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Birthplace</label>
                     <input
                       type="text"
                       value={serviceRecordForm.birthPlace}
                       onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, birthPlace: e.target.value })}
                       placeholder="Umingan, Pangasinan"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">First Day of Service</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">First Day of Service</label>
                     <input
                       type="text"
                       value={serviceRecordForm.firstDayOfService}
                       onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, firstDayOfService: e.target.value })}
                       placeholder="e.g. June 13, 1991"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-amber-400"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tax ID # (TIN)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tax ID # (TIN)</label>
                     <input
                       type="text"
                       value={serviceRecordForm.tin}
                       onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, tin: e.target.value })}
                       placeholder="000-000-000"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none focus:border-amber-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">GSIS BP #</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">GSIS BP #</label>
                     <input
                       type="text"
                       value={serviceRecordForm.gsisBpNumber}
                       onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, gsisBpNumber: e.target.value })}
                       placeholder="2000000000"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none focus:border-amber-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Employee #</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Employee #</label>
                     <input
                       type="text"
                       value={serviceRecordForm.employeeNumber}
                       onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, employeeNumber: e.target.value })}
                       placeholder="4100000"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-amber-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none focus:border-amber-400"
                     />
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-800 space-y-3">
-                  <div className="text-[10px] font-black uppercase text-amber-300 tracking-wider">Official Signatories</div>
+                <div className="pt-2 border-t border-slate-200 space-y-3">
+                  <div className="text-[10px] font-black uppercase text-amber-700 tracking-wider">Official Signatories</div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Certified Correct (Name)</label>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Certified Correct (Name)</label>
                       <input
                         type="text"
                         value={serviceRecordForm.certifiedCorrectName}
                         onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, certifiedCorrectName: e.target.value })}
                         placeholder="ARMANDO V. DE GUZMAN, PhD, MTh"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Certified Correct (Position / Title)</label>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Certified Correct (Position / Title)</label>
                       <input
                         type="text"
                         value={serviceRecordForm.certifiedCorrectTitle}
                         onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, certifiedCorrectTitle: e.target.value })}
                         placeholder="School Principal III"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Noted By (Name)</label>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Noted By (Name)</label>
                       <input
                         type="text"
                         value={serviceRecordForm.notedByName}
                         onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, notedByName: e.target.value })}
                         placeholder="ARVIN R. PURISIMA"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Noted By (Position / Title)</label>
+                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Noted By (Position / Title)</label>
                       <input
                         type="text"
                         value={serviceRecordForm.notedByTitle}
                         onChange={(e) => setServiceRecordForm({ ...serviceRecordForm, notedByTitle: e.target.value })}
                         placeholder="Administrative Officer V"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setShowServiceRecordModal(false)}
-                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs uppercase hover:bg-slate-700"
+                    className="bg-slate-100 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs uppercase hover:bg-slate-200"
                   >
                     Cancel
                   </button>
@@ -7609,21 +7609,21 @@ function App() {
 
         {/* SERVICE RECORD APPOINTMENT LINE MODAL */}
         {showServiceEntryModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-sm animate-fadeIn">
             <div className="glass-panel w-full max-w-2xl rounded-2xl border-2 border-emerald-500 p-6 md:p-8 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-start border-b border-slate-800 pb-3">
+              <div className="flex justify-between items-start border-b border-slate-200 pb-3">
                 <div>
-                  <span className="bg-emerald-500/10 text-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-500/20 uppercase tracking-widest">
+                  <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-emerald-300 uppercase tracking-widest">
                     Service Appointment Entry
                   </span>
-                  <h3 className="text-lg font-black text-white mt-1">
+                  <h3 className="text-lg font-black text-slate-900 mt-1">
                     {serviceEntryForm.id ? 'Update Service Appointment Line' : 'Add New Service Appointment Line'}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowServiceEntryModal(false)}
-                  className="bg-slate-800 text-slate-400 hover:text-white px-3 py-1 rounded-lg text-xs font-bold"
+                  className="bg-slate-100 text-slate-500 hover:text-slate-900 px-3 py-1 rounded-lg text-xs font-bold"
                 >
                   ✕ Close
                 </button>
@@ -7632,23 +7632,23 @@ function App() {
               <form onSubmit={handleSaveServiceEntry} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Inclusive Date From *</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Inclusive Date From *</label>
                     <input
                       type="text"
                       required
                       value={serviceEntryForm.dateFrom}
                       onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, dateFrom: e.target.value })}
                       placeholder="MM/DD/YYYY"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-emerald-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none focus:border-emerald-400"
                     />
                   </div>
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase">Inclusive Date To *</label>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase">Inclusive Date To *</label>
                       <button
                         type="button"
                         onClick={() => setServiceEntryForm({ ...serviceEntryForm, dateTo: 'PRESENT' })}
-                        className="text-[9px] font-black text-emerald-300 hover:underline uppercase"
+                        className="text-[9px] font-black text-emerald-700 hover:underline uppercase"
                       >
                         Set PRESENT
                       </button>
@@ -7659,55 +7659,55 @@ function App() {
                       value={serviceEntryForm.dateTo}
                       onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, dateTo: e.target.value })}
                       placeholder="MM/DD/YYYY or PRESENT"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none focus:border-emerald-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none focus:border-emerald-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Row Order</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Row Order</label>
                     <input
                       type="number"
                       min="1"
                       value={serviceEntryForm.sortOrder}
                       onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, sortOrder: parseInt(e.target.value) || 1 })}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Designation *</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Designation *</label>
                     <input
                       type="text"
                       required
                       value={serviceEntryForm.designation}
                       onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, designation: e.target.value })}
                       placeholder="Teacher III, -do-, MT-I..."
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-emerald-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Status *</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Status *</label>
                     <input
                       type="text"
                       required
                       value={serviceEntryForm.status}
                       onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, status: e.target.value })}
                       placeholder="Permanent, Substitute, -do-"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-emerald-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Annual Salary (₱)</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Annual Salary (₱)</label>
                     <input
                       type="text"
                       value={serviceEntryForm.salary}
                       onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, salary: e.target.value })}
                       placeholder="433500"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-emerald-300 font-mono font-bold outline-none focus:border-emerald-400"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-emerald-700 font-mono font-bold outline-none focus:border-emerald-400"
                     />
                     {Number(String(serviceEntryForm.salary || '').replace(/,/g, '')) > 0 && (
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[10px] text-slate-500 font-mono">
                         ≈ ₱{(Number(String(serviceEntryForm.salary).replace(/,/g, '')) / 12).toLocaleString('en-US', { maximumFractionDigits: 2 })}/mo
                       </span>
                     )}
@@ -7715,66 +7715,66 @@ function App() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Office / Entity / Division — Station / Place of Assignment *</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Office / Entity / Division — Station / Place of Assignment *</label>
                   <input
                     type="text"
                     required
                     value={serviceEntryForm.officeEntityDiv}
                     onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, officeEntityDiv: e.target.value })}
                     placeholder="Don Montano CIS/ Umingan II"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none focus:border-emerald-400"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Leave Abs. W/O Pay</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Leave Abs. W/O Pay</label>
                     <input
                       type="text"
                       value={serviceEntryForm.leaveAbsWop}
                       onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, leaveAbsWop: e.target.value })}
                       placeholder="None or -do-"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Separation Date</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Separation Date</label>
                     <input
                       type="text"
                       value={serviceEntryForm.separationDate}
                       onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, separationDate: e.target.value })}
                       placeholder="None or -do-"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Separation Cause</label>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Separation Cause</label>
                     <input
                       type="text"
                       value={serviceEntryForm.separationCause}
                       onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, separationCause: e.target.value })}
                       placeholder="None or End of Appnt."
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Remarks (SG / Step / NBC / EO / Promotion / Transfer)</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Remarks (SG / Step / NBC / EO / Promotion / Transfer)</label>
                   <input
                     type="text"
                     value={serviceEntryForm.remarks}
                     onChange={(e) => setServiceEntryForm({ ...serviceEntryForm, remarks: e.target.value })}
                     placeholder="SG 13 Step 2 | EO No. 64, s.2024"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 outline-none"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => setShowServiceEntryModal(false)}
-                    className="bg-slate-800 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs uppercase hover:bg-slate-700"
+                    className="bg-slate-100 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs uppercase hover:bg-slate-200"
                   >
                     Cancel
                   </button>
@@ -7792,19 +7792,19 @@ function App() {
 
         {/* 7. PHOTO HD LIGHTBOX PREVIEW MODAL */}
         {selectedPhotoPreview && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white backdrop-blur-md animate-fadeIn">
             <div className="relative glass-panel w-full max-w-5xl rounded-2xl border-2 border-amber-400 overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
               {/* Header */}
-              <div className="flex justify-between items-center p-4 bg-slate-950/80 border-b border-slate-800">
+              <div className="flex justify-between items-center p-4 bg-slate-50 border-b border-slate-200">
                 <div className="flex items-center gap-2">
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-400/20 uppercase tracking-widest">
+                  <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-0.5 rounded border border-amber-300 uppercase tracking-widest">
                     HD Photo Documentation MOV
                   </span>
-                  <span className="text-xs font-mono text-slate-400 font-bold">{selectedPhotoPreview.schoolYear}</span>
+                  <span className="text-xs font-mono text-slate-500 font-bold">{selectedPhotoPreview.schoolYear}</span>
                 </div>
                 <button
                   onClick={() => setSelectedPhotoPreview(null)}
-                  className="bg-slate-800 text-slate-300 hover:text-white px-3 py-1 rounded-lg text-xs font-bold transition"
+                  className="bg-slate-100 text-slate-700 hover:text-slate-900 px-3 py-1 rounded-lg text-xs font-bold transition"
                 >
                   ✕ Close
                 </button>
@@ -7824,11 +7824,11 @@ function App() {
               </div>
 
               {/* Narrative & Details Footer */}
-              <div className="p-5 bg-slate-950/95 border-t border-slate-800 space-y-3">
+              <div className="p-5 bg-slate-50 border-t border-slate-200 space-y-3">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div>
-                    <h4 className="text-base font-black text-white">{selectedPhotoPreview.title}</h4>
-                    <p className="text-xs text-slate-300 mt-1 leading-relaxed max-w-3xl">
+                    <h4 className="text-base font-black text-slate-900">{selectedPhotoPreview.title}</h4>
+                    <p className="text-xs text-slate-700 mt-1 leading-relaxed max-w-3xl">
                       {selectedPhotoPreview.description || 'Official Photo Documentation record archived for Department of Education compliance and reporting verification.'}
                     </p>
                   </div>
@@ -7846,23 +7846,23 @@ function App() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-[11px] text-slate-500">
                   <div className="flex flex-wrap items-center gap-3">
                     {selectedPhotoPreview.activityDate && (
-                      <span className="font-mono">📅 Activity Date: <strong className="text-slate-200">{selectedPhotoPreview.activityDate}</strong></span>
+                      <span className="font-mono">📅 Activity Date: <strong className="text-slate-800">{selectedPhotoPreview.activityDate}</strong></span>
                     )}
                     {selectedPhotoPreview.custodianOrUploader && (
-                      <span className="font-mono">📸 Captured/Uploaded by: <strong className="text-amber-300">{selectedPhotoPreview.custodianOrUploader}</strong></span>
+                      <span className="font-mono">📸 Captured/Uploaded by: <strong className="text-amber-700">{selectedPhotoPreview.custodianOrUploader}</strong></span>
                     )}
                     {selectedPhotoPreview.referenceNumber && (
-                      <span className="font-mono">Ref: <strong className="text-slate-200">{selectedPhotoPreview.referenceNumber}</strong></span>
+                      <span className="font-mono">Ref: <strong className="text-slate-800">{selectedPhotoPreview.referenceNumber}</strong></span>
                     )}
                   </div>
 
                   {selectedPhotoPreview.tags && (
                     <div className="flex flex-wrap gap-1">
                       {selectedPhotoPreview.tags.split(',').map((tag, idx) => (
-                        <span key={idx} className="bg-blue-400/10 text-blue-300 text-[10px] px-2 py-0.5 rounded border border-blue-400/20">
+                        <span key={idx} className="bg-blue-50 text-blue-700 text-[10px] px-2 py-0.5 rounded border border-blue-300">
                           #{tag.trim()}
                         </span>
                       ))}
@@ -7880,19 +7880,19 @@ function App() {
             {!currentUser ? (
               <div className="glass-panel rounded-2xl p-8 border-t-8 border-amber-400 max-w-xl mx-auto shadow-2xl">
                 <div className="text-center mb-6">
-                  <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-400/20">Secure Gateway</span>
-                  <h2 className="text-xl font-black text-white mt-2">Sign In to Dashboard</h2>
+                  <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-3 py-1 rounded uppercase tracking-widest border border-amber-300">Secure Gateway</span>
+                  <h2 className="text-xl font-black text-slate-900 mt-2">Sign In to Dashboard</h2>
                 </div>
-                {authError && <div className="bg-red-950/80 border-l-4 border-red-500 p-3 text-xs text-red-300 mb-4 rounded-r font-medium">{authError}</div>}
+                {authError && <div className="bg-red-50 border-l-4 border-red-500 p-3 text-xs text-red-700 mb-4 rounded-r font-medium">{authError}</div>}
                 
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Email Address</label>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="w-full px-4 py-2.5 rounded-xl text-sm bg-slate-900 border border-slate-700 text-white focus:border-amber-400 outline-none transition" placeholder="user@deped.gov.ph" />
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Email Address</label>
+                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="w-full px-4 py-2.5 rounded-xl text-sm bg-white border border-slate-300 text-slate-900 focus:border-amber-400 outline-none transition" placeholder="user@deped.gov.ph" />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Password</label>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Password</label>
                     <div className="relative flex items-center">
                       <input 
                         type={showPassword ? "text" : "password"} 
@@ -7900,40 +7900,40 @@ function App() {
                         onChange={(e) => setPassword(e.target.value)} 
                         required 
                         autoComplete="current-password"
-                        className="w-full px-4 py-2.5 pr-12 rounded-xl text-sm bg-slate-900 border border-slate-700 text-white focus:border-amber-400 outline-none transition" 
+                        className="w-full px-4 py-2.5 pr-12 rounded-xl text-sm bg-white border border-slate-300 text-slate-900 focus:border-amber-400 outline-none transition" 
                         placeholder="••••••••" 
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 text-xs font-bold text-amber-400 hover:text-amber-300 focus:outline-none"
+                        className="absolute right-3 text-xs font-bold text-amber-700 hover:text-amber-700 focus:outline-none"
                       >
                         {showPassword ? "HIDE" : "SHOW"}
                       </button>
                     </div>
                   </div>
 
-                  <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-700/60 text-[11px] space-y-1.5 text-slate-300">
-                    <div className="font-bold text-amber-300 uppercase tracking-wider text-[10px]">Quick School Demo Sign-In (PSDS requires authorized credentials):</div>
+                  <div className="bg-white p-3 rounded-xl border border-slate-300 text-[11px] space-y-1.5 text-slate-700">
+                    <div className="font-bold text-amber-700 uppercase tracking-wider text-[10px]">Quick School Demo Sign-In (PSDS requires authorized credentials):</div>
                     <div className="flex flex-wrap gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => { setEmail('principal.donmontano@deped.gov.ph'); setPassword('school123'); }}
-                        className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 px-2.5 py-1 rounded-lg text-[10px] font-bold"
+                        className="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-amber-700 px-2.5 py-1 rounded-lg text-[10px] font-bold"
                       >
                         🏫 Don Montano Central IS
                       </button>
                       <button
                         type="button"
                         onClick={() => { setEmail('principal.sanvicente@deped.gov.ph'); setPassword('school123'); }}
-                        className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1 rounded-lg text-[10px] font-bold"
+                        className="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 px-2.5 py-1 rounded-lg text-[10px] font-bold"
                       >
                         🏫 San Vicente IS
                       </button>
                       <button
                         type="button"
                         onClick={() => { setEmail('principal.starosa@deped.gov.ph'); setPassword('school123'); }}
-                        className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-200 px-2.5 py-1 rounded-lg text-[10px] font-bold"
+                        className="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-emerald-700 px-2.5 py-1 rounded-lg text-[10px] font-bold"
                       >
                         🏫 Sta. Rosa ES
                       </button>
@@ -7949,10 +7949,10 @@ function App() {
               <div className="space-y-6">
                 <div className="glass-card p-6 rounded-2xl flex justify-between items-center border-l-4 border-l-emerald-400">
                   <div>
-                    <span className="bg-emerald-400/10 text-emerald-400 text-xs font-black px-3 py-1 rounded uppercase tracking-wider border border-emerald-400/20">
+                    <span className="bg-emerald-50 text-emerald-700 text-xs font-black px-3 py-1 rounded uppercase tracking-wider border border-emerald-300">
                       {isSystemAdmin ? '⚡ Superintendent Command Center Active' : `🏫 School Portal Active (ID: ${currentUser.school_id || currentUser.schoolId || '502792'})`}
                     </span>
-                    <h2 className="text-sm font-bold text-white mt-2">Logged in as: <span className="font-mono text-amber-300">{currentUser.email}</span></h2>
+                    <h2 className="text-sm font-bold text-slate-900 mt-2">Logged in as: <span className="font-mono text-amber-700">{currentUser.email}</span></h2>
                   </div>
                   <button onClick={handleLogout} className="bg-red-600 text-white font-bold px-4 py-2 rounded-xl text-xs hover:bg-red-500 transition shadow uppercase tracking-wider">Sign Out</button>
                 </div>
@@ -7960,14 +7960,14 @@ function App() {
                 {/* SUPERINTENDENT ADMIN PANEL */}
                 {isSystemAdmin ? (
                   <div className="space-y-6">
-                    <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
-                      <button onClick={() => setAdminSubTab('schools')} className={`px-4 py-2 text-xs font-black uppercase rounded-xl transition ${adminSubTab === 'schools' ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}>
+                    <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+                      <button onClick={() => setAdminSubTab('schools')} className={`px-4 py-2 text-xs font-black uppercase rounded-xl transition ${adminSubTab === 'schools' ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}>
                         Manage District Schools ({schoolsDirectory.length})
                       </button>
-                      <button onClick={() => { setEditingSchoolId(null); setSchoolForm({schoolId:'', name:'', level:'Elementary', zone:'Cluster 1', principal:'', contact:'', logoUrl:'', coverUrl:'', motto:'', bio:'', fbPageUrl:'', twitterUrl:'', youtubeUrl:'', loginEmail:'', loginPassword:''}); setAdminSubTab('add'); }} className={`px-4 py-2 text-xs font-black uppercase rounded-xl transition ${adminSubTab === 'add' ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}>
+                      <button onClick={() => { setEditingSchoolId(null); setSchoolForm({schoolId:'', name:'', level:'Elementary', zone:'Cluster 1', principal:'', contact:'', logoUrl:'', coverUrl:'', motto:'', bio:'', fbPageUrl:'', twitterUrl:'', youtubeUrl:'', loginEmail:'', loginPassword:''}); setAdminSubTab('add'); }} className={`px-4 py-2 text-xs font-black uppercase rounded-xl transition ${adminSubTab === 'add' ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}>
                         + Register New School
                       </button>
-                      <button onClick={() => setAdminSubTab('psds-manager')} className={`px-4 py-2 text-xs font-black uppercase rounded-xl transition ${adminSubTab === 'psds-manager' ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20' : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}>
+                      <button onClick={() => setAdminSubTab('psds-manager')} className={`px-4 py-2 text-xs font-black uppercase rounded-xl transition ${adminSubTab === 'psds-manager' ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}>
                         👩‍🏫 PSDS Profile & Content Manager
                       </button>
                     </div>
@@ -7975,20 +7975,20 @@ function App() {
                     {adminSubTab === 'schools' && (
                       <div className="glass-card p-6 rounded-2xl space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <h3 className="text-sm font-black text-amber-400 uppercase tracking-wide">District Schools CRUD Management</h3>
+                          <h3 className="text-sm font-black text-amber-700 uppercase tracking-wide">District Schools CRUD Management</h3>
                           <input
                             type="text"
                             value={adminSchoolSearch}
                             onChange={(e) => setAdminSchoolSearch(e.target.value)}
                             placeholder="🔍 Search school name, ID, principal..."
-                            className="w-full sm:w-72 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-400 outline-none"
+                            className="w-full sm:w-72 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 focus:border-amber-400 outline-none"
                           />
                         </div>
-                        {actionMessage && <div className="bg-emerald-950/80 p-3 text-xs text-emerald-300 font-bold rounded border border-emerald-500/30">{actionMessage}</div>}
+                        {actionMessage && <div className="bg-emerald-50 p-3 text-xs text-emerald-700 font-bold rounded border border-emerald-300">{actionMessage}</div>}
 
-                        <div className="overflow-x-auto border border-slate-800 rounded-xl">
+                        <div className="overflow-x-auto border border-slate-200 rounded-xl">
                           <table className="w-full text-left text-xs">
-                            <thead className="bg-slate-950 text-slate-300 uppercase font-bold border-b border-slate-800">
+                            <thead className="bg-slate-50 text-slate-700 uppercase font-bold border-b border-slate-200">
                               <tr>
                                 <th className="py-3 px-4">School ID</th>
                                 <th className="py-3 px-4">School Name</th>
@@ -7997,7 +7997,7 @@ function App() {
                                 <th className="py-3 px-4 text-right">Actions</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-800/60">
+                            <tbody className="divide-y divide-slate-200">
                               {schoolsDirectory
                                 .filter((school) => {
                                   const aq = adminSchoolSearch.trim().toLowerCase();
@@ -8010,11 +8010,11 @@ function App() {
                                   );
                                 })
                                 .map((school) => (
-                                <tr key={school.school_id} className="hover:bg-slate-900/50 transition">
-                                  <td className="py-3 px-4 font-mono font-bold text-amber-400">{school.school_id}</td>
-                                  <td className="py-3 px-4 font-bold text-white">{school.name}</td>
-                                  <td className="py-3 px-4 font-semibold text-slate-300">{school.zone}</td>
-                                  <td className="py-3 px-4 text-slate-300">{school.principal}</td>
+                                <tr key={school.school_id} className="hover:bg-white transition">
+                                  <td className="py-3 px-4 font-mono font-bold text-amber-700">{school.school_id}</td>
+                                  <td className="py-3 px-4 font-bold text-slate-900">{school.name}</td>
+                                  <td className="py-3 px-4 font-semibold text-slate-700">{school.zone}</td>
+                                  <td className="py-3 px-4 text-slate-700">{school.principal}</td>
                                   <td className="py-3 px-4 text-right space-x-2">
                                     <button onClick={() => handleStartEdit(school)} className="bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-[11px] hover:bg-amber-400 transition">🔑 Edit & Credentials</button>
                                     <button onClick={() => handleDeleteSchool(school.school_id, school.name)} className="bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] hover:bg-red-500 transition">Delete</button>
@@ -8029,54 +8029,54 @@ function App() {
 
                     {adminSubTab === 'add' && (
                       <div className="glass-panel p-6 md:p-8 rounded-2xl border-t-4 border-t-blue-600 space-y-6">
-                        <h3 className="text-lg font-black text-white uppercase tracking-wide">
+                        <h3 className="text-lg font-black text-slate-900 uppercase tracking-wide">
                           {editingSchoolId ? `Edit School Record & Credentials: ${editingSchoolId}` : 'Register New Individual School & Provision Account'}
                         </h3>
-                        {actionMessage && <div className="bg-emerald-950/80 p-3 text-xs text-emerald-300 font-bold rounded border border-emerald-500/30">{actionMessage}</div>}
+                        {actionMessage && <div className="bg-emerald-50 p-3 text-xs text-emerald-700 font-bold rounded border border-emerald-300">{actionMessage}</div>}
 
                         <form onSubmit={handleSaveSchool} className="space-y-4">
                           <div className="grid gap-4 md:grid-cols-2">
                             <div>
-                              <label className="block text-xs font-bold text-slate-300 uppercase mb-1">School ID</label>
-                              <input type="text" required disabled={!!editingSchoolId} value={schoolForm.schoolId} onChange={(e) => setSchoolForm({...schoolForm, schoolId: e.target.value})} placeholder="300346" className="w-full px-3 py-2.5 rounded-xl text-xs font-mono bg-slate-900 border border-slate-700 text-white outline-none" />
+                              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">School ID</label>
+                              <input type="text" required disabled={!!editingSchoolId} value={schoolForm.schoolId} onChange={(e) => setSchoolForm({...schoolForm, schoolId: e.target.value})} placeholder="300346" className="w-full px-3 py-2.5 rounded-xl text-xs font-mono bg-white border border-slate-300 text-slate-900 outline-none" />
                             </div>
                             <div>
-                              <label className="block text-xs font-bold text-slate-300 uppercase mb-1">School Name</label>
-                              <input type="text" required value={schoolForm.name} onChange={(e) => setSchoolForm({...schoolForm, name: e.target.value})} placeholder="School Name Integrated School" className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none" />
+                              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">School Name</label>
+                              <input type="text" required value={schoolForm.name} onChange={(e) => setSchoolForm({...schoolForm, name: e.target.value})} placeholder="School Name Integrated School" className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 outline-none" />
                             </div>
                           </div>
 
                           <div className="grid gap-4 md:grid-cols-3">
                             <div>
-                              <label className="block text-xs font-bold text-slate-300 uppercase mb-1">School Level</label>
-                              <select value={schoolForm.level} onChange={(e) => setSchoolForm({...schoolForm, level: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white font-semibold outline-none">
+                              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">School Level</label>
+                              <select value={schoolForm.level} onChange={(e) => setSchoolForm({...schoolForm, level: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 font-semibold outline-none">
                                 <option value="Elementary">Elementary</option>
                                 <option value="Secondary">Secondary</option>
                                 <option value="Integrated School">Integrated School</option>
                               </select>
                             </div>
                             <div>
-                              <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Zone / Cluster</label>
-                              <select value={schoolForm.zone} onChange={(e) => setSchoolForm({...schoolForm, zone: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white font-semibold outline-none">
+                              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Zone / Cluster</label>
+                              <select value={schoolForm.zone} onChange={(e) => setSchoolForm({...schoolForm, zone: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 font-semibold outline-none">
                                 <option value="Cluster 1">Cluster 1</option>
                                 <option value="Cluster 2">Cluster 2</option>
                                 <option value="Cluster 3">Cluster 3</option>
                               </select>
                             </div>
                             <div>
-                              <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Principal / School Head</label>
-                              <input type="text" required value={schoolForm.principal} onChange={(e) => setSchoolForm({...schoolForm, principal: e.target.value})} placeholder="Dr. Jane Doe" className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none" />
+                              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Principal / School Head</label>
+                              <input type="text" required value={schoolForm.principal} onChange={(e) => setSchoolForm({...schoolForm, principal: e.target.value})} placeholder="Dr. Jane Doe" className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 outline-none" />
                             </div>
                           </div>
 
-                          <div className="grid gap-4 md:grid-cols-2 pt-4 border-t border-slate-800 bg-amber-950/20 p-4 rounded-xl border border-amber-500/20">
+                          <div className="grid gap-4 md:grid-cols-2 pt-4 border-t border-slate-200 bg-amber-50 p-4 rounded-xl border border-amber-300">
                             <div>
-                              <label className="block text-xs font-bold text-amber-300 uppercase mb-1">Assigned School Login Email</label>
-                              <input type="email" required value={schoolForm.loginEmail} onChange={(e) => setSchoolForm({...schoolForm, loginEmail: e.target.value})} placeholder="principal@deped.gov.ph" className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none" />
+                              <label className="block text-xs font-bold text-amber-700 uppercase mb-1">Assigned School Login Email</label>
+                              <input type="email" required value={schoolForm.loginEmail} onChange={(e) => setSchoolForm({...schoolForm, loginEmail: e.target.value})} placeholder="principal@deped.gov.ph" className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 outline-none" />
                             </div>
                             <div>
-                              <label className="block text-xs font-bold text-amber-300 uppercase mb-1">Update School Password</label>
-                              <input type="text" required value={schoolForm.loginPassword} onChange={(e) => setSchoolForm({...schoolForm, loginPassword: e.target.value})} placeholder="Enter new password..." className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white font-mono outline-none" />
+                              <label className="block text-xs font-bold text-amber-700 uppercase mb-1">Update School Password</label>
+                              <input type="text" required value={schoolForm.loginPassword} onChange={(e) => setSchoolForm({...schoolForm, loginPassword: e.target.value})} placeholder="Enter new password..." className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 font-mono outline-none" />
                             </div>
                           </div>
 
@@ -8091,27 +8091,27 @@ function App() {
                       <div className="space-y-6">
                         <div className="glass-panel p-6 md:p-8 rounded-2xl border-t-4 border-t-amber-400 space-y-6">
                           <div>
-                            <span className="bg-amber-400/10 text-amber-300 text-[10px] font-black px-2.5 py-1 rounded uppercase border border-amber-400/20">PSDS Administrative Control</span>
-                            <h3 className="text-lg font-black text-white mt-1">Update Supervisor Profile & Official Photo</h3>
-                            <p className="text-xs text-slate-400">Modify your supervisor bio, credentials, achievements, and upload your official profile picture.</p>
+                            <span className="bg-amber-50 text-amber-700 text-[10px] font-black px-2.5 py-1 rounded uppercase border border-amber-300">PSDS Administrative Control</span>
+                            <h3 className="text-lg font-black text-slate-900 mt-1">Update Supervisor Profile & Official Photo</h3>
+                            <p className="text-xs text-slate-500">Modify your supervisor bio, credentials, achievements, and upload your official profile picture.</p>
                           </div>
 
-                          {psdsSuccess && <div className="bg-emerald-950/80 p-3 text-xs text-emerald-300 font-bold rounded border border-emerald-500/30">{psdsSuccess}</div>}
+                          {psdsSuccess && <div className="bg-emerald-50 p-3 text-xs text-emerald-700 font-bold rounded border border-emerald-300">{psdsSuccess}</div>}
 
                           <form onSubmit={handleSavePsdsProfile} className="space-y-4">
                             <div className="grid gap-4 md:grid-cols-2">
                               <div>
-                                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Supervisor Full Name & Title</label>
-                                <input type="text" required value={psdsForm.name} onChange={(e) => setPsdsForm({...psdsForm, name: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white font-bold outline-none" />
+                                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Supervisor Full Name & Title</label>
+                                <input type="text" required value={psdsForm.name} onChange={(e) => setPsdsForm({...psdsForm, name: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 font-bold outline-none" />
                               </div>
                               <div>
-                                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Designation</label>
-                                <input type="text" required value={psdsForm.title} onChange={(e) => setPsdsForm({...psdsForm, title: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none" />
+                                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Designation</label>
+                                <input type="text" required value={psdsForm.title} onChange={(e) => setPsdsForm({...psdsForm, title: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 outline-none" />
                               </div>
                             </div>
 
                             <div>
-                              <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Upload Official PSDS Profile Photo from Folder</label>
+                              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Upload Official PSDS Profile Photo from Folder</label>
                               <input 
                                 type="file" 
                                 accept="image/*"
@@ -8123,13 +8123,13 @@ function App() {
                                     reader.readAsDataURL(file);
                                   }
                                 }}
-                                className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" 
+                                className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" 
                               />
                             </div>
 
                             <div>
-                              <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Supervisor's Bio</label>
-                              <textarea rows="3" value={psdsForm.bio} onChange={(e) => setPsdsForm({...psdsForm, bio: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none"></textarea>
+                              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Supervisor's Bio</label>
+                              <textarea rows="3" value={psdsForm.bio} onChange={(e) => setPsdsForm({...psdsForm, bio: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 outline-none"></textarea>
                             </div>
 
                             <button type="submit" className="w-full bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg hover:bg-amber-300 transition transform active:scale-95">
@@ -8141,18 +8141,18 @@ function App() {
                         {/* PSDS Dedicated Achievements Manager */}
                         <div className="glass-panel p-6 md:p-8 rounded-2xl border-t-4 border-t-blue-600 space-y-6">
                           <div>
-                            <span className="bg-blue-600/10 text-blue-400 text-[10px] font-black px-2.5 py-1 rounded uppercase border border-blue-500/20">🏆 School Achievements Hub</span>
-                            <h3 className="text-lg font-black text-white mt-1">Manage PSDS Achievements & Milestones</h3>
-                            <p className="text-xs text-slate-400">Publish awards, competitions, learner & teacher achievements, innovations, community partnerships, sports, and journalism accolades.</p>
+                            <span className="bg-blue-50 text-blue-700 text-[10px] font-black px-2.5 py-1 rounded uppercase border border-blue-300">🏆 School Achievements Hub</span>
+                            <h3 className="text-lg font-black text-slate-900 mt-1">Manage PSDS Achievements & Milestones</h3>
+                            <p className="text-xs text-slate-500">Publish awards, competitions, learner & teacher achievements, innovations, community partnerships, sports, and journalism accolades.</p>
                           </div>
 
-                          <form onSubmit={handleSavePsdsAchievement} className="space-y-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                            <h5 className="text-xs font-bold text-slate-300 uppercase">Add New Achievement / Accolade</h5>
+                          <form onSubmit={handleSavePsdsAchievement} className="space-y-3 bg-white p-4 rounded-xl border border-slate-200">
+                            <h5 className="text-xs font-bold text-slate-700 uppercase">Add New Achievement / Accolade</h5>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               <select 
                                 value={psdsAchForm.category} 
                                 onChange={(e) => setPsdsAchForm({...psdsAchForm, category: e.target.value})} 
-                                className="px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white font-semibold outline-none"
+                                className="px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 font-semibold outline-none"
                               >
                                 <option value="Awards">🏆 Awards</option>
                                 <option value="Competitions">🥇 Competitions</option>
@@ -8169,7 +8169,7 @@ function App() {
                                 value={psdsAchForm.title} 
                                 onChange={(e) => setPsdsAchForm({...psdsAchForm, title: e.target.value})} 
                                 placeholder="Achievement Title / Headline..." 
-                                className="px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none" 
+                                className="px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 outline-none" 
                               />
                             </div>
                             <textarea 
@@ -8177,7 +8177,7 @@ function App() {
                               value={psdsAchForm.description} 
                               onChange={(e) => setPsdsAchForm({...psdsAchForm, description: e.target.value})} 
                               placeholder="Description of the recognition or milestone..." 
-                              className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white outline-none" 
+                              className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 outline-none" 
                             ></textarea>
                             <input 
                               type="file" 
@@ -8190,7 +8190,7 @@ function App() {
                                   reader.readAsDataURL(file);
                                 }
                               }}
-                              className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-900 border border-slate-700 text-white file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" 
+                              className="w-full px-3 py-2.5 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" 
                             />
                             <button type="submit" className="bg-blue-600 text-white font-black py-2.5 px-5 rounded-xl text-xs uppercase shadow hover:bg-blue-500 transition transform active:scale-95">
                               Publish Achievement 🚀
@@ -8198,22 +8198,22 @@ function App() {
                           </form>
 
                           <div className="space-y-3">
-                            <h5 className="text-xs font-bold text-slate-300 uppercase">Existing Supervisor Achievements ({psdsAchievementsList.length})</h5>
+                            <h5 className="text-xs font-bold text-slate-700 uppercase">Existing Supervisor Achievements ({psdsAchievementsList.length})</h5>
                             {psdsAchievementsList.length === 0 ? (
                               <p className="text-xs text-slate-500 italic">No achievements added yet.</p>
                             ) : (
                               <div className="grid gap-3 md:grid-cols-2">
                                 {psdsAchievementsList.map((item) => (
-                                  <div key={item.id} className="bg-slate-900/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between shadow-inner">
+                                  <div key={item.id} className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col justify-between shadow-inner">
                                     <div className="space-y-1.5">
-                                      <span className="bg-amber-400/10 text-amber-300 text-[9px] font-black px-2 py-0.5 rounded uppercase border border-amber-400/20">
+                                      <span className="bg-amber-50 text-amber-700 text-[9px] font-black px-2 py-0.5 rounded uppercase border border-amber-300">
                                         {item.category}
                                       </span>
-                                      <h6 className="font-black text-white text-xs mt-1">{item.title}</h6>
-                                      <p className="text-[11px] text-slate-400">{item.description}</p>
+                                      <h6 className="font-black text-slate-900 text-xs mt-1">{item.title}</h6>
+                                      <p className="text-[11px] text-slate-500">{item.description}</p>
                                     </div>
-                                    <div className="pt-3 border-t border-slate-800 mt-3 flex justify-end">
-                                      <button onClick={() => handleDeletePsdsAchievement(item.id)} className="bg-red-600/20 text-red-400 border border-red-500/30 font-bold px-2.5 py-1 rounded-lg text-[10px] hover:bg-red-600 hover:text-white transition">Remove</button>
+                                    <div className="pt-3 border-t border-slate-200 mt-3 flex justify-end">
+                                      <button onClick={() => handleDeletePsdsAchievement(item.id)} className="bg-red-50 text-red-700 border border-red-300 font-bold px-2.5 py-1 rounded-lg text-[10px] hover:bg-red-600 hover:text-white transition">Remove</button>
                                     </div>
                                   </div>
                                 ))}
@@ -8242,23 +8242,23 @@ function App() {
                 ) : (
                   /* SCHOOL HEAD DASHBOARD */
                   <div className="space-y-6">
-                    <div className="glass-panel rounded-2xl shadow-xl overflow-hidden border border-slate-800">
-                      <div className="h-44 md:h-56 w-full bg-slate-900 relative overflow-hidden">
+                    <div className="glass-panel rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+                      <div className="h-44 md:h-56 w-full bg-white relative overflow-hidden">
                         {mySchoolData.coverUrl ? (
                           <img src={mySchoolData.coverUrl} alt="Cover Banner" className="w-full h-full object-cover hover-zoom-img" />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-r from-blue-950 via-slate-900 to-slate-950 flex items-center justify-center text-amber-300 text-xs font-black tracking-widest uppercase px-4 text-center">
+                          <div className="w-full h-full deped-navy-banner flex items-center justify-center text-amber-300 text-xs font-black tracking-widest uppercase px-4 text-center">
                             {mySchoolData.name || 'School Dashboard'} — Official Workspace
                           </div>
                         )}
                       </div>
 
-                      <div className="px-6 md:px-10 pb-6 pt-4 relative bg-slate-900/90 border-b border-slate-800 backdrop-blur-md">
+                      <div className="px-6 md:px-10 pb-6 pt-4 relative bg-white border-b border-slate-200 backdrop-blur-md">
                         <div className="flex justify-between items-end -mt-16 md:-mt-20 mb-4 relative z-10">
                           {mySchoolData.logoUrl ? (
-                            <img src={mySchoolData.logoUrl} alt="School Logo" className="w-28 h-28 rounded-full object-cover border-4 border-slate-900 shadow-2xl bg-slate-900 hover-zoom-img" />
+                            <img src={mySchoolData.logoUrl} alt="School Logo" className="w-28 h-28 rounded-full object-cover border-4 border-slate-200 shadow-2xl bg-white hover-zoom-img" />
                           ) : (
-                            <div className="w-28 h-28 rounded-full bg-blue-950 text-amber-300 font-black flex items-center justify-center text-3xl border-4 border-slate-900 shadow-2xl border border-blue-800">🏫</div>
+                            <div className="w-28 h-28 rounded-full bg-blue-50 text-amber-700 font-black flex items-center justify-center text-3xl border-4 border-slate-200 shadow-2xl border border-blue-200">🏫</div>
                           )}
 
                           <div className="hidden md:flex">
@@ -8271,136 +8271,136 @@ function App() {
                         </div>
 
                         <div className="space-y-1.5">
-                          <span className="bg-emerald-400/10 text-emerald-400 text-[10px] font-black px-2.5 py-1 rounded uppercase tracking-wider border border-emerald-400/20">School Head Workspace | ID: {currentUser.school_id || currentUser.schoolId || '502792'}</span>
-                          <h2 className="text-2xl md:text-3xl font-black text-white leading-tight mt-1">{mySchoolData.name}</h2>
-                          {mySchoolData.motto && <p className="text-xs italic text-amber-300 font-bold">"{mySchoolData.motto}"</p>}
-                          <p className="text-xs text-slate-300 font-semibold pt-0.5">Principal: {mySchoolData.principal} • Contact: {mySchoolData.contact || 'N/A'}</p>
+                          <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2.5 py-1 rounded uppercase tracking-wider border border-emerald-300">School Head Workspace | ID: {currentUser.school_id || currentUser.schoolId || '502792'}</span>
+                          <h2 className="text-2xl md:text-3xl font-black text-slate-900 leading-tight mt-1">{mySchoolData.name}</h2>
+                          {mySchoolData.motto && <p className="text-xs italic text-amber-700 font-bold">"{mySchoolData.motto}"</p>}
+                          <p className="text-xs text-slate-700 font-semibold pt-0.5">Principal: {mySchoolData.principal} • Contact: {mySchoolData.contact || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
 
-                    {updateSuccess && <div className="bg-emerald-950/80 p-3 text-xs text-emerald-300 font-bold rounded border border-emerald-500/30">{updateSuccess}</div>}
+                    {updateSuccess && <div className="bg-emerald-50 p-3 text-xs text-emerald-700 font-bold rounded border border-emerald-300">{updateSuccess}</div>}
 
                     {/* SCHOOL HEAD 2-TIER NAVIGATION GRID */}
                     <div className="glass-card rounded-2xl p-6 border-t-4 border-t-blue-600 space-y-4">
                       <div>
-                        <span className="text-[10px] font-black uppercase text-amber-400 tracking-wider">Per-School Database & Administration:</span>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5 text-center text-[10px] font-black uppercase bg-slate-950/80 p-2 rounded-xl border border-slate-800 mt-1">
-                          <button onClick={() => setSchoolTab('profile')} className={`p-2 rounded-lg transition ${schoolTab === 'profile' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Profile (15 Ind)</button>
-                          <button onClick={() => setSchoolTab('personnel')} className={`p-2 rounded-lg transition ${schoolTab === 'personnel' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>👥 Plantilla ({schoolPersonnelList.length})</button>
-                          <button onClick={() => setSchoolTab('servicerecords')} className={`p-2 rounded-lg transition ${schoolTab === 'servicerecords' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>📜 Service Records ({schoolServiceRecordsList.length})</button>
-                          <button onClick={() => setSchoolTab('leave')} className={`p-2 rounded-lg transition ${schoolTab === 'leave' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>🏖️ Leave / CS Form 6 ({schoolLeaveApplicationsList.length})</button>
-                          <button onClick={() => setSchoolTab('learners')} className={`p-2 rounded-lg transition ${schoolTab === 'learners' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>🧑‍🎓 Learners LIS ({schoolLearnersList.length})</button>
-                          <button onClick={() => setSchoolTab('sections')} className={`p-2 rounded-lg transition ${schoolTab === 'sections' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>🏫 Sections ({schoolSectionsList.length})</button>
-                          <button onClick={() => setSchoolTab('inventory')} className={`p-2 rounded-lg transition ${schoolTab === 'inventory' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>📦 Assets SF3 ({schoolInventoryList.length})</button>
-                          <button onClick={() => setSchoolTab('mooe')} className={`p-2 rounded-lg transition ${schoolTab === 'mooe' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>💰 MOOE Funds ({schoolMooeList.length})</button>
-                          <button onClick={() => setSchoolTab('health')} className={`p-2 rounded-lg transition ${schoolTab === 'health' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>🩺 Health SBFP ({schoolHealthList.length})</button>
-                          <button onClick={() => setSchoolTab('filevault')} className={`p-2 rounded-lg transition ${schoolTab === 'filevault' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-amber-300 bg-amber-400/10 hover:bg-slate-800 border border-amber-400/30 font-bold'}`}>📁 File Vault & Photos ({schoolFilesList.length})</button>
-                          <button onClick={() => setSchoolTab('trends')} className={`p-2 rounded-lg transition ${schoolTab === 'trends' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>📈 Trends (5-Yr)</button>
-                          <button onClick={() => setSchoolTab('movements')} className={`p-2 rounded-lg transition ${schoolTab === 'movements' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>📋 HR Movements</button>
-                          <button onClick={() => setSchoolTab('monitoring')} className={`p-2 rounded-lg transition ${schoolTab === 'monitoring' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>PSDS Stats</button>
+                        <span className="text-[10px] font-black uppercase text-amber-700 tracking-wider">Per-School Database & Administration:</span>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5 text-center text-[10px] font-black uppercase bg-slate-50 p-2 rounded-xl border border-slate-200 mt-1">
+                          <button onClick={() => setSchoolTab('profile')} className={`p-2 rounded-lg transition ${schoolTab === 'profile' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>Profile (15 Ind)</button>
+                          <button onClick={() => setSchoolTab('personnel')} className={`p-2 rounded-lg transition ${schoolTab === 'personnel' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>👥 Plantilla ({schoolPersonnelList.length})</button>
+                          <button onClick={() => setSchoolTab('servicerecords')} className={`p-2 rounded-lg transition ${schoolTab === 'servicerecords' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>📜 Service Records ({schoolServiceRecordsList.length})</button>
+                          <button onClick={() => setSchoolTab('leave')} className={`p-2 rounded-lg transition ${schoolTab === 'leave' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>🏖️ Leave / CS Form 6 ({schoolLeaveApplicationsList.length})</button>
+                          <button onClick={() => setSchoolTab('learners')} className={`p-2 rounded-lg transition ${schoolTab === 'learners' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>🧑‍🎓 Learners LIS ({schoolLearnersList.length})</button>
+                          <button onClick={() => setSchoolTab('sections')} className={`p-2 rounded-lg transition ${schoolTab === 'sections' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>🏫 Sections ({schoolSectionsList.length})</button>
+                          <button onClick={() => setSchoolTab('inventory')} className={`p-2 rounded-lg transition ${schoolTab === 'inventory' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>📦 Assets SF3 ({schoolInventoryList.length})</button>
+                          <button onClick={() => setSchoolTab('mooe')} className={`p-2 rounded-lg transition ${schoolTab === 'mooe' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>💰 MOOE Funds ({schoolMooeList.length})</button>
+                          <button onClick={() => setSchoolTab('health')} className={`p-2 rounded-lg transition ${schoolTab === 'health' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>🩺 Health SBFP ({schoolHealthList.length})</button>
+                          <button onClick={() => setSchoolTab('filevault')} className={`p-2 rounded-lg transition ${schoolTab === 'filevault' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-amber-700 bg-amber-50 hover:bg-slate-100 border border-amber-300 font-bold'}`}>📁 File Vault & Photos ({schoolFilesList.length})</button>
+                          <button onClick={() => setSchoolTab('trends')} className={`p-2 rounded-lg transition ${schoolTab === 'trends' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>📈 Trends (5-Yr)</button>
+                          <button onClick={() => setSchoolTab('movements')} className={`p-2 rounded-lg transition ${schoolTab === 'movements' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>📋 HR Movements</button>
+                          <button onClick={() => setSchoolTab('monitoring')} className={`p-2 rounded-lg transition ${schoolTab === 'monitoring' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'text-slate-700 hover:bg-slate-100'}`}>PSDS Stats</button>
                         </div>
                       </div>
 
                       <div>
-                        <span className="text-[10px] font-black uppercase text-blue-400 tracking-wider">DepEd Communications & Media Modules:</span>
-                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-1.5 text-center text-[10px] font-black uppercase bg-slate-950/60 p-2 rounded-xl border border-slate-800 mt-1">
-                          <button onClick={() => setSchoolTab('documents')} className={`p-2 rounded-lg transition ${schoolTab === 'documents' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Docs Hub</button>
-                          <button onClick={() => setSchoolTab('news')} className={`p-2 rounded-lg transition ${schoolTab === 'news' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>News</button>
-                          <button onClick={() => setSchoolTab('announcements')} className={`p-2 rounded-lg transition ${schoolTab === 'announcements' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Announce</button>
-                          <button onClick={() => setSchoolTab('events')} className={`p-2 rounded-lg transition ${schoolTab === 'events' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Events</button>
-                          <button onClick={() => setSchoolTab('achievements')} className={`p-2 rounded-lg transition ${schoolTab === 'achievements' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Awards</button>
-                          <button onClick={() => setSchoolTab('publications')} className={`p-2 rounded-lg transition ${schoolTab === 'publications' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Pubs</button>
-                          <button onClick={() => setSchoolTab('reports')} className={`p-2 rounded-lg transition ${schoolTab === 'reports' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Reports</button>
-                          <button onClick={() => setSchoolTab('media')} className={`p-2 rounded-lg transition ${schoolTab === 'media' ? 'bg-blue-600 text-white font-black shadow' : 'text-slate-300 hover:bg-slate-800'}`}>Gallery & Media</button>
+                        <span className="text-[10px] font-black uppercase text-blue-700 tracking-wider">DepEd Communications & Media Modules:</span>
+                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-1.5 text-center text-[10px] font-black uppercase bg-slate-50 p-2 rounded-xl border border-slate-200 mt-1">
+                          <button onClick={() => setSchoolTab('documents')} className={`p-2 rounded-lg transition ${schoolTab === 'documents' ? 'bg-blue-600 text-white font-black shadow' : 'text-white hover:bg-slate-100'}`}>Docs Hub</button>
+                          <button onClick={() => setSchoolTab('news')} className={`p-2 rounded-lg transition ${schoolTab === 'news' ? 'bg-blue-600 text-white font-black shadow' : 'text-white hover:bg-slate-100'}`}>News</button>
+                          <button onClick={() => setSchoolTab('announcements')} className={`p-2 rounded-lg transition ${schoolTab === 'announcements' ? 'bg-blue-600 text-white font-black shadow' : 'text-white hover:bg-slate-100'}`}>Announce</button>
+                          <button onClick={() => setSchoolTab('events')} className={`p-2 rounded-lg transition ${schoolTab === 'events' ? 'bg-blue-600 text-white font-black shadow' : 'text-white hover:bg-slate-100'}`}>Events</button>
+                          <button onClick={() => setSchoolTab('achievements')} className={`p-2 rounded-lg transition ${schoolTab === 'achievements' ? 'bg-blue-600 text-white font-black shadow' : 'text-white hover:bg-slate-100'}`}>Awards</button>
+                          <button onClick={() => setSchoolTab('publications')} className={`p-2 rounded-lg transition ${schoolTab === 'publications' ? 'bg-blue-600 text-white font-black shadow' : 'text-white hover:bg-slate-100'}`}>Pubs</button>
+                          <button onClick={() => setSchoolTab('reports')} className={`p-2 rounded-lg transition ${schoolTab === 'reports' ? 'bg-blue-600 text-white font-black shadow' : 'text-white hover:bg-slate-100'}`}>Reports</button>
+                          <button onClick={() => setSchoolTab('media')} className={`p-2 rounded-lg transition ${schoolTab === 'media' ? 'bg-blue-600 text-white font-black shadow' : 'text-white hover:bg-slate-100'}`}>Gallery & Media</button>
                         </div>
                       </div>
 
                       {/* Module Content Body */}
-                      <div className="bg-slate-900/60 p-6 rounded-xl border border-slate-800 space-y-6">
+                      <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
                         {schoolTab === 'profile' ? (
                           <div className="space-y-6 max-w-4xl">
-                            <div className="border-b border-slate-800 pb-3">
-                              <h4 className="text-sm font-black text-amber-400 uppercase">📥 School Profile & Basic Information</h4>
-                              <p className="text-xs text-slate-400">Maintain and update your institution's official DepEd profile parameters across all 15 indicators.</p>
+                            <div className="border-b border-slate-200 pb-3">
+                              <h4 className="text-sm font-black text-amber-700 uppercase">📥 School Profile & Basic Information</h4>
+                              <p className="text-xs text-slate-500">Maintain and update your institution's official DepEd profile parameters across all 15 indicators.</p>
                             </div>
 
-                            <form onSubmit={handleUpdateMySchool} className="space-y-4 bg-slate-900/90 p-6 rounded-xl border border-slate-800 shadow-xl">
+                            <form onSubmit={handleUpdateMySchool} className="space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-xl">
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">School Name</label>
-                                  <input type="text" required value={mySchoolData.name} onChange={(e) => setMySchoolData({...mySchoolData, name: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" />
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">School Name</label>
+                                  <input type="text" required value={mySchoolData.name} onChange={(e) => setMySchoolData({...mySchoolData, name: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">School ID (Read-only)</label>
-                                  <input type="text" disabled value={currentUser.school_id || currentUser.schoolId || '502792'} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-800 text-amber-400 font-mono font-bold" />
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">School ID (Read-only)</label>
+                                  <input type="text" disabled value={currentUser.school_id || currentUser.schoolId || '502792'} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-200 text-amber-700 font-mono font-bold" />
                                 </div>
                               </div>
 
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">School Address / Location</label>
-                                  <input type="text" value={mySchoolData.address || ''} onChange={(e) => setMySchoolData({...mySchoolData, address: e.target.value})} placeholder="Barangay, Umingan, Pangasinan" className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" />
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">School Address / Location</label>
+                                  <input type="text" value={mySchoolData.address || ''} onChange={(e) => setMySchoolData({...mySchoolData, address: e.target.value})} placeholder="Barangay, Umingan, Pangasinan" className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">School Head / Principal</label>
-                                  <input type="text" required value={mySchoolData.principal} onChange={(e) => setMySchoolData({...mySchoolData, principal: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" />
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">School Head / Principal</label>
+                                  <input type="text" required value={mySchoolData.principal} onChange={(e) => setMySchoolData({...mySchoolData, principal: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" />
                                 </div>
                               </div>
 
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Contact Information (Phone / Email)</label>
-                                  <input type="text" value={mySchoolData.contact} onChange={(e) => setMySchoolData({...mySchoolData, contact: e.target.value})} placeholder="09123456789 / school@deped.gov.ph" className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" />
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Contact Information (Phone / Email)</label>
+                                  <input type="text" value={mySchoolData.contact} onChange={(e) => setMySchoolData({...mySchoolData, contact: e.target.value})} placeholder="09123456789 / school@deped.gov.ph" className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Grade Levels Offered</label>
-                                  <input type="text" value={mySchoolData.grade_levels || ''} onChange={(e) => setMySchoolData({...mySchoolData, grade_levels: e.target.value})} placeholder="Kindergarten to Grade 12" className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" />
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Grade Levels Offered</label>
+                                  <input type="text" value={mySchoolData.grade_levels || ''} onChange={(e) => setMySchoolData({...mySchoolData, grade_levels: e.target.value})} placeholder="Kindergarten to Grade 12" className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" />
                                 </div>
                               </div>
 
                               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                                 <div>
-                                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">Total Enrollment</label>
-                                  <input type="number" value={mySchoolData.total_enrollment || 0} onChange={(e) => setMySchoolData({...mySchoolData, total_enrollment: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-mono outline-none" />
+                                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Total Enrollment</label>
+                                  <input type="number" value={mySchoolData.total_enrollment || 0} onChange={(e) => setMySchoolData({...mySchoolData, total_enrollment: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-mono outline-none" />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">Teaching Personnel</label>
-                                  <input type="number" value={mySchoolData.teaching_count || 0} onChange={(e) => setMySchoolData({...mySchoolData, teaching_count: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-mono outline-none" />
+                                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Teaching Personnel</label>
+                                  <input type="number" value={mySchoolData.teaching_count || 0} onChange={(e) => setMySchoolData({...mySchoolData, teaching_count: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-mono outline-none" />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">Non-Teaching Staff</label>
-                                  <input type="number" value={mySchoolData.non_teaching_count || 0} onChange={(e) => setMySchoolData({...mySchoolData, non_teaching_count: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-mono outline-none" />
+                                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Non-Teaching Staff</label>
+                                  <input type="number" value={mySchoolData.non_teaching_count || 0} onChange={(e) => setMySchoolData({...mySchoolData, non_teaching_count: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-mono outline-none" />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">Classrooms Count</label>
-                                  <input type="number" value={mySchoolData.classrooms_count || 0} onChange={(e) => setMySchoolData({...mySchoolData, classrooms_count: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-mono outline-none" />
+                                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Classrooms Count</label>
+                                  <input type="number" value={mySchoolData.classrooms_count || 0} onChange={(e) => setMySchoolData({...mySchoolData, classrooms_count: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-mono outline-none" />
                                 </div>
                               </div>
 
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">School Classification</label>
-                                  <select value={mySchoolData.classification || 'Public Elementary'} onChange={(e) => setMySchoolData({...mySchoolData, classification: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-semibold outline-none">
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">School Classification</label>
+                                  <select value={mySchoolData.classification || 'Public Elementary'} onChange={(e) => setMySchoolData({...mySchoolData, classification: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-semibold outline-none">
                                     <option value="Public Elementary">Public Elementary School</option>
                                     <option value="Public Secondary">Public Secondary / High School</option>
                                     <option value="Integrated School">Integrated School</option>
                                   </select>
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Special Curricular / Programs</label>
-                                  <input type="text" value={mySchoolData.special_curricular || ''} onChange={(e) => setMySchoolData({...mySchoolData, special_curricular: e.target.value})} placeholder="SPED, STEM, SPJ, etc." className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" />
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Special Curricular / Programs</label>
+                                  <input type="text" value={mySchoolData.special_curricular || ''} onChange={(e) => setMySchoolData({...mySchoolData, special_curricular: e.target.value})} placeholder="SPED, STEM, SPJ, etc." className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" />
                                 </div>
                               </div>
 
                               <div>
-                                <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Facilities & Amenities</label>
-                                <textarea rows="2" value={mySchoolData.facilities || ''} onChange={(e) => setMySchoolData({...mySchoolData, facilities: e.target.value})} placeholder="Computer Lab, Science Laboratory, Library, Covered Court..." className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none"></textarea>
+                                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Facilities & Amenities</label>
+                                <textarea rows="2" value={mySchoolData.facilities || ''} onChange={(e) => setMySchoolData({...mySchoolData, facilities: e.target.value})} placeholder="Computer Lab, Science Laboratory, Library, Covered Court..." className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none"></textarea>
                               </div>
 
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">School Logo Image</label>
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">School Logo Image</label>
                                   <input type="file" accept="image/*" onChange={(e) => {
                                     const file = e.target.files[0];
                                     if (file) {
@@ -8408,10 +8408,10 @@ function App() {
                                       reader.onloadend = () => setMySchoolData({...mySchoolData, logoUrl: reader.result});
                                       reader.readAsDataURL(file);
                                     }
-                                  }} className="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-slate-300 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" />
+                                  }} className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-700 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-300 uppercase mb-1">Cover Banner Image</label>
+                                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Cover Banner Image</label>
                                   <input type="file" accept="image/*" onChange={(e) => {
                                     const file = e.target.files[0];
                                     if (file) {
@@ -8419,7 +8419,7 @@ function App() {
                                       reader.onloadend = () => setMySchoolData({...mySchoolData, coverUrl: reader.result});
                                       reader.readAsDataURL(file);
                                     }
-                                  }} className="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-slate-300 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" />
+                                  }} className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-700 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" />
                                 </div>
                               </div>
 
@@ -8431,13 +8431,13 @@ function App() {
                         ) : schoolTab === 'documents' ? (
                           /* SCHOOL HEAD DOCUMENT HUB SUBMISSION UPLOAD */
                           <div className="space-y-6">
-                            <div className="border-b border-slate-800 pb-3">
-                              <h4 className="text-sm font-black text-amber-400 uppercase">📤 School Document Hub & Compliance Submissions</h4>
-                              <p className="text-xs text-slate-400">Upload and submit your school reports across all 11 standardized PSDS categories for supervisor review.</p>
+                            <div className="border-b border-slate-200 pb-3">
+                              <h4 className="text-sm font-black text-amber-700 uppercase">📤 School Document Hub & Compliance Submissions</h4>
+                              <p className="text-xs text-slate-500">Upload and submit your school reports across all 11 standardized PSDS categories for supervisor review.</p>
                             </div>
 
                             {/* Category Selector Grid */}
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-[10px] font-black uppercase bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-[10px] font-black uppercase bg-slate-50 p-3 rounded-xl border border-slate-200">
                               {[
                                 '📥 SCHOOL SUBMISSIONS',
                                 '📋 COMPLIANCE TRACKER',
@@ -8454,7 +8454,7 @@ function App() {
                                 <button
                                   key={cat}
                                   onClick={() => setDocCategory(cat)}
-                                  className={`p-2.5 rounded-lg border transition ${docCategory === cat ? 'bg-amber-400 text-slate-950 border-amber-400 font-black shadow' : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'}`}
+                                  className={`p-2.5 rounded-lg border transition ${docCategory === cat ? 'bg-amber-400 text-slate-950 border-amber-400 font-black shadow' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}`}
                                 >
                                   {cat}
                                 </button>
@@ -8462,7 +8462,7 @@ function App() {
                             </div>
 
                             <div className="glass-card p-5 rounded-xl space-y-3">
-                              <h5 className="text-xs font-bold text-amber-300 uppercase">Submit Report to [{docCategory}]</h5>
+                              <h5 className="text-xs font-bold text-amber-700 uppercase">Submit Report to [{docCategory}]</h5>
                               <form onSubmit={handleSaveDocument} className="space-y-3">
                                 <input 
                                   type="text" 
@@ -8470,14 +8470,14 @@ function App() {
                                   value={docForm.title} 
                                   onChange={(e) => setDocForm({...docForm, title: e.target.value})} 
                                   placeholder="Document Title / Report Name..." 
-                                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" 
+                                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" 
                                 />
                                 <textarea 
                                   rows="2"
                                   value={docForm.description} 
                                   onChange={(e) => setDocForm({...docForm, description: e.target.value})} 
                                   placeholder="Brief description or remarks for PSDS..." 
-                                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" 
+                                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" 
                                 ></textarea>
                                 <input 
                                   type="file" 
@@ -8490,7 +8490,7 @@ function App() {
                                       reader.readAsDataURL(file);
                                     }
                                   }}
-                                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-slate-300 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white cursor-pointer" 
+                                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-white file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white cursor-pointer" 
                                 />
                                 <button type="submit" className="bg-blue-600 text-white font-bold px-5 py-2.5 rounded-xl text-xs uppercase shadow hover:bg-blue-500 transition transform active:scale-95">
                                   Submit Report to PSDS Hub 🚀
@@ -8500,16 +8500,16 @@ function App() {
 
                             {/* My School's Submitted Documents */}
                             <div className="space-y-3">
-                              <h5 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Your School's Submitted Documents ({psdsDocsList.filter(d => d.school_id === (currentUser.school_id || currentUser.schoolId)).length})</h5>
+                              <h5 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Your School's Submitted Documents ({psdsDocsList.filter(d => d.school_id === (currentUser.school_id || currentUser.schoolId)).length})</h5>
                               <div className="grid gap-3 md:grid-cols-2">
                                 {psdsDocsList.filter(d => d.school_id === (currentUser.school_id || currentUser.schoolId)).map((doc) => (
                                   <div key={doc.id} className="glass-card p-4 rounded-xl space-y-2 flex flex-col justify-between">
                                     <div>
-                                      <span className="bg-emerald-400/10 text-emerald-400 text-[9px] font-black px-2.5 py-0.5 rounded uppercase border border-emerald-400/20">{doc.category}</span>
-                                      <h6 className="font-black text-white text-xs mt-1.5">{doc.title}</h6>
-                                      <p className="text-[11px] text-slate-400">{doc.description}</p>
+                                      <span className="bg-emerald-50 text-emerald-700 text-[9px] font-black px-2.5 py-0.5 rounded uppercase border border-emerald-300">{doc.category}</span>
+                                      <h6 className="font-black text-slate-900 text-xs mt-1.5">{doc.title}</h6>
+                                      <p className="text-[11px] text-slate-500">{doc.description}</p>
                                     </div>
-                                    <div className="pt-2 border-t border-slate-800 mt-2 flex justify-between items-center text-[10px]">
+                                    <div className="pt-2 border-t border-slate-200 mt-2 flex justify-between items-center text-[10px]">
                                       <span className="text-slate-500 font-mono">{new Date(doc.created_at).toLocaleDateString()}</span>
                                       <button onClick={async () => {
                                         if (!window.confirm('Delete this submission?')) return;
@@ -8520,7 +8520,7 @@ function App() {
                                         } catch (err) {
                                           showToast(err.message || 'Failed to delete document.', 'error');
                                         }
-                                      }} className="bg-red-600/20 text-red-400 border border-red-500/30 font-bold px-2.5 py-1 rounded-lg hover:bg-red-600 hover:text-white transition">Delete</button>
+                                      }} className="bg-red-50 text-red-700 border border-red-300 font-bold px-2.5 py-1 rounded-lg hover:bg-red-600 hover:text-white transition">Delete</button>
                                     </div>
                                   </div>
                                 ))}
@@ -8529,30 +8529,30 @@ function App() {
                           </div>
                         ) : schoolTab === 'orgchart' ? (
                           <div className="space-y-6">
-                            <h4 className="text-sm font-black text-amber-400 uppercase text-center">School Organizational Structure</h4>
+                            <h4 className="text-sm font-black text-amber-700 uppercase text-center">School Organizational Structure</h4>
                             <div className="flex flex-col items-center space-y-4 py-2 max-w-4xl mx-auto">
-                              <div className="bg-blue-900 text-white p-4 rounded-xl shadow-lg w-72 text-center border-t-4 border-amber-400 hover-lift">
-                                <div className="text-[10px] font-extrabold uppercase text-amber-300">School Head / Principal</div>
+                              <div className="bg-blue-100 text-slate-900 p-4 rounded-xl shadow-lg w-72 text-center border-t-4 border-amber-400 hover-lift">
+                                <div className="text-[10px] font-extrabold uppercase text-amber-700">School Head / Principal</div>
                                 <div className="text-sm font-black mt-0.5">{mySchoolData.principal}</div>
                               </div>
-                              <div className="h-6 w-0.5 bg-slate-700"></div>
+                              <div className="h-6 w-0.5 bg-slate-200"></div>
                               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
                                 <div className="glass-card p-4 rounded-xl text-center">
-                                  <div className="text-[10px] font-bold text-amber-400 uppercase">Academics Strand</div>
-                                  <div className="text-xs font-bold text-slate-200 mt-1">Head Teacher / Curriculum Coordinator</div>
+                                  <div className="text-[10px] font-bold text-amber-700 uppercase">Academics Strand</div>
+                                  <div className="text-xs font-bold text-slate-800 mt-1">Head Teacher / Curriculum Coordinator</div>
                                 </div>
                                 <div className="glass-card p-4 rounded-xl text-center">
-                                  <div className="text-[10px] font-bold text-blue-400 uppercase">Operations & Admin</div>
-                                  <div className="text-xs font-bold text-slate-200 mt-1">Administrative Officer II / Property Custodian</div>
+                                  <div className="text-[10px] font-bold text-blue-700 uppercase">Operations & Admin</div>
+                                  <div className="text-xs font-bold text-slate-800 mt-1">Administrative Officer II / Property Custodian</div>
                                 </div>
                                 <div className="glass-card p-4 rounded-xl text-center">
-                                  <div className="text-[10px] font-bold text-emerald-400 uppercase">Learner Support & Welfare</div>
-                                  <div className="text-xs font-bold text-slate-200 mt-1">Guidance Counselor / Clinic Teacher</div>
+                                  <div className="text-[10px] font-bold text-emerald-700 uppercase">Learner Support & Welfare</div>
+                                  <div className="text-xs font-bold text-slate-800 mt-1">Guidance Counselor / Clinic Teacher</div>
                                 </div>
                               </div>
-                              <div className="h-6 w-0.5 bg-slate-700"></div>
+                              <div className="h-6 w-0.5 bg-slate-200"></div>
                               <div className="glass-card p-5 rounded-xl w-full space-y-3">
-                                <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider text-center border-b border-slate-800 pb-2">
+                                <div className="text-[10px] font-black text-slate-500 uppercase tracking-wider text-center border-b border-slate-200 pb-2">
                                   Active Faculty & Teaching Personnel Roster ({teachersList.length})
                                 </div>
                                 {teachersList.length === 0 ? (
@@ -8560,16 +8560,16 @@ function App() {
                                 ) : (
                                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                                     {teachersList.map((t) => (
-                                      <div key={t.id} className="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex items-center space-x-3 shadow-inner hover-lift">
+                                      <div key={t.id} className="bg-white p-3 rounded-xl border border-slate-200 flex items-center space-x-3 shadow-inner hover-lift">
                                         {t.photo_url ? (
                                           <img src={t.photo_url} alt={t.name} className="w-12 h-12 rounded-full object-cover border-2 border-amber-400 shadow-md flex-shrink-0 hover-zoom-img" />
                                         ) : (
-                                          <div className="w-12 h-12 rounded-full bg-blue-950 text-amber-300 font-black flex items-center justify-center text-sm shadow-md border border-blue-800 flex-shrink-0">👤</div>
+                                          <div className="w-12 h-12 rounded-full bg-blue-50 text-amber-700 font-black flex items-center justify-center text-sm shadow-md border border-blue-200 flex-shrink-0">👤</div>
                                         )}
                                         <div className="overflow-hidden">
-                                          <div className="font-black text-white text-xs truncate">{t.name}</div>
-                                          <div className="text-[10px] font-bold text-amber-400 mt-0.5 truncate">{t.position}</div>
-                                          <div className="text-[10px] text-slate-400 italic truncate">{t.major || 'General Education'}</div>
+                                          <div className="font-black text-slate-900 text-xs truncate">{t.name}</div>
+                                          <div className="text-[10px] font-bold text-amber-700 mt-0.5 truncate">{t.position}</div>
+                                          <div className="text-[10px] text-slate-500 italic truncate">{t.major || 'General Education'}</div>
                                         </div>
                                       </div>
                                     ))}
@@ -8580,18 +8580,18 @@ function App() {
                           </div>
                         ) : schoolTab === 'teachers' ? (
                           <div className="space-y-6">
-                            <h4 className="text-sm font-black text-amber-400 uppercase">Faculty & Teacher Profiles Directory</h4>
+                            <h4 className="text-sm font-black text-amber-700 uppercase">Faculty & Teacher Profiles Directory</h4>
                             <div className="glass-card p-5 rounded-xl space-y-3">
-                              <h5 className="text-xs font-bold text-slate-300 uppercase">Add Faculty Member & Photo</h5>
+                              <h5 className="text-xs font-bold text-slate-700 uppercase">Add Faculty Member & Photo</h5>
                               <form onSubmit={handleSaveTeacher} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-center">
-                                <input type="text" required placeholder="Full Name & Title" value={teacherForm.name} onChange={(e) => setTeacherForm({...teacherForm, name: e.target.value})} className="px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" />
-                                <select value={teacherForm.position} onChange={(e) => setTeacherForm({...teacherForm, position: e.target.value})} className="px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-semibold outline-none">
+                                <input type="text" required placeholder="Full Name & Title" value={teacherForm.name} onChange={(e) => setTeacherForm({...teacherForm, name: e.target.value})} className="px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" />
+                                <select value={teacherForm.position} onChange={(e) => setTeacherForm({...teacherForm, position: e.target.value})} className="px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-semibold outline-none">
                                   <option value="Teacher I">Teacher I</option>
                                   <option value="Teacher II">Teacher II</option>
                                   <option value="Teacher III">Teacher III</option>
                                   <option value="Master Teacher I">Master Teacher I</option>
                                 </select>
-                                <input type="text" placeholder="Major / Grade Level" value={teacherForm.major} onChange={(e) => setTeacherForm({...teacherForm, major: e.target.value})} className="px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" />
+                                <input type="text" placeholder="Major / Grade Level" value={teacherForm.major} onChange={(e) => setTeacherForm({...teacherForm, major: e.target.value})} className="px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" />
                                 <input 
                                   type="file" 
                                   accept="image/*"
@@ -8603,7 +8603,7 @@ function App() {
                                       reader.readAsDataURL(file);
                                     }
                                   }}
-                                  className="px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white cursor-pointer"
+                                  className="px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-white file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white cursor-pointer"
                                 />
                                 <button type="submit" className="bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs uppercase shadow hover:bg-blue-500 transition">Add Teacher</button>
                               </form>
@@ -8616,45 +8616,45 @@ function App() {
                                     {t.photo_url ? (
                                       <img src={t.photo_url} alt={t.name} className="w-12 h-12 rounded-full object-cover border-2 border-amber-400 shadow-md hover-zoom-img" />
                                     ) : (
-                                      <div className="w-12 h-12 rounded-full bg-blue-950 text-amber-300 font-black flex items-center justify-center text-sm shadow-md border border-blue-800">👤</div>
+                                      <div className="w-12 h-12 rounded-full bg-blue-50 text-amber-700 font-black flex items-center justify-center text-sm shadow-md border border-blue-200">👤</div>
                                     )}
                                     <div>
-                                      <h5 className="font-bold text-white text-sm">{t.name}</h5>
-                                      <p className="text-xs text-amber-400 font-semibold">{t.position} • {t.major || 'General Education'}</p>
+                                      <h5 className="font-bold text-slate-900 text-sm">{t.name}</h5>
+                                      <p className="text-xs text-amber-700 font-semibold">{t.position} • {t.major || 'General Education'}</p>
                                     </div>
                                   </div>
-                                  <button onClick={() => handleDeleteTeacher(t.id)} className="bg-red-600/20 text-red-400 border border-red-500/30 font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition">Remove</button>
+                                  <button onClick={() => handleDeleteTeacher(t.id)} className="bg-red-50 text-red-700 border border-red-300 font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition">Remove</button>
                                 </div>
                               ))}
                             </div>
                           </div>
                         ) : schoolTab === 'monitoring' ? (
                           <div className="space-y-6">
-                            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
                               <div>
-                                <h4 className="text-sm font-black text-amber-400 uppercase">PSDS School Monitoring Database & Performance Analytics</h4>
-                                <p className="text-xs text-slate-400">Real-time charts tracking enrollment demographics and student attendance metrics.</p>
+                                <h4 className="text-sm font-black text-amber-700 uppercase">PSDS School Monitoring Database & Performance Analytics</h4>
+                                <p className="text-xs text-slate-500">Real-time charts tracking enrollment demographics and student attendance metrics.</p>
                               </div>
                             </div>
-                            {monitoringSuccess && <div className="bg-emerald-950/80 p-3 text-xs text-emerald-300 font-bold rounded border border-emerald-500/30">{monitoringSuccess}</div>}
+                            {monitoringSuccess && <div className="bg-emerald-50 p-3 text-xs text-emerald-700 font-bold rounded border border-emerald-300">{monitoringSuccess}</div>}
                             <form onSubmit={handleSaveMonitoring} className="glass-card p-6 rounded-xl space-y-4">
-                              <h5 className="text-xs font-black text-white uppercase">Update School Statistics</h5>
+                              <h5 className="text-xs font-black text-slate-900 uppercase">Update School Statistics</h5>
                               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                 <div>
-                                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">Male Students</label>
-                                  <input type="number" value={monitoringData.male_students} onChange={(e) => setMonitoringData({...monitoringData, male_students: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-mono outline-none" />
+                                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Male Students</label>
+                                  <input type="number" value={monitoringData.male_students} onChange={(e) => setMonitoringData({...monitoringData, male_students: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-mono outline-none" />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">Female Students</label>
-                                  <input type="number" value={monitoringData.female_students} onChange={(e) => setMonitoringData({...monitoringData, female_students: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-mono outline-none" />
+                                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Female Students</label>
+                                  <input type="number" value={monitoringData.female_students} onChange={(e) => setMonitoringData({...monitoringData, female_students: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-mono outline-none" />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">Attendance Rate (%)</label>
-                                  <input type="number" step="0.1" value={monitoringData.attendance_rate} onChange={(e) => setMonitoringData({...monitoringData, attendance_rate: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-mono outline-none" />
+                                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Attendance Rate (%)</label>
+                                  <input type="number" step="0.1" value={monitoringData.attendance_rate} onChange={(e) => setMonitoringData({...monitoringData, attendance_rate: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-mono outline-none" />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">Academic Grade Avg</label>
-                                  <input type="number" step="0.1" value={monitoringData.academic_performance} onChange={(e) => setMonitoringData({...monitoringData, academic_performance: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-mono outline-none" />
+                                  <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">Academic Grade Avg</label>
+                                  <input type="number" step="0.1" value={monitoringData.academic_performance} onChange={(e) => setMonitoringData({...monitoringData, academic_performance: e.target.value})} className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-mono outline-none" />
                                 </div>
                               </div>
                               <button type="submit" className="bg-emerald-600 text-white font-black py-3 px-6 rounded-xl text-xs uppercase shadow hover:bg-emerald-500 transition transform active:scale-95">
@@ -8664,15 +8664,15 @@ function App() {
                           </div>
                         ) : schoolTab === 'personnel' ? (
                           <div className="space-y-6">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-3">
                               <div>
-                                <h4 className="text-sm font-black text-amber-400 uppercase">👥 School Plantilla & Personnel Management (PSIPOP)</h4>
-                                <p className="text-xs text-slate-400">Total {schoolPersonnelList.length} personnel enrolled under official NBC 601 salary standards.</p>
+                                <h4 className="text-sm font-black text-amber-700 uppercase">👥 School Plantilla & Personnel Management (PSIPOP)</h4>
+                                <p className="text-xs text-slate-500">Total {schoolPersonnelList.length} personnel enrolled under official NBC 601 salary standards.</p>
                               </div>
                               <div className="flex flex-wrap gap-2">
                                 <button
                                   onClick={handleOpenStaffCredentials}
-                                  className="bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/40 font-black px-4 py-2 rounded-xl text-xs uppercase shadow transition"
+                                  className="bg-amber-50 hover:bg-amber-400 text-amber-700 hover:text-slate-950 border border-amber-300 font-black px-4 py-2 rounded-xl text-xs uppercase shadow transition"
                                 >
                                   🔑 Staff Login Credentials
                                 </button>
@@ -8738,7 +8738,7 @@ function App() {
                                   <button
                                     key={f.key}
                                     onClick={() => setPersonnelFilter(f.key)}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${personnelFilter === f.key ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-950 text-slate-300 hover:bg-slate-800 border border-slate-800'}`}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${personnelFilter === f.key ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
                                   >
                                     {f.label}
                                   </button>
@@ -8750,13 +8750,13 @@ function App() {
                                 value={personnelSearch}
                                 onChange={(e) => setPersonnelSearch(e.target.value)}
                                 placeholder="Search personnel..."
-                                className="px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none w-full md:w-64"
+                                className="px-3 py-1.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none w-full md:w-64"
                               />
                             </div>
 
-                            <div className="overflow-x-auto rounded-xl border border-slate-800">
-                              <table className="w-full text-left text-xs text-slate-300">
-                                <thead className="bg-slate-950 text-[11px] font-black uppercase text-amber-300 border-b border-slate-800">
+                            <div className="overflow-x-auto rounded-xl border border-slate-200">
+                              <table className="w-full text-left text-xs text-slate-700">
+                                <thead className="bg-slate-50 text-[11px] font-black uppercase text-amber-700 border-b border-slate-200">
                                   <tr>
                                     <th className="py-3 px-3">Personnel</th>
                                     <th className="py-3 px-3">Position & SG</th>
@@ -8765,7 +8765,7 @@ function App() {
                                     <th className="py-3 px-3 text-right">Actions</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                                <tbody className="divide-y divide-slate-200 bg-slate-50">
                                   {schoolPersonnelList
                                     .filter(p => {
                                       const matchFilter =
@@ -8788,27 +8788,27 @@ function App() {
                                       return matchFilter && matchSearch;
                                     })
                                     .map((p) => (
-                                      <tr key={p.id} className="hover:bg-slate-900/60 transition">
-                                        <td className="py-3 px-3 font-bold text-white">
-                                          <div className="font-black text-white hover:text-amber-300 cursor-pointer" onClick={() => setSelectedPersonnelDetail(p)}>{p.fullName}</div>
-                                          <div className="text-[10px] font-mono text-slate-400">Emp #{p.employeeNumber || 'N/A'} • {p.employmentStatus}</div>
+                                      <tr key={p.id} className="hover:bg-white transition">
+                                        <td className="py-3 px-3 font-bold text-slate-900">
+                                          <div className="font-black text-slate-900 hover:text-amber-700 cursor-pointer" onClick={() => setSelectedPersonnelDetail(p)}>{p.fullName}</div>
+                                          <div className="text-[10px] font-mono text-slate-500">Emp #{p.employeeNumber || 'N/A'} • {p.employmentStatus}</div>
                                         </td>
                                         <td className="py-3 px-3">
-                                          <div className="font-bold text-amber-300">{p.plantillaPosition}</div>
-                                          <div className="text-[10px] text-slate-400 font-mono">SG {p.salaryGrade} Step {p.stepIncrement}</div>
+                                          <div className="font-bold text-amber-700">{p.plantillaPosition}</div>
+                                          <div className="text-[10px] text-slate-500 font-mono">SG {p.salaryGrade} Step {p.stepIncrement}</div>
                                         </td>
                                         <td className="py-3 px-3">
-                                          <div className="text-slate-200">{p.teachingAssignmentGradeLevel ? `${p.teachingAssignmentGradeLevel} — ${p.teachingAssignmentSection}` : (p.ancillaryDesignation || 'Administration')}</div>
+                                          <div className="text-slate-800">{p.teachingAssignmentGradeLevel ? `${p.teachingAssignmentGradeLevel} — ${p.teachingAssignmentSection}` : (p.ancillaryDesignation || 'Administration')}</div>
                                         </td>
-                                        <td className="py-3 px-3 font-mono font-bold text-emerald-400">
+                                        <td className="py-3 px-3 font-mono font-bold text-emerald-700">
                                           ₱{Number(p.monthlySalary).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </td>
                                         <td className="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
-                                          <button onClick={() => handleOpenServiceRecordForPersonnel(p, 'workspace')} className="bg-emerald-600/25 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">📜 SR</button>
-                                          <button onClick={() => handleOpenLeaveForPersonnel(p, 'workspace')} className="bg-purple-600/25 text-purple-300 border border-purple-500/30 hover:bg-purple-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">🏖️ Leave</button>
-                                          <button onClick={() => setSelectedPersonnelDetail(p)} className="bg-slate-800 text-slate-300 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">201 File</button>
-                                          <button onClick={() => handleEditPersonnel(p)} className="bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500 hover:text-slate-950 px-2.5 py-1 rounded text-[10px] font-bold">Edit</button>
-                                          <button onClick={() => handleDeletePersonnel(p.id)} className="bg-red-600/20 text-red-400 border border-red-500/30 hover:bg-red-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">Delete</button>
+                                          <button onClick={() => handleOpenServiceRecordForPersonnel(p, 'workspace')} className="bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">📜 SR</button>
+                                          <button onClick={() => handleOpenLeaveForPersonnel(p, 'workspace')} className="bg-purple-50 text-purple-700 border border-purple-300 hover:bg-purple-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">🏖️ Leave</button>
+                                          <button onClick={() => setSelectedPersonnelDetail(p)} className="bg-slate-100 text-slate-700 hover:text-slate-900 px-2.5 py-1 rounded text-[10px] font-bold">201 File</button>
+                                          <button onClick={() => handleEditPersonnel(p)} className="bg-amber-50 text-amber-700 border border-amber-300 hover:bg-amber-500 hover:text-slate-950 px-2.5 py-1 rounded text-[10px] font-bold">Edit</button>
+                                          <button onClick={() => handleDeletePersonnel(p.id)} className="bg-red-50 text-red-700 border border-red-300 hover:bg-red-600 hover:text-white px-2.5 py-1 rounded text-[10px] font-bold">Delete</button>
                                         </td>
                                       </tr>
                                     ))}
@@ -8843,13 +8843,13 @@ function App() {
                           renderHealthSection({ school_id: loggedInSchoolId, ...mySchoolData }, canEditSchool(loggedInSchoolId))
                         ) : schoolTab === 'trends' ? (
                           <div className="space-y-6">
-                            <div className="border-b border-slate-800 pb-3">
-                              <h4 className="text-sm font-black text-amber-400 uppercase">📈 5-Year Historical Enrollment Longitudinal Growth</h4>
-                              <p className="text-xs text-slate-400">DepEd historical data from SY 2022-2023 to SY 2026-2027.</p>
+                            <div className="border-b border-slate-200 pb-3">
+                              <h4 className="text-sm font-black text-amber-700 uppercase">📈 5-Year Historical Enrollment Longitudinal Growth</h4>
+                              <p className="text-xs text-slate-500">DepEd historical data from SY 2022-2023 to SY 2026-2027.</p>
                             </div>
-                            <div className="overflow-x-auto rounded-xl border border-slate-800">
-                              <table className="w-full text-left text-xs text-slate-300">
-                                <thead className="bg-slate-950 text-amber-300 font-black uppercase text-[11px] border-b border-slate-800">
+                            <div className="overflow-x-auto rounded-xl border border-slate-200">
+                              <table className="w-full text-left text-xs text-slate-700">
+                                <thead className="bg-slate-50 text-amber-700 font-black uppercase text-[11px] border-b border-slate-200">
                                   <tr>
                                     <th className="py-3 px-3">School Year</th>
                                     <th className="py-3 px-3">Elem Total</th>
@@ -8860,18 +8860,18 @@ function App() {
                                     <th className="py-3 px-3">Remarks</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                                <tbody className="divide-y divide-slate-200 bg-slate-50">
                                   {schoolTrendsList.map((t) => (
-                                    <tr key={t.id} className="hover:bg-slate-900/60">
-                                      <td className="py-3 px-3 font-mono font-bold text-white">{t.schoolYear}</td>
+                                    <tr key={t.id} className="hover:bg-white">
+                                      <td className="py-3 px-3 font-mono font-bold text-slate-900">{t.schoolYear}</td>
                                       <td className="py-3 px-3 font-mono">{t.elementaryTotal} ({t.elementaryMale}M/{t.elementaryFemale}F)</td>
-                                      <td className="py-3 px-3 font-mono text-blue-300">{t.jhsTotal}</td>
-                                      <td className="py-3 px-3 font-mono text-purple-300">{t.alsTotal}</td>
-                                      <td className="py-3 px-3 font-mono font-black text-amber-300">{t.grandTotal}</td>
-                                      <td className="py-3 px-3 font-mono font-bold text-emerald-400">
+                                      <td className="py-3 px-3 font-mono text-blue-700">{t.jhsTotal}</td>
+                                      <td className="py-3 px-3 font-mono text-purple-700">{t.alsTotal}</td>
+                                      <td className="py-3 px-3 font-mono font-black text-amber-700">{t.grandTotal}</td>
+                                      <td className="py-3 px-3 font-mono font-bold text-emerald-700">
                                         {t.growthRate > 0 ? `+${t.growthRate.toFixed(2)}%` : t.growthRate < 0 ? `${t.growthRate.toFixed(2)}%` : 'Baseline'}
                                       </td>
-                                      <td className="py-3 px-3 text-slate-300">{t.remarks}</td>
+                                      <td className="py-3 px-3 text-slate-700">{t.remarks}</td>
                                     </tr>
                                   ))}
                                 </tbody>
@@ -8880,13 +8880,13 @@ function App() {
                           </div>
                         ) : schoolTab === 'movements' ? (
                           <div className="space-y-6">
-                            <div className="border-b border-slate-800 pb-3">
-                              <h4 className="text-sm font-black text-amber-400 uppercase">📋 HR Movements & Personnel Attrition Tracker</h4>
-                              <p className="text-xs text-slate-400">Record of staff promotions, transfers, and retirements.</p>
+                            <div className="border-b border-slate-200 pb-3">
+                              <h4 className="text-sm font-black text-amber-700 uppercase">📋 HR Movements & Personnel Attrition Tracker</h4>
+                              <p className="text-xs text-slate-500">Record of staff promotions, transfers, and retirements.</p>
                             </div>
-                            <div className="overflow-x-auto rounded-xl border border-slate-800">
-                              <table className="w-full text-left text-xs text-slate-300">
-                                <thead className="bg-slate-950 text-amber-300 font-black uppercase text-[11px] border-b border-slate-800">
+                            <div className="overflow-x-auto rounded-xl border border-slate-200">
+                              <table className="w-full text-left text-xs text-slate-700">
+                                <thead className="bg-slate-50 text-amber-700 font-black uppercase text-[11px] border-b border-slate-200">
                                   <tr>
                                     <th className="py-3 px-3">Name</th>
                                     <th className="py-3 px-3">Movement Type</th>
@@ -8896,15 +8896,15 @@ function App() {
                                     <th className="py-3 px-3">Authority</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-800/60 bg-slate-950/40">
+                                <tbody className="divide-y divide-slate-200 bg-slate-50">
                                   {schoolMovementsList.map((m) => (
-                                    <tr key={m.id} className="hover:bg-slate-900/60">
-                                      <td className="py-3 px-3 font-bold text-white">{m.fullName}</td>
-                                      <td className="py-3 px-3 font-bold text-amber-300">{m.movementType}</td>
-                                      <td className="py-3 px-3 text-slate-300">{m.previousPosition}</td>
-                                      <td className="py-3 px-3 text-amber-200">{m.newPositionOrStation}</td>
-                                      <td className="py-3 px-3 font-mono text-slate-400">{m.effectiveDate}</td>
-                                      <td className="py-3 px-3 font-mono text-[11px] text-slate-300">{m.reasonOrAuthority}</td>
+                                    <tr key={m.id} className="hover:bg-white">
+                                      <td className="py-3 px-3 font-bold text-slate-900">{m.fullName}</td>
+                                      <td className="py-3 px-3 font-bold text-amber-700">{m.movementType}</td>
+                                      <td className="py-3 px-3 text-slate-700">{m.previousPosition}</td>
+                                      <td className="py-3 px-3 text-amber-700">{m.newPositionOrStation}</td>
+                                      <td className="py-3 px-3 font-mono text-slate-500">{m.effectiveDate}</td>
+                                      <td className="py-3 px-3 font-mono text-[11px] text-slate-700">{m.reasonOrAuthority}</td>
                                     </tr>
                                   ))}
                                 </tbody>
@@ -8917,11 +8917,11 @@ function App() {
                           /* POST CREATOR FOR ALL OTHER MODULES */
                           <div className="space-y-6">
                             <div className="glass-card p-5 rounded-xl space-y-3">
-                              <h4 className="text-xs font-black text-amber-400 uppercase">
+                              <h4 className="text-xs font-black text-amber-700 uppercase">
                                 {editingPostId ? `Edit ${schoolTab.toUpperCase()} Post` : `Create New ${schoolTab.toUpperCase()} Post`}
                               </h4>
                               {(schoolTab === 'events' || schoolTab === 'media' || schoolTab === 'achievements' || schoolTab === 'news' || schoolTab === 'publications') && (
-                                <p className="text-[11px] text-amber-300/90">
+                                <p className="text-[11px] text-amber-700">
                                   Posts created under Events, Gallery &amp; Media, Achievements, News, or Publications automatically appear in the District Gallery tab and your school&apos;s Events &amp; Gallery tab.
                                 </p>
                               )}
@@ -8932,45 +8932,45 @@ function App() {
                                   value={postForm.title} 
                                   onChange={(e) => setPostForm({...postForm, title: e.target.value})} 
                                   placeholder="Post Title / Headline..." 
-                                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" 
+                                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" 
                                 />
                                 <textarea 
                                   rows="3"
                                   value={postForm.description} 
                                   onChange={(e) => setPostForm({...postForm, description: e.target.value})} 
                                   placeholder="What's happening in your school? Write details here..." 
-                                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none" 
+                                  className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none" 
                                 ></textarea>
 
-                                <div className="border border-slate-800 rounded-xl p-3 bg-slate-950/60 space-y-3">
-                                  <div className="text-[11px] font-bold text-slate-400 uppercase font-mono">Add attachments to your post</div>
+                                <div className="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-3">
+                                  <div className="text-[11px] font-bold text-slate-500 uppercase font-mono">Add attachments to your post</div>
                                   <div className="flex flex-wrap gap-2">
                                     <button
                                       type="button"
                                       onClick={() => setActiveInputType(activeInputType === 'photo' ? null : 'photo')}
-                                      className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${activeInputType === 'photo' ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'}`}
+                                      className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${activeInputType === 'photo' ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}`}
                                     >
                                       📷 Choose Photo
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setActiveInputType(activeInputType === 'file' ? null : 'file')}
-                                      className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${activeInputType === 'file' ? 'bg-emerald-400 text-slate-950 border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'}`}
+                                      className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${activeInputType === 'file' ? 'bg-emerald-400 text-slate-950 border-emerald-400' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}`}
                                     >
                                       📎 Attach File
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setActiveInputType(activeInputType === 'link' ? null : 'link')}
-                                      className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${activeInputType === 'link' ? 'bg-blue-400 text-slate-950 border-blue-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'}`}
+                                      className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${activeInputType === 'link' ? 'bg-blue-400 text-slate-950 border-blue-400' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}`}
                                     >
                                       🔗 Insert Link
                                     </button>
                                   </div>
 
                                   {activeInputType === 'photo' && (
-                                    <div className="pt-2 border-t border-slate-800 space-y-1">
-                                      <label className="block text-[10px] font-bold text-slate-400 uppercase">Select Image from Device</label>
+                                    <div className="pt-2 border-t border-slate-200 space-y-1">
+                                      <label className="block text-[10px] font-bold text-slate-500 uppercase">Select Image from Device</label>
                                       <input 
                                         type="file" 
                                         accept="image/*"
@@ -8982,14 +8982,14 @@ function App() {
                                             reader.readAsDataURL(file);
                                           }
                                         }}
-                                        className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-slate-300 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" 
+                                        className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-700 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" 
                                       />
                                     </div>
                                   )}
 
                                   {activeInputType === 'file' && (
-                                    <div className="pt-2 border-t border-slate-800 space-y-1">
-                                      <label className="block text-[10px] font-bold text-slate-400 uppercase">Select Document / PDF from Device</label>
+                                    <div className="pt-2 border-t border-slate-200 space-y-1">
+                                      <label className="block text-[10px] font-bold text-slate-500 uppercase">Select Document / PDF from Device</label>
                                       <input 
                                         type="file" 
                                         accept=".pdf,.doc,.docx,.xls,.xlsx,.zip"
@@ -9001,19 +9001,19 @@ function App() {
                                             reader.readAsDataURL(file);
                                           }
                                         }}
-                                        className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-slate-300 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-400 file:text-slate-950 cursor-pointer" 
+                                        className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-700 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-400 file:text-slate-950 cursor-pointer" 
                                       />
                                     </div>
                                   )}
 
                                   {activeInputType === 'link' && (
-                                    <div className="pt-2 border-t border-slate-800">
+                                    <div className="pt-2 border-t border-slate-200">
                                       <input 
                                         type="text" 
                                         value={postForm.fileUrl} 
                                         onChange={(e) => setPostForm({...postForm, fileUrl: e.target.value})} 
                                         placeholder="Paste website link here..." 
-                                        className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-mono outline-none" 
+                                        className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-mono outline-none" 
                                       />
                                     </div>
                                   )}
@@ -9024,7 +9024,7 @@ function App() {
                                     {editingPostId ? 'Update Post' : 'Publish Post 🚀'}
                                   </button>
                                   {editingPostId && (
-                                    <button type="button" onClick={() => { setEditingPostId(null); setPostForm({title:'', description:'', fileUrl:''}); setActiveInputType(null); }} className="bg-slate-800 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs uppercase transition hover:bg-slate-700">
+                                    <button type="button" onClick={() => { setEditingPostId(null); setPostForm({title:'', description:'', fileUrl:''}); setActiveInputType(null); }} className="bg-slate-100 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs uppercase transition hover:bg-slate-200">
                                       Cancel
                                     </button>
                                   )}
@@ -9033,31 +9033,31 @@ function App() {
                             </div>
 
                             <div className="space-y-4">
-                              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Published {schoolTab} Feed ({moduleItems.length})</h4>
+                              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Published {schoolTab} Feed ({moduleItems.length})</h4>
                               {moduleItems.length === 0 ? (
                                 <p className="glass-card p-6 rounded-xl text-center text-slate-500 text-xs italic">No posts published yet in this module.</p>
                               ) : (
                                 moduleItems.map((post) => (
                                   <div key={post.id} className="glass-card p-5 rounded-xl space-y-3 relative hover-lift">
                                     <div className="flex justify-between items-start">
-                                      <h5 className="font-black text-white text-sm hover:text-amber-300 transition">{post.title}</h5>
-                                      <span className="text-[10px] text-slate-400 font-mono">{new Date(post.created_at).toLocaleDateString()}</span>
+                                      <h5 className="font-black text-slate-900 text-sm hover:text-amber-700 transition">{post.title}</h5>
+                                      <span className="text-[10px] text-slate-500 font-mono">{new Date(post.created_at).toLocaleDateString()}</span>
                                     </div>
-                                    <p className="text-xs text-slate-300 leading-relaxed">{post.description}</p>
+                                    <p className="text-xs text-slate-700 leading-relaxed">{post.description}</p>
                                     {post.file_url && (
-                                      <div className="pt-2 overflow-hidden rounded-xl border border-slate-800">
+                                      <div className="pt-2 overflow-hidden rounded-xl border border-slate-200">
                                         {post.file_url.match(/\.(jpeg|jpg|gif|png)$/i) || post.file_url.includes('images') || post.file_url.startsWith('data:image') ? (
                                           <img src={post.file_url} alt="Attachment" className="max-h-48 rounded-xl object-cover hover-zoom-img w-full" />
                                         ) : (
-                                          <a href={post.file_url} target="_blank" rel="noreferrer" className="inline-block bg-blue-950 text-blue-300 border border-blue-800 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-900 transition">
+                                          <a href={post.file_url} target="_blank" rel="noreferrer" className="inline-block bg-blue-50 text-blue-700 border border-blue-200 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-100 transition">
                                             📎 Open Attachment / Link
                                           </a>
                                         )}
                                       </div>
                                     )}
-                                    <div className="pt-3 border-t border-slate-800 flex justify-end space-x-2 text-xs">
-                                      <button onClick={() => handleStartEditPost(post)} className="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold px-3 py-1 rounded-lg hover:bg-amber-500 hover:text-slate-950 transition">Edit</button>
-                                      <button onClick={() => handleDeletePost(post.id)} className="bg-red-600/20 text-red-400 border border-red-500/30 font-bold px-2.5 py-1 rounded-lg hover:bg-red-600 hover:text-white transition">Delete</button>
+                                    <div className="pt-3 border-t border-slate-200 flex justify-end space-x-2 text-xs">
+                                      <button onClick={() => handleStartEditPost(post)} className="bg-amber-50 text-amber-700 border border-amber-300 font-bold px-3 py-1 rounded-lg hover:bg-amber-500 hover:text-slate-950 transition">Edit</button>
+                                      <button onClick={() => handleDeletePost(post.id)} className="bg-red-50 text-red-700 border border-red-300 font-bold px-2.5 py-1 rounded-lg hover:bg-red-600 hover:text-white transition">Delete</button>
                                     </div>
                                   </div>
                                 ))
@@ -9077,16 +9077,16 @@ function App() {
       </main>
 
       {/* 5. OFFICIAL FOOTER */}
-      <footer className="bg-slate-950 text-slate-400 text-xs mt-16 border-t-2 border-amber-400/40 py-8 px-4 backdrop-blur-md">
+      <footer className="bg-[#0f294d] text-slate-300 text-xs mt-16 border-t-4 border-amber-400 py-8 px-4">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
           <div>
             <p className="font-black text-white uppercase tracking-wider">Republic of the Philippines — Department of Education</p>
-            <p className="text-amber-400/80 font-mono mt-1">{districtProfile.division} | {districtProfile.districtName}</p>
+            <p className="text-amber-300 font-mono mt-1">{districtProfile.division} | {districtProfile.districtName}</p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono">
             {cloudStatus?.supabase?.schemaReady ? (
               <>
-                <span className="px-3 py-1 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
+                <span className="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
                   ☁️ Supabase PostgreSQL Connected
                 </span>
                 {!cloudStatus?.supabase?.seeded && (
@@ -9101,7 +9101,7 @@ function App() {
                 )}
               </>
             ) : (
-              <span className="px-3 py-1 rounded-lg bg-slate-900 text-amber-300 border border-amber-500/30">
+              <span className="px-3 py-1 rounded-lg bg-white/10 text-amber-200 border border-amber-400/40">
                 ☁️ Supabase Project Linked • Run supabase_setup.sql to initialize online tables
               </span>
             )}

@@ -161,13 +161,13 @@ export default function PsdsPublicationManager({
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="bg-emerald-500/15 text-emerald-300 text-[10px] font-black px-2.5 py-1 rounded uppercase border border-emerald-500/30">
+          <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2.5 py-1 rounded uppercase border border-emerald-300">
             📚 PSDS Publication Studio
           </span>
-          <h3 className="text-lg font-black text-white mt-1.5">
+          <h3 className="text-lg font-black text-slate-900 mt-1.5">
             Create &amp; Update PSDS Publications
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Publish research papers, action research, district journals, policy briefs, and monographs directly to the public <strong>Publications</strong> feed.
           </p>
         </div>
@@ -175,7 +175,7 @@ export default function PsdsPublicationManager({
           <button
             type="button"
             onClick={onViewPublicPublications}
-            className="px-3.5 py-2 rounded-xl text-xs font-black uppercase bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 transition self-start md:self-auto whitespace-nowrap"
+            className="px-3.5 py-2 rounded-xl text-xs font-black uppercase bg-white hover:bg-slate-100 text-amber-700 border border-slate-300 transition self-start md:self-auto whitespace-nowrap"
           >
             🌐 View Public Publications Tab
           </button>
@@ -184,8 +184,8 @@ export default function PsdsPublicationManager({
 
       {/* Quick Starter Templates */}
       {!form.id && (
-        <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-2">
-          <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+          <div className="text-[10px] font-black uppercase tracking-wider text-slate-500">
             ⚡ 1-Click Publication Starter Templates
           </div>
           <div className="flex flex-wrap gap-2">
@@ -194,7 +194,7 @@ export default function PsdsPublicationManager({
                 key={tpl.id}
                 type="button"
                 onClick={() => handleApplyStarter(tpl)}
-                className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-emerald-500/20 text-slate-200 hover:text-emerald-200 border border-slate-700 hover:border-emerald-500/40 transition"
+                className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white hover:bg-emerald-50 text-slate-800 hover:text-emerald-700 border border-slate-300 hover:border-emerald-300 transition"
               >
                 {tpl.label}
               </button>
@@ -208,19 +208,19 @@ export default function PsdsPublicationManager({
         onSubmit={handleSubmit}
         className={`space-y-4 p-4 sm:p-5 rounded-xl border transition ${
           form.id
-            ? 'bg-amber-950/20 border-amber-500/40'
-            : 'bg-slate-900/60 border-slate-800'
+            ? 'bg-amber-50 border-amber-300'
+            : 'bg-white border-slate-200'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h5 className="text-xs font-black text-emerald-300 uppercase tracking-wider">
+          <h5 className="text-xs font-black text-emerald-700 uppercase tracking-wider">
             {form.id ? '✏️ Editing Existing PSDS Publication' : '➕ Create New PSDS Publication'}
           </h5>
           {form.id && (
             <button
               type="button"
               onClick={() => setForm(buildEmptyForm())}
-              className="text-[11px] font-bold text-amber-300 hover:text-white underline"
+              className="text-[11px] font-bold text-amber-700 hover:text-slate-900 underline"
             >
               ✕ Cancel Edit &amp; Start Fresh
             </button>
@@ -229,13 +229,13 @@ export default function PsdsPublicationManager({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
               Publication Type
             </label>
             <select
               value={form.pubType}
               onChange={(e) => setForm({ ...form, pubType: e.target.value })}
-              className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-semibold outline-none focus:border-emerald-400"
+              className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-semibold outline-none focus:border-emerald-400"
             >
               {PUBLICATION_TYPES.map((t) => (
                 <option key={t.id} value={t.id}>{t.label}</option>
@@ -243,7 +243,7 @@ export default function PsdsPublicationManager({
             </select>
           </div>
           <div className="md:col-span-2">
-            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
               Publication Title / Headline *
             </label>
             <input
@@ -252,25 +252,25 @@ export default function PsdsPublicationManager({
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="e.g., Digital Leadership & AI-Ready Classrooms Across Umingan District II..."
-              className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white font-bold outline-none focus:border-emerald-400"
+              className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 font-bold outline-none focus:border-emerald-400"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
               Lead Author
             </label>
             <input
               type="text"
               value={form.author}
               onChange={(e) => setForm({ ...form, author: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-amber-200 font-semibold outline-none"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-amber-700 font-semibold outline-none"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
               Co-Authors (Optional)
             </label>
             <input
@@ -278,11 +278,11 @@ export default function PsdsPublicationManager({
               value={form.coAuthors}
               onChange={(e) => setForm({ ...form, coAuthors: e.target.value })}
               placeholder="e.g., Dr. A. De Guzman"
-              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
               Volume / Issue / Ref. No.
             </label>
             <input
@@ -290,24 +290,24 @@ export default function PsdsPublicationManager({
               value={form.issueRef}
               onChange={(e) => setForm({ ...form, issueRef: e.target.value })}
               placeholder="e.g., Vol. 2, Issue 1"
-              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none"
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
               Publication Date
             </label>
             <input
               type="date"
               value={form.publishDate}
               onChange={(e) => setForm({ ...form, publishDate: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
             Keywords / Tags (comma-separated)
           </label>
           <input
@@ -315,13 +315,13 @@ export default function PsdsPublicationManager({
             value={form.tagsText}
             onChange={(e) => setForm({ ...form, tagsText: e.target.value })}
             placeholder="e.g., Literacy, Digital Classroom, DepEd Order, Umingan II"
-            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-[10px] font-bold text-slate-400 uppercase">
+            <label className="text-[10px] font-bold text-slate-500 uppercase">
               Abstract / Executive Summary / Publication Content
             </label>
             <span className="text-[10px] text-slate-500">
@@ -334,14 +334,14 @@ export default function PsdsPublicationManager({
             value={form.summary}
             onChange={(e) => setForm({ ...form, summary: e.target.value })}
             placeholder="Write the abstract, full brief, key findings, or supervisory publication summary..."
-            className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white outline-none focus:border-emerald-400 leading-relaxed"
+            className="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 outline-none focus:border-emerald-400 leading-relaxed"
           />
         </div>
 
         {/* Attachment Selector */}
-        <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
               Attach Full Manuscript (PDF/DOCX), Cover Image, or Journal Link
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -357,7 +357,7 @@ export default function PsdsPublicationManager({
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
                     attachMode === m.id
                       ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                      : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                   }`}
                 >
                   {m.label}
@@ -371,7 +371,7 @@ export default function PsdsPublicationManager({
               type="file"
               accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip"
               onChange={(e) => handleFileUpload(e.target.files?.[0], 'pdf')}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-slate-200 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-400 file:text-slate-950 cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-800 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-400 file:text-slate-950 cursor-pointer"
             />
           )}
 
@@ -380,7 +380,7 @@ export default function PsdsPublicationManager({
               type="file"
               accept="image/*"
               onChange={(e) => handleFileUpload(e.target.files?.[0], 'image')}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-slate-200 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-800 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer"
             />
           )}
 
@@ -390,30 +390,30 @@ export default function PsdsPublicationManager({
               value={form.fileUrl.startsWith('data:') ? '' : form.fileUrl}
               onChange={(e) => setForm({ ...form, fileUrl: e.target.value, fileLabel: e.target.value })}
               placeholder="https://drive.google.com/... or https://doi.org/..."
-              className="w-full px-3 py-2 rounded-xl text-xs bg-slate-900 border border-slate-700 text-blue-300 outline-none"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-blue-700 outline-none"
             />
           )}
 
           {previewAttachment.kind !== 'none' && (
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-2.5 rounded-lg border border-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-lg border border-slate-300">
               <div className="flex items-center gap-3 min-w-0">
                 {previewAttachment.kind === 'image' ? (
                   <img
                     src={previewAttachment.url}
                     alt="Cover preview"
-                    className="w-12 h-12 rounded-lg object-cover border border-slate-600"
+                    className="w-12 h-12 rounded-lg object-cover border border-slate-300"
                   />
                 ) : (
                   <span className="text-lg">{previewAttachment.kind === 'document' ? '📄' : '🔗'}</span>
                 )}
-                <div className="text-[11px] text-emerald-300 font-semibold truncate">
+                <div className="text-[11px] text-emerald-700 font-semibold truncate">
                   {form.fileLabel || (previewAttachment.kind === 'link' ? previewAttachment.url : 'Attachment Ready')}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setForm({ ...form, fileUrl: '', fileLabel: '' })}
-                className="text-[11px] font-bold text-rose-400 hover:text-rose-200 px-2 py-1"
+                className="text-[11px] font-bold text-rose-700 hover:text-rose-700 px-2 py-1"
               >
                 ✕ Clear Attachment
               </button>
@@ -437,7 +437,7 @@ export default function PsdsPublicationManager({
             <button
               type="button"
               onClick={() => setForm(buildEmptyForm())}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-4 rounded-xl text-xs transition"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-4 rounded-xl text-xs transition"
             >
               Discard Changes
             </button>
@@ -446,7 +446,7 @@ export default function PsdsPublicationManager({
       </form>
 
       {/* Existing Publications Library */}
-      <div className="space-y-3 pt-2 border-t border-slate-800">
+      <div className="space-y-3 pt-2 border-t border-slate-200">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -455,7 +455,7 @@ export default function PsdsPublicationManager({
               className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase border transition ${
                 scopeTab === 'psds'
                   ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
               }`}
             >
               PSDS Publications ({psdsPublications.length})
@@ -466,7 +466,7 @@ export default function PsdsPublicationManager({
               className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase border transition ${
                 scopeTab === 'all'
                   ? 'bg-amber-400 text-slate-950 border-amber-300'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
               }`}
             >
               All District &amp; School Publications ({allPublications.length})
@@ -479,12 +479,12 @@ export default function PsdsPublicationManager({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search title, author, tag..."
-              className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400"
+              className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 outline-none focus:border-emerald-400"
             />
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 outline-none"
+              className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-800 outline-none"
             >
               <option value="ALL">All Types</option>
               {PUBLICATION_TYPES.map((t) => (
@@ -495,7 +495,7 @@ export default function PsdsPublicationManager({
         </div>
 
         {visiblePublications.length === 0 ? (
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400 italic">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500 italic">
             No publications found for this filter. Use the form above or click a 1-click starter template to create the first PSDS publication!
           </div>
         ) : (
@@ -505,34 +505,34 @@ export default function PsdsPublicationManager({
               return (
                 <div
                   key={post.id}
-                  className="bg-slate-900/70 p-4 rounded-xl border border-slate-800 flex flex-col justify-between gap-3"
+                  className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="bg-emerald-500/15 text-emerald-300 text-[9px] font-black px-2 py-0.5 rounded uppercase border border-emerald-500/30">
+                        <span className="bg-emerald-50 text-emerald-700 text-[9px] font-black px-2 py-0.5 rounded uppercase border border-emerald-300">
                           {meta.pubType}
                         </span>
-                        <span className="bg-slate-800 text-amber-300 text-[9px] font-bold px-2 py-0.5 rounded uppercase">
+                        <span className="bg-slate-100 text-amber-700 text-[9px] font-bold px-2 py-0.5 rounded uppercase">
                           {isPsdsOwned ? 'PSDS / DISTRICT' : `School ${post.school_id}`}
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-[10px] font-mono text-slate-500">
                         {meta.publishDate || (post.created_at ? new Date(post.created_at).toLocaleDateString() : '')}
                       </span>
                     </div>
 
-                    <h6 className="font-black text-white text-sm leading-snug">{post.title}</h6>
+                    <h6 className="font-black text-slate-900 text-sm leading-snug">{post.title}</h6>
 
                     {(meta.author || meta.issueRef) && (
-                      <div className="text-[11px] text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5">
+                      <div className="text-[11px] text-slate-500 flex flex-wrap gap-x-3 gap-y-0.5">
                         {meta.author && <span>✍️ {meta.author}{meta.coAuthors ? `, ${meta.coAuthors}` : ''}</span>}
-                        {meta.issueRef && <span className="text-amber-300/90">🔖 {meta.issueRef}</span>}
+                        {meta.issueRef && <span className="text-amber-700">🔖 {meta.issueRef}</span>}
                       </div>
                     )}
 
                     {meta.summary && (
-                      <p className="text-[11px] text-slate-300 whitespace-pre-line line-clamp-3">
+                      <p className="text-[11px] text-slate-700 whitespace-pre-line line-clamp-3">
                         {meta.summary}
                       </p>
                     )}
@@ -541,7 +541,7 @@ export default function PsdsPublicationManager({
                       <img
                         src={attachment.url}
                         alt={post.title}
-                        className="h-32 w-full object-cover rounded-lg border border-slate-700"
+                        className="h-32 w-full object-cover rounded-lg border border-slate-300"
                       />
                     )}
                     {attachment.kind !== 'none' && attachment.kind !== 'image' && (
@@ -550,17 +550,17 @@ export default function PsdsPublicationManager({
                         target="_blank"
                         rel="noreferrer"
                         download={attachment.url.startsWith('data:') ? `${post.title.replace(/[^a-z0-9]/gi, '_')}.pdf` : undefined}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-300 hover:text-blue-200 underline"
+                        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 hover:text-blue-700 underline"
                       >
                         <span>{attachment.kind === 'document' ? '📥 Open / Download Publication File' : '🔗 Open External Publication Link'}</span>
                       </a>
                     )}
                   </div>
 
-                  <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap gap-1">
                       {(meta.tags || []).slice(0, 3).map((tag) => (
-                        <span key={tag} className="text-[9px] bg-slate-950 text-slate-400 border border-slate-800 px-1.5 py-0.5 rounded">
+                        <span key={tag} className="text-[9px] bg-slate-50 text-slate-500 border border-slate-200 px-1.5 py-0.5 rounded">
                           #{tag}
                         </span>
                       ))}
@@ -570,14 +570,14 @@ export default function PsdsPublicationManager({
                         <button
                           type="button"
                           onClick={() => handleStartEdit({ post, meta, attachment })}
-                          className="bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/30 font-bold px-2.5 py-1 rounded-lg text-[10px] transition"
+                          className="bg-amber-50 hover:bg-amber-400 text-amber-700 hover:text-slate-950 border border-amber-300 font-bold px-2.5 py-1 rounded-lg text-[10px] transition"
                         >
                           ✏️ Edit / Update
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeletePublication && onDeletePublication(post)}
-                          className="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 font-bold px-2.5 py-1 rounded-lg text-[10px] transition"
+                          className="bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-300 font-bold px-2.5 py-1 rounded-lg text-[10px] transition"
                         >
                           🗑️ Remove
                         </button>

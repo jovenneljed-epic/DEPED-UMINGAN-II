@@ -41,37 +41,37 @@ const STATE_BADGE_MAP = {
   'on-leave': {
     label: 'ON LEAVE',
     icon: '🔴',
-    cls: 'bg-rose-500/20 text-rose-200 border-rose-500/50'
+    cls: 'bg-rose-50 text-rose-700 border-rose-300'
   },
   'pending-today': {
     label: 'PENDING TODAY',
     icon: '⏳',
-    cls: 'bg-amber-500/20 text-amber-200 border-amber-500/50'
+    cls: 'bg-amber-50 text-amber-700 border-amber-300'
   },
   scheduled: {
     label: 'UPCOMING / APPROVED',
     icon: '🟠',
-    cls: 'bg-orange-500/20 text-orange-200 border-orange-500/50'
+    cls: 'bg-orange-50 text-orange-700 border-orange-300'
   },
   'pending-upcoming': {
     label: 'PENDING SCHED',
     icon: '🟡',
-    cls: 'bg-yellow-500/20 text-yellow-200 border-yellow-500/50'
+    cls: 'bg-yellow-50 text-amber-700 border-yellow-300'
   },
   completed: {
     label: 'COMPLETED',
     icon: '✅',
-    cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+    cls: 'bg-emerald-50 text-emerald-700 border-emerald-300'
   },
   disapproved: {
     label: 'DISAPPROVED / CANCELLED',
     icon: '⛔',
-    cls: 'bg-slate-800 text-slate-300 border-slate-600'
+    cls: 'bg-slate-100 text-slate-700 border-slate-300'
   },
   unparsed: {
     label: 'CUSTOM SCHEDULE',
     icon: '📄',
-    cls: 'bg-slate-800 text-slate-300 border-slate-700'
+    cls: 'bg-slate-100 text-slate-700 border-slate-300'
   }
 };
 
@@ -370,41 +370,41 @@ export default function OnLeaveMonitoringTab({
   return (
     <div className="space-y-6">
       {/* Operational Header & Date Inspector Controls */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
+              <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-300">
                 🚦 Live Workforce &amp; Continuity Tracker
               </span>
-              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300">
                 DepEd DO No. 002, s. 2026 Continuity Ready
               </span>
             </div>
-            <h3 className="text-lg sm:text-xl font-black text-white mt-2">
+            <h3 className="text-lg sm:text-xl font-black text-slate-900 mt-2">
               On-Leave Monitoring System — {schoolName}
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Real-time attendance impact, upcoming approved CS Form No. 6 schedules, overlapping absence alerts, and classroom reliever flags.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+            <div className="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
                 As Of Date:
               </span>
               <input
                 type="date"
                 value={monitorDate}
                 onChange={(e) => handleSelectMonitorDate(e.target.value)}
-                className="bg-transparent text-xs font-bold text-amber-300 outline-none"
+                className="bg-transparent text-xs font-bold text-amber-700 outline-none"
               />
             </div>
             <button
               type="button"
               onClick={() => handleSelectMonitorDate(todayIso)}
-              className="px-3 py-2 rounded-xl text-[11px] font-black uppercase bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+              className="px-3 py-2 rounded-xl text-[11px] font-black uppercase bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition"
             >
               Today ({todayIso})
             </button>
@@ -415,7 +415,7 @@ export default function OnLeaveMonitoringTab({
                   handleSelectMonitorDate(nextScheduledIso);
                   setWindowFilter('today');
                 }}
-                className="px-3 py-2 rounded-xl text-[11px] font-black uppercase bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 transition"
+                className="px-3 py-2 rounded-xl text-[11px] font-black uppercase bg-amber-50 hover:bg-amber-50 text-amber-700 border border-amber-300 transition"
                 title="Jump directly to the next date with scheduled leave"
               >
                 ⏭ Next Leave ({nextScheduledIso})
@@ -424,7 +424,7 @@ export default function OnLeaveMonitoringTab({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="px-3 py-2 rounded-xl text-[11px] font-black uppercase bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 transition"
+              className="px-3 py-2 rounded-xl text-[11px] font-black uppercase bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 transition"
             >
               📥 Export Monitor CSV
             </button>
@@ -433,47 +433,47 @@ export default function OnLeaveMonitoringTab({
 
         {/* KPI Dashboard Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="bg-rose-950/35 border border-rose-500/35 rounded-xl p-3.5">
-            <div className="text-[10px] font-black uppercase tracking-wider text-rose-300">
+          <div className="bg-rose-50 border border-rose-300 rounded-xl p-3.5">
+            <div className="text-[10px] font-black uppercase tracking-wider text-rose-700">
               🔴 On Leave ({monitorDate})
             </div>
-            <div className="text-2xl font-black text-white mt-1">{kpis.onDateCount}</div>
-            <div className="text-[11px] text-rose-200/80 mt-0.5">
+            <div className="text-2xl font-black text-slate-900 mt-1">{kpis.onDateCount}</div>
+            <div className="text-[11px] text-rose-700 mt-0.5">
               {kpis.onDateTeaching} Teaching · {kpis.onDateNonTeaching} Non-Teaching
             </div>
           </div>
 
-          <div className="bg-orange-950/35 border border-orange-500/35 rounded-xl p-3.5">
-            <div className="text-[10px] font-black uppercase tracking-wider text-orange-300">
+          <div className="bg-orange-50 border border-orange-300 rounded-xl p-3.5">
+            <div className="text-[10px] font-black uppercase tracking-wider text-orange-700">
               🟠 Upcoming / Scheduled
             </div>
-            <div className="text-2xl font-black text-white mt-1">{kpis.upcomingCount}</div>
-            <div className="text-[11px] text-orange-200/80 mt-0.5">
+            <div className="text-2xl font-black text-slate-900 mt-1">{kpis.upcomingCount}</div>
+            <div className="text-[11px] text-orange-700 mt-0.5">
               {kpis.upcomingNext7Count} filing(s) within next 7 days
             </div>
           </div>
 
-          <div className="bg-amber-950/35 border border-amber-500/35 rounded-xl p-3.5">
-            <div className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+          <div className="bg-amber-50 border border-amber-300 rounded-xl p-3.5">
+            <div className="text-[10px] font-black uppercase tracking-wider text-amber-700">
               👩‍🏫 Needs Class Reliever
             </div>
-            <div className="text-2xl font-black text-white mt-1">{kpis.relieverCount}</div>
-            <div className="text-[11px] text-amber-200/80 mt-0.5">
+            <div className="text-2xl font-black text-slate-900 mt-1">{kpis.relieverCount}</div>
+            <div className="text-[11px] text-amber-700 mt-0.5">
               Teaching staff away on/after {monitorDate}
             </div>
           </div>
 
-          <div className="bg-emerald-950/35 border border-emerald-500/35 rounded-xl p-3.5">
-            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
+          <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-3.5">
+            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-700">
               🟢 On-Duty Coverage
             </div>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-black text-white">{kpis.coveragePct}%</span>
-              <span className="text-xs font-bold text-emerald-300">
+              <span className="text-2xl font-black text-slate-900">{kpis.coveragePct}%</span>
+              <span className="text-xs font-bold text-emerald-700">
                 ({kpis.onDutyCount}/{kpis.totalWorkforce} staff)
               </span>
             </div>
-            <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden mt-2">
+            <div className="w-full bg-slate-50 h-1.5 rounded-full overflow-hidden mt-2">
               <div
                 className="bg-emerald-400 h-full rounded-full transition-all"
                 style={{ width: `${Math.min(100, Math.max(0, kpis.coveragePct))}%` }}
@@ -499,7 +499,7 @@ export default function OnLeaveMonitoringTab({
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-black transition border ${
                   windowFilter === tab.id
                     ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
-                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
                 }`}
               >
                 {tab.label}
@@ -513,12 +513,12 @@ export default function OnLeaveMonitoringTab({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, leave type, date..."
-              className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-400 w-52"
+              className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-amber-400 w-52"
             />
             <select
               value={groupFilter}
               onChange={(e) => setGroupFilter(e.target.value)}
-              className="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 outline-none"
+              className="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 outline-none"
             >
               <option value="ALL">All Personnel Groups</option>
               <option value="Teaching">👩‍🏫 Teaching Only</option>
@@ -527,7 +527,7 @@ export default function OnLeaveMonitoringTab({
             <select
               value={approvalFilter}
               onChange={(e) => setApprovalFilter(e.target.value)}
-              className="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 outline-none"
+              className="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 outline-none"
             >
               <option value="ALL">All Approval States</option>
               <option value="APPROVED">✅ Approved Only</option>
@@ -541,9 +541,9 @@ export default function OnLeaveMonitoringTab({
       {/* Main Split View: Roster Table + Overlap Calendar */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left: Monitored Leaves Table */}
-        <div className="xl:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/50">
-            <div className="text-xs font-black uppercase tracking-wider text-slate-200">
+        <div className="xl:col-span-8 bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+            <div className="text-xs font-black uppercase tracking-wider text-slate-800">
               Showing {filteredRows.length} Monitored Leave Application{filteredRows.length === 1 ? '' : 's'}
             </div>
             {canEdit && onOpenNewLeaveForm && (
@@ -560,24 +560,24 @@ export default function OnLeaveMonitoringTab({
           {filteredRows.length === 0 ? (
             <div className="p-8 text-center space-y-2">
               <div className="text-2xl">🟢</div>
-              <div className="text-sm font-bold text-slate-200">
+              <div className="text-sm font-bold text-slate-800">
                 No personnel match this On-Leave filter window ({monitorDate}).
               </div>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
                 All staff are currently on duty for this selection, or try switching to <strong>All Records</strong> or clicking a highlighted date on the monthly calendar.
               </p>
               <div className="pt-2 flex justify-center gap-2">
                 <button
                   type="button"
                   onClick={() => setWindowFilter('all')}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700"
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-amber-700 border border-slate-300"
                 >
                   View All Historical &amp; Scheduled ({monitoredApps.length})
                 </button>
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-slate-800/80">
+            <div className="divide-y divide-slate-200">
               {filteredRows.map((item) => {
                 const badge = STATE_BADGE_MAP[item.monitor.state] || STATE_BADGE_MAP.unparsed;
                 const needsReliever =
@@ -588,7 +588,7 @@ export default function OnLeaveMonitoringTab({
                 return (
                   <div
                     key={item.id || `${item.resolvedEmployeeKey}-${item.inclusiveDates}-${item.dateOfFiling}`}
-                    className="p-4 hover:bg-slate-950/55 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    className="p-4 hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-4"
                   >
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -598,11 +598,11 @@ export default function OnLeaveMonitoringTab({
                           <span>{badge.icon}</span>
                           <span>{badge.label}</span>
                         </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300">
                           {item.resolvedGroup === 'Teaching' ? '👩‍🏫 Teaching' : '🏛️ Non-Teaching'}
                         </span>
                         {needsReliever && (
-                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/40">
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-300">
                             🚨 Assign Class Reliever (DO 002)
                           </span>
                         )}
@@ -612,24 +612,24 @@ export default function OnLeaveMonitoringTab({
                         <button
                           type="button"
                           onClick={() => onInspectEmployee && onInspectEmployee(item.resolvedEmployeeKey)}
-                          className="text-sm font-black text-white hover:text-amber-300 transition text-left"
+                          className="text-sm font-black text-slate-900 hover:text-amber-700 transition text-left"
                           title="Inspect staff leave credit ledger"
                         >
                           {item.resolvedEmployeeKey}
                         </button>
-                        <span className="text-xs text-slate-400">{item.resolvedPosition}</span>
+                        <span className="text-xs text-slate-500">{item.resolvedPosition}</span>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                        <span className="font-bold text-amber-300">
+                        <span className="font-bold text-amber-700">
                           {item.leaveType}
                         </span>
-                        <span className="text-slate-300">
+                        <span className="text-slate-700">
                           📅 <strong>{item.inclusiveDates || 'Unspecified'}</strong>{' '}
-                          <span className="text-slate-400">({item.workingDaysApplied || item.monitor.dates.length || 0} day(s))</span>
+                          <span className="text-slate-500">({item.workingDaysApplied || item.monitor.dates.length || 0} day(s))</span>
                         </span>
                         {item.monitor.returnToDutyDate && !item.monitor.isCancelledOrDisapproved && (
-                          <span className="text-emerald-300 font-semibold">
+                          <span className="text-emerald-700 font-semibold">
                             ↩ Return to Duty: <strong>{item.monitor.returnToDutyDate}</strong>
                           </span>
                         )}
@@ -645,7 +645,7 @@ export default function OnLeaveMonitoringTab({
                               className={`text-[10px] font-mono px-1.5 py-0.5 rounded border transition ${
                                 dIso === monitorDate
                                   ? 'bg-amber-400 text-slate-950 border-amber-300 font-black'
-                                  : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-600'
+                                  : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-300'
                               }`}
                             >
                               {dIso}
@@ -660,7 +660,7 @@ export default function OnLeaveMonitoringTab({
                       )}
 
                       {item.remarks && (
-                        <div className="text-[11px] text-slate-400 italic truncate max-w-2xl">
+                        <div className="text-[11px] text-slate-500 italic truncate max-w-2xl">
                           Note: {item.remarks}
                         </div>
                       )}
@@ -671,7 +671,7 @@ export default function OnLeaveMonitoringTab({
                       <button
                         type="button"
                         onClick={() => onPrintForm && onPrintForm(item)}
-                        className="px-3 py-1.5 rounded-lg text-[11px] font-black uppercase bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition whitespace-nowrap"
+                        className="px-3 py-1.5 rounded-lg text-[11px] font-black uppercase bg-slate-100 hover:bg-slate-200 text-amber-700 border border-slate-300 transition whitespace-nowrap"
                       >
                         🖨️ View CS Form 6
                       </button>
@@ -681,7 +681,7 @@ export default function OnLeaveMonitoringTab({
                             <button
                               type="button"
                               onClick={() => onQuickDecision(item, 'Approved')}
-                              className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-emerald-600/25 hover:bg-emerald-600/45 text-emerald-200 border border-emerald-500/40 transition"
+                              className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 transition"
                             >
                               ✓ Approve
                             </button>
@@ -690,7 +690,7 @@ export default function OnLeaveMonitoringTab({
                             <button
                               type="button"
                               onClick={() => onQuickDecision(item, 'Disapproved')}
-                              className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-rose-600/20 hover:bg-rose-600/40 text-rose-200 border border-rose-500/40 transition"
+                              className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-rose-50 hover:bg-rose-50 text-rose-700 border border-rose-300 transition"
                             >
                               ✕ Disapprove
                             </button>
@@ -707,27 +707,27 @@ export default function OnLeaveMonitoringTab({
 
         {/* Right: Monthly Overlap Heatmap Calendar & Selected Date Roll Call */}
         <div className="xl:col-span-4 space-y-4">
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => shiftCalendarMonth(-1)}
-                className="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-bold"
+                className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold"
               >
                 ◀
               </button>
               <div className="text-center">
-                <div className="text-xs font-black uppercase tracking-wider text-white">
+                <div className="text-xs font-black uppercase tracking-wider text-slate-900">
                   {calendarGrid.monthLabel}
                 </div>
-                <div className="text-[10px] text-slate-400">
+                <div className="text-[10px] text-slate-500">
                   Leave Overlap Heatmap (Click a Day)
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => shiftCalendarMonth(1)}
-                className="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-bold"
+                className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold"
               >
                 ▶
               </button>
@@ -742,18 +742,18 @@ export default function OnLeaveMonitoringTab({
             <div className="grid grid-cols-7 gap-1">
               {calendarGrid.cells.map((cell) => {
                 if (cell.empty) {
-                  return <div key={cell.key} className="h-10 rounded-lg bg-slate-950/30" />;
+                  return <div key={cell.key} className="h-10 rounded-lg bg-slate-50" />;
                 }
                 const count = cell.occupants.length;
                 const isSelected = cell.iso === monitorDate;
                 const isToday = cell.iso === todayIso;
-                let tone = 'bg-slate-950/80 text-slate-300 border-slate-800/80 hover:border-slate-600';
+                let tone = 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300';
                 if (count >= 2) {
-                  tone = 'bg-rose-500/25 text-rose-100 border-rose-500/60 hover:bg-rose-500/35';
+                  tone = 'bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100';
                 } else if (count === 1) {
-                  tone = 'bg-amber-500/20 text-amber-100 border-amber-500/50 hover:bg-amber-500/30';
+                  tone = 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
                 } else if (cell.isWeekend) {
-                  tone = 'bg-slate-950/40 text-slate-500 border-slate-900';
+                  tone = 'bg-slate-50 text-slate-500 border-slate-200';
                 }
 
                 return (
@@ -767,14 +767,14 @@ export default function OnLeaveMonitoringTab({
                         : cell.iso
                     }
                     className={`h-10 rounded-lg border flex flex-col items-center justify-center relative transition ${tone} ${
-                      isSelected ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-slate-950' : ''
+                      isSelected ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-white' : ''
                     }`}
                   >
-                    <span className={`text-[11px] font-bold leading-none ${isToday ? 'underline text-emerald-300' : ''}`}>
+                    <span className={`text-[11px] font-bold leading-none ${isToday ? 'underline text-emerald-700' : ''}`}>
                       {cell.day}
                     </span>
                     {count > 0 && (
-                      <span className="text-[9px] font-black leading-none mt-0.5 text-amber-200">
+                      <span className="text-[9px] font-black leading-none mt-0.5 text-amber-700">
                         {count} out
                       </span>
                     )}
@@ -783,26 +783,26 @@ export default function OnLeaveMonitoringTab({
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 pt-1 border-t border-slate-800/80">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 pt-1 border-t border-slate-200">
               <span>🟡 1 Staff Out</span>
               <span>🔴 2+ Overlapping Leaves</span>
-              <span className="text-emerald-300 font-bold">_ Today</span>
+              <span className="text-emerald-700 font-bold">_ Today</span>
             </div>
           </div>
 
           {/* Selected Day Roll Call */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+              <span className="text-[11px] font-black uppercase tracking-wider text-amber-700">
                 📌 Away on {monitorDate}
               </span>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-200">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-800">
                 {selectedDateOccupants.length} staff
               </span>
             </div>
 
             {selectedDateOccupants.length === 0 ? (
-              <div className="text-xs text-emerald-300 bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-3">
+              <div className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-300 rounded-xl p-3">
                 ✅ 100% scheduled school workforce available on <strong>{monitorDate}</strong>.
               </div>
             ) : (
@@ -810,20 +810,20 @@ export default function OnLeaveMonitoringTab({
                 {selectedDateOccupants.map((occ) => (
                   <div
                     key={`${occ.id}-${monitorDate}`}
-                    className="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2"
+                    className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-black text-white truncate">
+                      <div className="text-xs font-black text-slate-900 truncate">
                         {occ.resolvedEmployeeKey}
                       </div>
-                      <div className="text-[10px] text-slate-400 truncate">
+                      <div className="text-[10px] text-slate-500 truncate">
                         {occ.leaveType} · Return: {occ.monitor.returnToDutyDate || 'TBD'}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => onPrintForm && onPrintForm(occ)}
-                      className="text-[10px] font-black px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 shrink-0"
+                      className="text-[10px] font-black px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-amber-700 shrink-0"
                     >
                       Form 6
                     </button>
@@ -835,11 +835,11 @@ export default function OnLeaveMonitoringTab({
 
           {/* Exigency / Overlapping Leave Warnings in Selected Month */}
           {calendarGrid.overlapAlerts.length > 0 && (
-            <div className="bg-rose-950/30 border border-rose-500/40 rounded-2xl p-4 space-y-2">
-              <div className="text-[11px] font-black uppercase tracking-wider text-rose-300">
+            <div className="bg-rose-50 border border-rose-300 rounded-2xl p-4 space-y-2">
+              <div className="text-[11px] font-black uppercase tracking-wider text-rose-700">
                 ⚠️ Overlapping Leave Alerts ({calendarGrid.monthLabel})
               </div>
-              <p className="text-[11px] text-rose-200/80">
+              <p className="text-[11px] text-rose-700">
                 Multiple personnel are approved/pending away on the same date(s). Verify coverage or invoke Exigency of Service before final approval.
               </p>
               <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
@@ -848,11 +848,11 @@ export default function OnLeaveMonitoringTab({
                     key={al.iso}
                     type="button"
                     onClick={() => handleSelectMonitorDate(al.iso)}
-                    className="w-full text-left bg-slate-950/70 hover:bg-slate-950 border border-rose-500/30 rounded-lg px-2.5 py-1.5 text-[11px] transition"
+                    className="w-full text-left bg-slate-50 hover:bg-slate-50 border border-rose-300 rounded-lg px-2.5 py-1.5 text-[11px] transition"
                   >
-                    <span className="font-mono font-bold text-rose-300">{al.iso}</span>{' '}
-                    <span className="text-slate-300">({al.count} staff):</span>{' '}
-                    <span className="text-slate-400">{al.names.join(' • ')}</span>
+                    <span className="font-mono font-bold text-rose-700">{al.iso}</span>{' '}
+                    <span className="text-slate-700">({al.count} staff):</span>{' '}
+                    <span className="text-slate-500">{al.names.join(' • ')}</span>
                   </button>
                 ))}
               </div>

@@ -1,43 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --primary-glow: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(15, 23, 42, 0.95));
-  --accent-gold: #fbbf24;
+  --deped-navy: #0f294d;
+  --deped-blue: #1d4ed8;
+  --deped-gold: #d97706;
+  --surface-canvas: #f4f7fb;
+  --surface-card: #ffffff;
+  --border-subtle: #e2e8f0;
 }
 
 body {
-  background-color: #0b0f19;
-  color: #e2e8f0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: #f4f7fb;
+  color: #0f172a;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Glassmorphism Panels */
+/* Modern Elevated Light Panels & Cards */
 .glass-panel {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .glass-card {
-  background: rgba(30, 41, 59, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .glass-card:hover {
-  transform: translateY(-5px) scale(1.01);
-  border-color: rgba(251, 191, 36, 0.4);
-  box-shadow: 0 15px 35px -5px rgba(30, 58, 138, 0.5), 0 0 20px rgba(251, 191, 36, 0.15);
+  transform: translateY(-2px);
+  border-color: #93c5fd;
+  box-shadow: 0 12px 26px -6px rgba(30, 58, 138, 0.12), 0 0 0 1px rgba(59, 130, 246, 0.1);
 }
 
-/* Futuristic Animations */
+.deped-navy-banner {
+  background: linear-gradient(125deg, #0f294d 0%, #173c6f 55%, #1d4e89 100%);
+}
+
+/* Clean Subtle Animations */
 @keyframes pulseGlow {
-  0%, 100% { opacity: 0.6; filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.5)); }
-  50% { opacity: 1; filter: drop-shadow(0 0 25px rgba(251, 191, 36, 0.8)); }
+  0%, 100% { opacity: 0.88; filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.25)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.45)); }
 }
 
 .animate-pulse-glow {
@@ -46,7 +57,7 @@ body {
 
 @keyframes floatAnim {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(-6px); }
 }
 
 .animate-float {
@@ -54,10 +65,10 @@ body {
 }
 
 @keyframes toastSlide {
-  0% { opacity: 0; transform: translateY(-30px) scale(0.95); }
-  15% { opacity: 1; transform: translateY(0) scale(1); }
+  0% { opacity: 0; transform: translateY(-24px) scale(0.96); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
   85% { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(-20px) scale(0.95); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.96); }
 }
 
 .animate-toast {
@@ -66,23 +77,24 @@ body {
 
 /* Image Zoom */
 .hover-zoom-img {
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .hover-zoom-img:hover {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
-/* Custom Scrollbar */
+/* Modern Light Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0f19;
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e3a8a;
-  border-radius: 4px;
+  background: #cbd5e1;
+  border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #fbbf24;
+  background: #1e3a8a;
 }
